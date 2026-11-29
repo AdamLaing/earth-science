@@ -2,8 +2,8 @@
 (function () {
   var d = document, l = d.createElement('link'), st = d.createElement('style');
   l.rel = 'stylesheet'; l.href = "https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap"; d.head.appendChild(l);
-  st.textContent = "\n  :root { --teal: #1F8A9E; --font: Lexend, \"Segoe UI\", Helvetica, Arial, sans-serif; }\n  html, body { margin: 0; background: #fff; font-family: var(--font); color: #222; }\n  header { padding: 10px 20px 0; }\n  h1 { font-size: 28px; margin: 0 0 8px; }\n  nav { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 3px solid var(--teal); }\n  nav button { font-family: var(--font); font-size: 16px; padding: 8px 12px; border: 3px solid var(--teal); border-bottom: none;\n               border-radius: 10px 10px 0 0; background: #fff; color: var(--teal); cursor: pointer; margin-bottom: -3px; }\n  nav button small { display: block; font-size: 12px; color: #555; }\n  nav button.on { background: var(--teal); color: #fff; }\n  nav button.on small { color: #dff; }\n  main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 16px; padding: 12px 20px 20px; align-items: start; }\n  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }\n  #pic svg { width: 100%; height: auto; display: block; max-height: calc(100vh - 150px); }\n  #pic { position: relative; }\n  #skylab { position: absolute; inset: 0; z-index: 5; background: #fff; border: 3px solid #E0A800; border-radius: 14px; padding: 10px 16px;\n            overflow: auto; font-size: 17px; }\n  #skylab[hidden] { display: none; }\n  #skylab .head { display: flex; align-items: center; gap: 12px; }\n  #skylab h2 { font-size: 21px; margin: 0; flex: 1; }\n  #skylab .body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr); gap: 16px; align-items: start; }\n  #skylab #labSky svg { width: 100%; height: auto; max-height: none; border: 1px solid #ddd; border-radius: 10px; cursor: grab; touch-action: none; }\n  #skylab label { display: block; font-weight: 700; margin: 8px 0 0; }\n  #skylab label span { font-weight: 400; color: #555; }\n  #skylab input[type=range] { width: 100%; accent-color: #E0A800; }\n  /* time slider: gray for night, gold for daylight (set from the latitude and time of year) */\n  #labTime { -webkit-appearance: none; appearance: none; background: transparent; height: 26px; }\n  #labTime::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--track, #E0A800); border: 1px solid #bbb; }\n  #labTime::-moz-range-track { height: 12px; border-radius: 6px; background: var(--track, #E0A800); border: 1px solid #bbb; }\n  #labTime::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -7px; border-radius: 50%; background: #fff; border: 4px solid #E0A800; }\n  #labTime::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid #E0A800; }\n  #labTimeKey { display: flex; justify-content: space-between; font-size: 13px; color: #666; margin-top: -2px; }\n  #skylab button { font-family: var(--font); font-size: 15px; padding: 5px 12px; border-radius: 8px; border: 2px solid #444; background: #fff; cursor: pointer; }\n  #labRead { background: #FFF6D6; border-left: 6px solid #E0A800; border-radius: 6px; padding: 8px 12px; margin: 10px 0; }\n  #labSide svg.sideview { max-width: 300px; }\n  svg.sideview { width: 100%; max-width: 320px; height: auto; display: block; max-height: none; }\n  #sky .nycbtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border-radius: 8px; border: 2px solid #E0A800; background: #fff; color: #7a5c00; cursor: pointer; font-weight: 600; margin: 4px 0 12px; }\n  svg text { font-family: var(--font); }\n  #picbar { display: flex; align-items: center; gap: 12px; font-size: 15px; color: #555; }\n  #draghint[hidden], #reset[hidden] { display: none; }\n  #reset { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #444; border-radius: 8px; background: #fff; cursor: pointer; }\n  #picinfo { color: #999; font-size: 12px; margin-left: auto; }\n  #compassBtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #d7263d; border-radius: 8px; background: #fff; color: #d7263d; cursor: pointer; font-weight: 600; }\n  #compassBtn.on { background: #d7263d; color: #fff; }\n  #compassBtn[hidden], #landBtn[hidden] { display: none; }\n  #landBtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #5f8a3a; border-radius: 8px; background: #fff; color: #4d7a2a; cursor: pointer; font-weight: 600; }\n  #landBtn.on { background: #5f8a3a; color: #fff; }\n  #svg.turn { cursor: grab; touch-action: none; }\n  #svg.turn:active { cursor: grabbing; }\n  #panel { font-size: 20px; line-height: 1.45; }\n  #intro { background: #EAF5F7; border-radius: 12px; padding: 10px 14px; font-size: 17px; margin: 0 0 12px; }\n  #qcount { color: var(--teal); font-weight: 600; font-size: 16px; }\n  #qtext { font-size: 22px; margin: 4px 0 12px; }\n  #choices { display: flex; flex-wrap: wrap; gap: 10px; }\n  #choices.scale { display: grid; grid-template-columns: repeat(3, 1fr); }\n  #choices.grid8 { display: grid; grid-template-columns: repeat(3, 104px); grid-template-rows: repeat(3, 58px); gap: 8px; }\n  #choices.grid8 button { min-width: 0; padding: 2px; }\n  #choices.grid8 button.mid { font-size: 14px; line-height: 1.15; }\n  #choices.times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n  #choices.times button { font-size: 16px; min-width: 0; padding: 6px 4px; line-height: 1.2; }\n  #choices.times button small { font-size: 13px; }\n  #choices button.sel { border-color: var(--teal); background: #DDF1F4; box-shadow: inset 0 0 0 2px var(--teal); }\n  #check { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 16px; margin-top: 10px; border-radius: 12px;\n           border: 3px solid var(--teal); background: #fff; color: var(--teal); cursor: pointer; }\n  #check:disabled { opacity: 0.4; cursor: default; }\n  #check[hidden] { display: none; }\n  body.touring #check { display: none; }\n  /* while an answer's sky diagram is showing, clear away what isn't needed (Adam, 2026-11-25) */\n  body.answering #introRow, body.answering #qcount, body.answering #score, body.answering #tourBtn { display: none; }\n  #choices button { font-family: var(--font); font-size: 22px; font-weight: 700; min-width: 64px; min-height: 52px; padding: 6px 14px;\n                    border: 3px solid #444; border-radius: 12px; background: #fff; color: #222; cursor: pointer; }\n  #choices button small { display: block; font-size: 14px; font-weight: 400; color: #555; }\n  #choices button:hover:not(:disabled) { background: #f2f2f2; }\n  #choices button.wrong { border-color: #c0392b; background: #fdecea; color: #c0392b; text-decoration: line-through; }\n  #choices button.right { border-color: #1e8449; background: #1e8449; color: #fff; }\n  #choices button.right small { color: #e8f8ee; }\n  #choices button:disabled { cursor: default; }\n  #feedback { min-height: 30px; margin: 14px 0 8px; font-size: 19px; }\n  #feedback.try { color: #a04000; }\n  #feedback.done { background: #f4f9f5; border-left: 6px solid #1e8449; padding: 8px 12px; border-radius: 6px; }\n  #feedback.done.missed { background: #fdf6ec; border-left-color: #e67e22; }\n  #sky svg { width: 100%; max-width: 380px; display: block; border-radius: 10px; border: 1px solid #ddd; cursor: grab; touch-action: none; }\n  #sky .skyhint { font-size: 14px; color: #555; margin: 4px 0 12px; }\n  #next { font-family: var(--font); font-size: 20px; font-weight: 700; padding: 10px 18px; border-radius: 12px;\n          border: 3px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }\n  #next[hidden] { display: none; }\n  #score { margin-top: 18px; color: #555; font-size: 16px; }\n  body.clean header, body.clean #panel, body.clean #picbar { display: none; }\n  body.clean main { display: block; padding: 0; }\n  body.clean #pic svg { max-height: none; }\n  #tourBtn { font-family: var(--font); font-size: 16px; font-weight: 600; padding: 6px 14px; margin: 0 0 10px; border: 2px solid var(--teal);\n             border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; }\n  #tourBtn[hidden], #tour[hidden] { display: none; }\n  #tour { border: 3px solid var(--teal); border-radius: 14px; padding: 12px 16px; background: #fff; font-size: 18px; line-height: 1.45; }\n  #tourCount { color: var(--teal); font-weight: 600; font-size: 15px; }\n  #tourTitle { font-size: 22px; margin: 2px 0 6px; }\n  #tourText { margin: 0 0 10px; }\n  #tourAsk { background: #FFF6D6; border-left: 6px solid #E0A800; border-radius: 6px; padding: 8px 12px; margin: 0 0 6px; font-weight: 600; }\n  #tourAsk:empty { display: none; }\n  #tourCtl { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; }\n  #tourCtl[hidden] { display: none; }\n  #tourPlay { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid #7B3FA0;\n              background: #7B3FA0; color: #fff; cursor: pointer; min-width: 112px; }\n  #tourTime { flex: 1; accent-color: #7B3FA0; }\n  #tourMsg { min-height: 26px; font-size: 17px; margin: 0 0 8px; }\n  #tourMsg.ok { color: #1e8449; font-weight: 700; }\n  #tourMsg.no { color: #a04000; }\n  #tourBtns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }\n  #tourBtns button { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 16px; border-radius: 10px; cursor: pointer;\n                     border: 3px solid var(--teal); background: var(--teal); color: #fff; }\n  #tourBtns button:disabled { opacity: 0.35; cursor: default; }\n  #tourBtns #tourBack { background: #fff; color: var(--teal); }\n  #tourBtns #tourSkip { margin-left: auto; background: none; border: none; color: #666; font-size: 15px; font-weight: 400; text-decoration: underline; padding: 4px; }\n  body.touring #intro, body.touring #qcount, body.touring #qtext, body.touring #choices, body.touring #feedback,\n  body.touring #sky, body.touring #next, body.touring #score, body.touring #tourBtn { display: none; }\n  .sayrow { display: flex; gap: 10px; align-items: flex-start; }\n  .sayrow > :first-child { flex: 1; min-width: 0; }\n  .say { flex: none; width: 40px; height: 40px; margin-top: 2px; border: 2px solid var(--teal); border-radius: 50%; background: #fff;\n         color: var(--teal); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }\n  .say svg { width: 22px; height: 22px; }\n  .say.on { background: var(--teal); color: #fff; }\n  .say[hidden], body.nospeech .say { display: none; }\n  body.touring #sayIntro, body.touring #sayQ, body.touring #sayFb { display: none; }\n  #key { font-size: 15px; padding: 0 20px 20px; }\n  #otherPage { font-size: 16px; font-weight: 600; margin-left: 14px; color: var(--teal); }\n  #otherPage[hidden] { display: none; }\n  #saved { margin-top: 6px; font-size: 15px; color: #1e8449; }\n  #saved.err { color: #a04000; } #saved.busy { color: #555; }\n  #targets { margin-top: 16px; border: 2px solid var(--teal); border-radius: 12px; padding: 6px 12px; font-size: 16px; }\n  #targets summary { font-weight: 700; color: var(--teal); cursor: pointer; font-size: 18px; }\n  .tgt { padding: 8px 0; border-top: 1px solid #ddd; }\n  .tgt:first-child { border-top: none; }\n  .tgtHead { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }\n  .pips { margin-left: auto; display: flex; gap: 4px; }\n  .pips i { font-style: normal; font-size: 13px; padding: 1px 8px; border-radius: 10px; border: 2px solid #1e8449; color: #1e8449; }\n  .pips i.full { background: #1e8449; color: #fff; }\n  .pips i.half { background: linear-gradient(to right, #a9dbb8 50%, #fff 50%); }\n  .watch { margin-top: 4px; background: #FFF6D6; border-left: 5px solid #E0A800; border-radius: 6px; padding: 4px 8px; }\n  .ideafb { display: block; margin-top: 6px; }\n  body.answering #targets, body.touring #targets, body.touring #saved, body.clean #targets { display: none; }\n  .rub { font-weight: 700; color: #1a4f8b; }\n  .tgtHead .tname { flex: 1; min-width: 0; }\n  /* homework box: daily review (2026-11-29) */\n  #hw { border: 3px solid #E0A800; border-radius: 14px; background: #FFFBEA; padding: 10px 14px; margin: 0 0 12px; font-size: 17px; line-height: 1.4; }\n  #hw[hidden] { display: none; }\n  #hw .hwTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }\n  #hw h2 { font-size: 19px; margin: 0; }\n  #hw .week { display: flex; gap: 5px; }\n  #hw .week span { min-width: 30px; text-align: center; border: 2px solid #c9b46a; border-radius: 8px; padding: 1px 4px; font-size: 14px; background: #fff; }\n  #hw .week span.done { background: #1e8449; border-color: #1e8449; color: #fff; }\n  #hw .week span.today { outline: 3px solid #1a4f8b; outline-offset: 1px; }\n  #hw button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);\n               background: var(--teal); color: #fff; cursor: pointer; }\n  #hw .star { color: #8a6d00; font-weight: 600; }\n  #hw .tgts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 15px; }\n  #rv[hidden] { display: none; }\n  #rv h2 { font-size: 22px; margin: 0 0 6px; }\n  #rv .rate { border-top: 1px solid #ddd; padding: 8px 0; }\n  #rv .rateBtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }\n  #rv .rateBtns button { font-family: var(--font); font-size: 15px; padding: 6px; border: 2px solid #888; border-radius: 10px; background: #fff; cursor: pointer; text-align: left; }\n  #rv .rateBtns button b { display: block; font-size: 16px; }\n  #rv .rateBtns button.sel { border-color: var(--teal); background: #E3F2F4; outline: 2px solid var(--teal); }\n  #rv .cmp { border-top: 1px solid #ddd; padding: 8px 0; }\n  #rv .msg { margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: #f1f4f8; }\n  #rv .msg.match { background: #DFF3E4; } #rv .msg.high { background: #FFF6D6; } #rv .msg.low { background: #E3F2F4; }\n  #rv .go { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 18px; margin-top: 10px; border-radius: 10px; border: 3px solid var(--teal);\n            background: var(--teal); color: #fff; cursor: pointer; }\n  #rv .go:disabled { opacity: 0.35; cursor: default; }\n  body.rvscreen #introRow, body.rvscreen #qcount, body.rvscreen #qrow, body.rvscreen #choices, body.rvscreen #check,\n  body.rvscreen #fbrow, body.rvscreen #sky, body.rvscreen #next, body.rvscreen #score, body.rvscreen #tourBtn, body.rvscreen #tour { display: none; }\n  pre#st { font-size: 13px; padding: 20px; }\n"; d.head.appendChild(st);
-  d.body.insertAdjacentHTML('afterbegin', "<header>\n  <h1>U3 Practical Practice <a id=\"otherPage\" hidden target=\"_top\">Vocab practice \u2192</a></h1>\n  <div id=\"hw\" hidden></div>\n  <nav id=\"tabs\"></nav>\n</header>\n<main>\n  <section id=\"pic\"><svg id=\"svg\" viewBox=\"0 0 900 580\" role=\"img\" aria-label=\"Practice picture\"></svg>\n    <div id=\"skylab\" hidden>\n      <div class=\"head\"><h2>The Sun's height in New York City <span style=\"font-weight:400;font-size:16px;color:#555\">(spring or fall equinox)</span></h2><button id=\"labClose\">\u2715 Close</button></div>\n      <div class=\"body\">\n        <div><div id=\"labSky\"></div><div class=\"skyhint\">Drag the sky to turn it. The small Suns mark 6, 8, 10, 12, 2, 4 and 6 o'clock.</div></div>\n        <div>\n          <label>Time of day: <span id=\"labTimeV\"></span><input type=\"range\" id=\"labTime\" min=\"0\" max=\"24\" step=\"0.25\"></label><div id=\"labTimeKey\"><span>midnight</span><span>noon</span><span>midnight</span></div>\n          <div id=\"labRead\"></div>\n          <div id=\"labSide\"></div>\n        </div>\n      </div>\n    </div>\n    <div id=\"picbar\"><span id=\"draghint\">Drag the globe to turn it.</span> <button id=\"reset\">Reset view</button> <button id=\"compassBtn\">Compasses: on</button> <button id=\"landBtn\">Continents: off</button><span id=\"picinfo\"></span></div></section>\n  <section id=\"panel\">\n    <button id=\"tourBtn\" hidden>How to read this picture</button>\n    <div id=\"tour\" hidden>\n      <div id=\"tourCount\"></div>\n      <div class=\"sayrow\"><div id=\"tourTitle\"></div><button class=\"say\" id=\"sayTour\"></button></div>\n      <p id=\"tourText\"></p>\n      <p id=\"tourAsk\"></p>\n      <div id=\"tourCtl\" hidden><button id=\"tourPlay\">\u25b6 Play</button><input type=\"range\" id=\"tourTime\" min=\"0\" max=\"24\" step=\"0.1\" value=\"0\" aria-label=\"Hours passed\"></div>\n      <div id=\"tourMsg\"></div>\n      <div id=\"tourBtns\"><button id=\"tourBack\">\u2190 Back</button><button id=\"tourNext\">Next \u2192</button><button id=\"tourSkip\">Skip the tour</button></div>\n    </div>\n    <div id=\"rv\" hidden><div class=\"sayrow\"><div id=\"rvBody\"></div><button class=\"say\" id=\"sayRv\"></button></div></div>\n    <div class=\"sayrow\" id=\"introRow\"><p id=\"intro\"></p><button class=\"say\" id=\"sayIntro\"></button></div>\n    <div id=\"qcount\"></div>\n    <div class=\"sayrow\" id=\"qrow\"><div id=\"qtext\"></div><button class=\"say\" id=\"sayQ\"></button></div>\n    <div id=\"choices\"></div>\n    <button id=\"check\" hidden disabled>Check my answer</button>\n    <div class=\"sayrow\" id=\"fbrow\"><div id=\"feedback\"></div><button class=\"say\" id=\"sayFb\" hidden></button></div>\n    <div id=\"sky\"></div>\n    <button id=\"next\" hidden>Next question \u2192</button>\n    <div id=\"score\"></div>\n    <div id=\"saved\" hidden></div>\n    <details id=\"targets\" open><summary>My targets</summary><div id=\"tgtList\"></div></details>\n  </section>\n</main>\n<div id=\"key\"></div>");
+  st.textContent = "\n  :root { --teal: #1F8A9E; --font: Lexend, \"Segoe UI\", Helvetica, Arial, sans-serif; }\n  html, body { margin: 0; background: #fff; font-family: var(--font); color: #222; }\n  header { padding: 10px 20px 0; }\n  h1 { font-size: 28px; margin: 0 0 8px; }\n  /* top bar on every view: Home \u00b7 Daily review \u00b7 Vocab, then where you are (Adam, 2026-11-29) */\n  #topnav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-bottom: 8px; border-bottom: 3px solid var(--teal); }\n  #topnav button, #topnav a { font-family: var(--font); font-size: 17px; font-weight: 600; padding: 7px 14px; border: 3px solid var(--teal);\n               border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; text-decoration: none; }\n  #topnav button.on { background: var(--teal); color: #fff; }\n  #topnav button:disabled { opacity: 0.4; cursor: default; }\n  #topnav a[hidden] { display: none; }\n  #where { font-size: 17px; margin-left: 6px; }\n  #where .step { color: #888; } #where .step.on { color: var(--teal); font-weight: 700; } #where .step.ok { color: #1e8449; }\n  #home { padding: 12px 20px 20px; max-width: 1100px; }\n  #home[hidden], body.view-home main, body.view-home #key { display: none; }\n  #home .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }\n  @media (max-width: 900px) { #home .cols { grid-template-columns: 1fr; } }\n  #home h2 { font-size: 21px; margin: 4px 0 8px; color: var(--teal); }\n  .lesson { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 2px solid #cfd8dc; border-radius: 12px; margin-bottom: 8px; font-size: 18px; }\n  .lesson small { display: block; font-size: 14px; color: #555; }\n  .lesson .lstate { margin-left: auto; font-size: 16px; text-align: right; }\n  .lesson.done { border-color: #1e8449; background: #f4f9f5; } .lesson.done .lstate { color: #1e8449; font-weight: 600; }\n  .lesson.open { border-color: var(--teal); border-width: 3px; } .lesson.open .lstate { color: var(--teal); font-weight: 700; }\n  .lesson.locked { color: #888; background: #f6f6f6; }\n  .lesson button { font-family: var(--font); font-size: 16px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);\n                   background: var(--teal); color: #fff; cursor: pointer; flex: none; }\n  .lesson.done button { background: #fff; color: var(--teal); }\n  main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 16px; padding: 12px 20px 20px; align-items: start; }\n  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }\n  #pic svg { width: 100%; height: auto; display: block; max-height: calc(100vh - 150px); }\n  #pic { position: relative; }\n  #skylab { position: absolute; inset: 0; z-index: 5; background: #fff; border: 3px solid #E0A800; border-radius: 14px; padding: 10px 16px;\n            overflow: auto; font-size: 17px; }\n  #skylab[hidden] { display: none; }\n  #skylab .head { display: flex; align-items: center; gap: 12px; }\n  #skylab h2 { font-size: 21px; margin: 0; flex: 1; }\n  #skylab .body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr); gap: 16px; align-items: start; }\n  #skylab #labSky svg { width: 100%; height: auto; max-height: none; border: 1px solid #ddd; border-radius: 10px; cursor: grab; touch-action: none; }\n  #skylab label { display: block; font-weight: 700; margin: 8px 0 0; }\n  #skylab label span { font-weight: 400; color: #555; }\n  #skylab input[type=range] { width: 100%; accent-color: #E0A800; }\n  /* time slider: gray for night, gold for daylight (set from the latitude and time of year) */\n  #labTime { -webkit-appearance: none; appearance: none; background: transparent; height: 26px; }\n  #labTime::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--track, #E0A800); border: 1px solid #bbb; }\n  #labTime::-moz-range-track { height: 12px; border-radius: 6px; background: var(--track, #E0A800); border: 1px solid #bbb; }\n  #labTime::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -7px; border-radius: 50%; background: #fff; border: 4px solid #E0A800; }\n  #labTime::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid #E0A800; }\n  #labTimeKey { display: flex; justify-content: space-between; font-size: 13px; color: #666; margin-top: -2px; }\n  #skylab button { font-family: var(--font); font-size: 15px; padding: 5px 12px; border-radius: 8px; border: 2px solid #444; background: #fff; cursor: pointer; }\n  #labRead { background: #FFF6D6; border-left: 6px solid #E0A800; border-radius: 6px; padding: 8px 12px; margin: 10px 0; }\n  #labSide svg.sideview { max-width: 300px; }\n  svg.sideview { width: 100%; max-width: 320px; height: auto; display: block; max-height: none; }\n  #sky .nycbtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border-radius: 8px; border: 2px solid #E0A800; background: #fff; color: #7a5c00; cursor: pointer; font-weight: 600; margin: 4px 0 12px; }\n  svg text { font-family: var(--font); }\n  #picbar { display: flex; align-items: center; gap: 12px; font-size: 15px; color: #555; }\n  #draghint[hidden], #reset[hidden] { display: none; }\n  #reset { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #444; border-radius: 8px; background: #fff; cursor: pointer; }\n  #picinfo { color: #999; font-size: 12px; margin-left: auto; }\n  #compassBtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #d7263d; border-radius: 8px; background: #fff; color: #d7263d; cursor: pointer; font-weight: 600; }\n  #compassBtn.on { background: #d7263d; color: #fff; }\n  #compassBtn[hidden], #landBtn[hidden] { display: none; }\n  #landBtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #5f8a3a; border-radius: 8px; background: #fff; color: #4d7a2a; cursor: pointer; font-weight: 600; }\n  #landBtn.on { background: #5f8a3a; color: #fff; }\n  #svg.turn { cursor: grab; touch-action: none; }\n  #svg.turn:active { cursor: grabbing; }\n  #panel { font-size: 20px; line-height: 1.45; }\n  #intro { background: #EAF5F7; border-radius: 12px; padding: 10px 14px; font-size: 17px; margin: 0 0 12px; }\n  #qcount { color: var(--teal); font-weight: 600; font-size: 16px; }\n  #qtext { font-size: 22px; margin: 4px 0 12px; }\n  #choices { display: flex; flex-wrap: wrap; gap: 10px; }\n  #choices.scale { display: grid; grid-template-columns: repeat(3, 1fr); }\n  #choices.grid8 { display: grid; grid-template-columns: repeat(3, 104px); grid-template-rows: repeat(3, 58px); gap: 8px; }\n  #choices.grid8 button { min-width: 0; padding: 2px; }\n  #choices.grid8 button.mid { font-size: 14px; line-height: 1.15; }\n  #choices.times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n  #choices.times button { font-size: 16px; min-width: 0; padding: 6px 4px; line-height: 1.2; }\n  #choices.times button small { font-size: 13px; }\n  #choices button.sel { border-color: var(--teal); background: #DDF1F4; box-shadow: inset 0 0 0 2px var(--teal); }\n  #check { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 16px; margin-top: 10px; border-radius: 12px;\n           border: 3px solid var(--teal); background: #fff; color: var(--teal); cursor: pointer; }\n  #check:disabled { opacity: 0.4; cursor: default; }\n  #check[hidden] { display: none; }\n  body.touring #check { display: none; }\n  /* while an answer's sky diagram is showing, clear away what isn't needed (Adam, 2026-11-25) */\n  body.answering #introRow, body.answering #qcount, body.answering #score, body.answering #tourBtn { display: none; }\n  #choices button { font-family: var(--font); font-size: 22px; font-weight: 700; min-width: 64px; min-height: 52px; padding: 6px 14px;\n                    border: 3px solid #444; border-radius: 12px; background: #fff; color: #222; cursor: pointer; }\n  #choices button small { display: block; font-size: 14px; font-weight: 400; color: #555; }\n  #choices button:hover:not(:disabled) { background: #f2f2f2; }\n  #choices button.wrong { border-color: #c0392b; background: #fdecea; color: #c0392b; text-decoration: line-through; }\n  #choices button.right { border-color: #1e8449; background: #1e8449; color: #fff; }\n  #choices button.right small { color: #e8f8ee; }\n  #choices button:disabled { cursor: default; }\n  #feedback { min-height: 30px; margin: 14px 0 8px; font-size: 19px; }\n  #feedback.try { color: #a04000; }\n  #feedback.done { background: #f4f9f5; border-left: 6px solid #1e8449; padding: 8px 12px; border-radius: 6px; }\n  #feedback.done.missed { background: #fdf6ec; border-left-color: #e67e22; }\n  #sky svg { width: 100%; max-width: 380px; display: block; border-radius: 10px; border: 1px solid #ddd; cursor: grab; touch-action: none; }\n  #sky .skyhint { font-size: 14px; color: #555; margin: 4px 0 12px; }\n  #next { font-family: var(--font); font-size: 20px; font-weight: 700; padding: 10px 18px; border-radius: 12px;\n          border: 3px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }\n  #next[hidden] { display: none; }\n  #score { margin-top: 18px; color: #555; font-size: 16px; }\n  body.clean header, body.clean #panel, body.clean #picbar { display: none; }\n  body.clean main { display: block; padding: 0; }\n  body.clean #pic svg { max-height: none; }\n  #tourBtn { font-family: var(--font); font-size: 16px; font-weight: 600; padding: 6px 14px; margin: 0 0 10px; border: 2px solid var(--teal);\n             border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; }\n  #tourBtn[hidden], #tour[hidden] { display: none; }\n  #tour { border: 3px solid var(--teal); border-radius: 14px; padding: 12px 16px; background: #fff; font-size: 18px; line-height: 1.45; }\n  #tourCount { color: var(--teal); font-weight: 600; font-size: 15px; }\n  #tourTitle { font-size: 22px; margin: 2px 0 6px; }\n  #tourText { margin: 0 0 10px; }\n  #tourAsk { background: #FFF6D6; border-left: 6px solid #E0A800; border-radius: 6px; padding: 8px 12px; margin: 0 0 6px; font-weight: 600; }\n  #tourAsk:empty { display: none; }\n  #tourCtl { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; }\n  #tourCtl[hidden] { display: none; }\n  #tourPlay { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid #7B3FA0;\n              background: #7B3FA0; color: #fff; cursor: pointer; min-width: 112px; }\n  #tourTime { flex: 1; accent-color: #7B3FA0; }\n  #tourMsg { min-height: 26px; font-size: 17px; margin: 0 0 8px; }\n  #tourMsg.ok { color: #1e8449; font-weight: 700; }\n  #tourMsg.no { color: #a04000; }\n  #tourBtns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }\n  #tourBtns button { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 16px; border-radius: 10px; cursor: pointer;\n                     border: 3px solid var(--teal); background: var(--teal); color: #fff; }\n  #tourBtns button:disabled { opacity: 0.35; cursor: default; }\n  #tourBtns #tourBack { background: #fff; color: var(--teal); }\n  #tourBtns #tourSkip { margin-left: auto; background: none; border: none; color: #666; font-size: 15px; font-weight: 400; text-decoration: underline; padding: 4px; }\n  body.touring #intro, body.touring #qcount, body.touring #qtext, body.touring #choices, body.touring #feedback,\n  body.touring #sky, body.touring #next, body.touring #score, body.touring #tourBtn { display: none; }\n  .sayrow { display: flex; gap: 10px; align-items: flex-start; }\n  .sayrow > :first-child { flex: 1; min-width: 0; }\n  .say { flex: none; width: 40px; height: 40px; margin-top: 2px; border: 2px solid var(--teal); border-radius: 50%; background: #fff;\n         color: var(--teal); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }\n  .say svg { width: 22px; height: 22px; }\n  .say.on { background: var(--teal); color: #fff; }\n  .say[hidden], body.nospeech .say { display: none; }\n  body.touring #sayIntro, body.touring #sayQ, body.touring #sayFb { display: none; }\n  #key { font-size: 15px; padding: 0 20px 20px; }\n  #saved { margin-top: 6px; font-size: 15px; color: #1e8449; }\n  #saved.err { color: #a04000; } #saved.busy { color: #555; }\n  #targets { margin-top: 0; border: 2px solid var(--teal); border-radius: 12px; padding: 6px 12px; font-size: 16px; }\n  #targets summary { font-weight: 700; color: var(--teal); cursor: pointer; font-size: 18px; }\n  .tgt { padding: 8px 0; border-top: 1px solid #ddd; }\n  .tgt:first-child { border-top: none; }\n  .tgt.locked { color: #888; }\n  .tgtHead { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }\n  .pips { margin-left: auto; display: flex; gap: 4px; }\n  .pips i { font-style: normal; font-size: 13px; padding: 1px 8px; border-radius: 10px; border: 2px solid #1e8449; color: #1e8449; }\n  .pips i.full { background: #1e8449; color: #fff; }\n  .pips i.half { background: linear-gradient(to right, #a9dbb8 50%, #fff 50%); }\n  .watch { margin-top: 4px; background: #FFF6D6; border-left: 5px solid #E0A800; border-radius: 6px; padding: 4px 8px; }\n  .ideafb { display: block; margin-top: 6px; }\n  body.answering #targets, body.touring #targets, body.touring #saved, body.clean #targets { display: none; }\n  .rub { font-weight: 700; color: #1a4f8b; }\n  .tgtHead .tname { flex: 1; min-width: 0; }\n  /* homework box: daily review (2026-11-29) */\n  #hw { border: 3px solid #E0A800; border-radius: 14px; background: #FFFBEA; padding: 10px 14px; margin: 0 0 12px; font-size: 17px; line-height: 1.4; }\n  #hw[hidden] { display: none; }\n  #hw .hwTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }\n  #hw h2 { font-size: 19px; margin: 0; }\n  #hw .week { display: flex; gap: 5px; }\n  #hw .week span { min-width: 30px; text-align: center; border: 2px solid #c9b46a; border-radius: 8px; padding: 1px 4px; font-size: 14px; background: #fff; }\n  #hw .week span.done { background: #1e8449; border-color: #1e8449; color: #fff; }\n  #hw .week span.today { outline: 3px solid #1a4f8b; outline-offset: 1px; }\n  #hw button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);\n               background: var(--teal); color: #fff; cursor: pointer; }\n  #hw .star { color: #8a6d00; font-weight: 600; }\n  #hw .tgts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 15px; }\n  #rv[hidden] { display: none; }\n  #rv h2 { font-size: 22px; margin: 0 0 6px; }\n  #rv .rate { border-top: 1px solid #ddd; padding: 8px 0; }\n  #rv .rateBtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }\n  #rv .rateBtns button { font-family: var(--font); font-size: 15px; padding: 6px; border: 2px solid #888; border-radius: 10px; background: #fff; cursor: pointer; text-align: left; }\n  #rv .rateBtns button b { display: block; font-size: 16px; }\n  #rv .rateBtns button.sel { border-color: var(--teal); background: #E3F2F4; outline: 2px solid var(--teal); }\n  #rv .cmp { border-top: 1px solid #ddd; padding: 8px 0; }\n  #rv .msg { margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: #f1f4f8; }\n  #rv .msg.match { background: #DFF3E4; } #rv .msg.high { background: #FFF6D6; } #rv .msg.low { background: #E3F2F4; }\n  #rv .go { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 18px; margin-top: 10px; border-radius: 10px; border: 3px solid var(--teal);\n            background: var(--teal); color: #fff; cursor: pointer; }\n  #rv .go:disabled { opacity: 0.35; cursor: default; }\n  body.rvscreen #introRow, body.rvscreen #qcount, body.rvscreen #qrow, body.rvscreen #choices, body.rvscreen #check,\n  body.rvscreen #fbrow, body.rvscreen #sky, body.rvscreen #next, body.rvscreen #score, body.rvscreen #tourBtn, body.rvscreen #tour { display: none; }\n  pre#st { font-size: 13px; padding: 20px; }\n"; d.head.appendChild(st);
+  d.body.insertAdjacentHTML('afterbegin', "<header>\n  <nav id=\"topnav\"><button id=\"navHome\">\ud83c\udfe0 Home</button><button id=\"navReview\">Daily review</button><a id=\"navVocab\" hidden target=\"_top\">Vocab words \u2192</a><span id=\"where\"></span></nav>\n</header>\n<section id=\"home\" hidden>\n  <h1>Earth Science Practice</h1>\n  <div id=\"hw\" hidden></div>\n  <div class=\"cols\">\n    <div><h2>Unit 3 lessons</h2><div id=\"lessons\"></div></div>\n    <details id=\"targets\" open><summary>My targets (Unit 3)</summary><div id=\"tgtList\"></div></details>\n  </div>\n</section>\n<main>\n  <section id=\"pic\"><svg id=\"svg\" viewBox=\"0 0 900 580\" role=\"img\" aria-label=\"Practice picture\"></svg>\n    <div id=\"skylab\" hidden>\n      <div class=\"head\"><h2>The Sun's height in New York City <span style=\"font-weight:400;font-size:16px;color:#555\">(spring or fall equinox)</span></h2><button id=\"labClose\">\u2715 Close</button></div>\n      <div class=\"body\">\n        <div><div id=\"labSky\"></div><div class=\"skyhint\">Drag the sky to turn it. The small Suns mark 6, 8, 10, 12, 2, 4 and 6 o'clock.</div></div>\n        <div>\n          <label>Time of day: <span id=\"labTimeV\"></span><input type=\"range\" id=\"labTime\" min=\"0\" max=\"24\" step=\"0.25\"></label><div id=\"labTimeKey\"><span>midnight</span><span>noon</span><span>midnight</span></div>\n          <div id=\"labRead\"></div>\n          <div id=\"labSide\"></div>\n        </div>\n      </div>\n    </div>\n    <div id=\"picbar\"><span id=\"draghint\">Drag the globe to turn it.</span> <button id=\"reset\">Reset view</button> <button id=\"compassBtn\">Compasses: on</button> <button id=\"landBtn\">Continents: off</button><span id=\"picinfo\"></span></div></section>\n  <section id=\"panel\">\n    <button id=\"tourBtn\" hidden>How to read this picture</button>\n    <div id=\"tour\" hidden>\n      <div id=\"tourCount\"></div>\n      <div class=\"sayrow\"><div id=\"tourTitle\"></div><button class=\"say\" id=\"sayTour\"></button></div>\n      <p id=\"tourText\"></p>\n      <p id=\"tourAsk\"></p>\n      <div id=\"tourCtl\" hidden><button id=\"tourPlay\">\u25b6 Play</button><input type=\"range\" id=\"tourTime\" min=\"0\" max=\"24\" step=\"0.1\" value=\"0\" aria-label=\"Hours passed\"></div>\n      <div id=\"tourMsg\"></div>\n      <div id=\"tourBtns\"><button id=\"tourBack\">\u2190 Back</button><button id=\"tourNext\">Next \u2192</button><button id=\"tourSkip\">Skip the tour</button></div>\n    </div>\n    <div id=\"rv\" hidden><div class=\"sayrow\"><div id=\"rvBody\"></div><button class=\"say\" id=\"sayRv\"></button></div></div>\n    <div class=\"sayrow\" id=\"introRow\"><p id=\"intro\"></p><button class=\"say\" id=\"sayIntro\"></button></div>\n    <div id=\"qcount\"></div>\n    <div class=\"sayrow\" id=\"qrow\"><div id=\"qtext\"></div><button class=\"say\" id=\"sayQ\"></button></div>\n    <div id=\"choices\"></div>\n    <button id=\"check\" hidden disabled>Check my answer</button>\n    <div class=\"sayrow\" id=\"fbrow\"><div id=\"feedback\"></div><button class=\"say\" id=\"sayFb\" hidden></button></div>\n    <div id=\"sky\"></div>\n    <button id=\"next\" hidden>Next question \u2192</button>\n    <div id=\"score\"></div>\n    <div id=\"saved\" hidden></div>\n  </section>\n</main>\n<div id=\"key\"></div>");
 })();
 
 (function () {
@@ -1072,15 +1072,28 @@ function rateMsg(r, lv, siteMax) {
 }
 
 // ---------- daily review: homework (Adam, 2026-11-29) ----------
-// Mixed questions from the tabs the student has met, weighted toward their weakest targets. 10 questions a day, or 5 when
-// every target they've met is at full level 2. Goal: 4 days a week, Monday to Sunday.
-const RV_LONG = 10, RV_SHORT = 5, RV_GOAL = 4;
+// Mixed questions from the lessons the student has finished, weighted toward their weakest targets. Always 10 questions.
+// Goal: 5 days a week (Monday to Sunday), or 3 once every target they've unlocked is at the highest level the site can
+// check (SITE_MAX; Developing for all U3 targets for now). Adam, 2026-11-29: "even if students are proficient in all
+// unlocked LTs, they still must be doing the review deck at least 3 times a week (if they're not mastered, then it's 5x)";
+// the site's top level stands in for "proficient" until it can check level 3.
+const RV_N = 10, RV_GOAL_HI = 5, RV_GOAL_LO = 3;
 const weekStart = d => d - (d + 3) % 7;   // day 0 (1 Jan 1970) was a Thursday, so this is that week's Monday (Code.gs counts the same way)
 const weekDays = (rd, day) => { const w0 = weekStart(day); return [0, 1, 2, 3, 4, 5, 6].map(i => (rd || []).includes(w0 + i)); };
-function reviewN(Tt, day) {
-  const ks = Object.keys(Tt || {}).filter(k => Tt[k].log && Tt[k].log.length);
-  return ks.length && ks.every(k => tLevel(Tt[k].log, day) >= 2) ? RV_SHORT : RV_LONG;
+function unlockedTargets(met) { const tt = tabTargets(); return [...new Set(met.flatMap(i => tt[i] || []))].sort((a, b) => a - b); }
+function atTop(Tt, k, day) { return !!(Tt[k] && Tt[k].log) && tLevel(Tt[k].log, day) >= (SITE_MAX[k] || 2); }   // slipped or stale = below
+function reviewGoal(Tt, met, day) {
+  const ks = unlockedTargets(met);
+  return ks.length && ks.every(k => atTop(Tt || {}, k, day)) ? RV_GOAL_LO : RV_GOAL_HI;
 }
+// ---------- lessons: each tab is a lesson (Adam, 2026-11-29) ----------
+// A lesson = the tab's picture tour (the tutorial), then LESSON_PICS practice pictures; right or wrong, that finishes it.
+// Finishing lesson i unlocks lesson i+1 and adds its questions to the daily review. Lessons can be redone any time, and
+// their answers count toward the targets. met: { tab: day first finished } (a 1 from before 2026-11-29 counts as finished).
+const LESSON_PICS = 3;
+const lessonDone = (met, i) => !!(met && met[i]);
+const lessonOpen = (met, i, key) => !!key || i === 0 || lessonDone(met, i - 1);
+const unlocksIn = k => tabTargets().findIndex(a => a.includes(String(k)));   // the first lesson that asks about target k
 let TAB_TARGETS = null;   // which targets each tab asks about, from a few sample pictures
 function tabTargets() {
   if (!TAB_TARGETS) TAB_TARGETS = TABS.map((t, i) => { const s = new Set();
@@ -1190,11 +1203,23 @@ if (params.get("selftest")) {
   ex(rateMsg(3, 2, 2).cls === "cer" && rateMsg(4, 2, 2).cls === "cer", "rating above what the site can check, site at its top");
   ex(rateMsg(2, 1, 2).cls === "high" && rateMsg(4, 1.5, 2).cls === "high", "rating above the site, more to practice here");
   // review length, week days, planning
+  // review goal: 3 days only when every unlocked target is at the site's top level (lesson 1 = target 5; 1+2 = targets 4, 5, 8)
   const lv2 = { log: [R(10, 2), R(10, 2), R(12, 2), R(12, 2)] }, lv1 = { log: two1 };
-  ex(reviewN({}, 13) === 10 && reviewN({ 4: lv2 }, 13) === 5, "5 questions only when every met target is at level 2");
-  ex(reviewN({ 4: lv2, 9: lv1 }, 13) === 10, "one target below level 2 = 10 questions");
-  ex(reviewN({ 4: lv2 }, 40) === 10, "a stale level 2 = 10 questions");
-  ex(reviewN({ 4: { log: lv2.log.concat([W(13, 2), W(13, 2), W(13, 2)]) } }, 13) === 10, "a slipped level 2 = 10 questions");
+  ex(RV_N === 10, "every review is 10 questions");
+  ex(reviewGoal({}, [], 13) === 5 && reviewGoal({}, [0], 13) === 5, "nothing at the top yet = 5 days");
+  ex(reviewGoal({ 5: lv2 }, [0], 13) === 3, "lesson 1's only target at Developing = 3 days");
+  ex(reviewGoal({ 5: lv2, 4: lv2 }, [0, 1], 13) === 5, "one unlocked target (8) not tried = 5 days");
+  ex(reviewGoal({ 5: lv2, 4: lv2, 8: lv2 }, [0, 1], 13) === 3, "every unlocked target at Developing = 3 days");
+  ex(reviewGoal({ 5: lv2, 4: lv2, 8: lv1 }, [0, 1], 13) === 5, "one unlocked target below = 5 days");
+  ex(reviewGoal({ 5: lv2 }, [0], 40) === 5, "a stale top level = 5 days");
+  ex(reviewGoal({ 5: { log: lv2.log.concat([W(13, 2), W(13, 2), W(13, 2)]) } }, [0], 13) === 5, "a slipped top level = 5 days");
+  ex(reviewGoal({ 5: lv2, 9: lv1 }, [0], 13) === 3, "a target from a lesson not finished yet doesn't count");
+  // lessons unlock in order
+  ex(lessonOpen({}, 0) && !lessonOpen({}, 1) && !lessonOpen({}, 5), "only lesson 1 is open at the start");
+  ex(lessonOpen({ 0: 20000 }, 1) && !lessonOpen({ 0: 20000 }, 2), "finishing lesson 1 opens lesson 2 only");
+  ex(lessonOpen({ 0: 1 }, 1), "a tab met before 2026-11-29 counts as finished");
+  ex(lessonOpen({}, 4, true), "the teacher's ?key=1 opens every lesson");
+  ex(unlocksIn(5) === 0 && unlocksIn(4) === 1 && unlocksIn(8) === 1 && unlocksIn(9) === 3, "targets unlock in lessons 1, 2, 2 and 4");
   const mon = Math.round(Date.UTC(2026, 10, 30) / 86400000);   // Mon 30 Nov 2026
   ex(weekStart(mon) === mon && weekStart(mon + 6) === mon && weekStart(mon + 7) === mon + 7, "weeks run Monday to Sunday");
   ex(weekDays([mon - 1, mon, mon + 2, mon + 2], mon + 3).join() === "true,false,true,false,false,false,false", "this week's review days only, each once");
@@ -1227,7 +1252,6 @@ function logAnswer(q, ok) {   // once per finished question
   const e = T.t[q.target] || (T.t[q.target] = { log: [] }), idea = ok ? null : st.firstIdea, at = Date.now();
   const two = q.choices.length === 2 && !q.multi;   // a guess is right half the time: the level rule asks for more of these
   e.log.push(Object.assign({ d: today(), lv: q.level, ok, idea }, two ? { two: 1 } : {})); if (e.log.length > 60) e.log = e.log.slice(-60);
-  (T.met || (T.met = {}))[st.tab] = 1;   // this tab now joins the daily review
   if (st.review && T.rv) T.rv.n++;
   T.cur = T.cur || { n: 0, right: 0 }; T.cur.n++; if (ok) T.cur.right++;
   if (ONLINE) Q.answers.push({ unit: TUNIT, word: `T${q.target} L${q.level} ${q.kind}`, step: "target", ok, hinted: st.tries > 0, idea: idea || "", at });
@@ -1249,6 +1273,7 @@ function levelsOut() {   // per target: [level before decay, day of the last rig
     out[k] = [tRaw(log), tLastOk(log), tIdeaCounts(log), sr.length ? sr[sr.length - 1].r : null]; });
   const w0 = weekStart(today());
   out.review = (T.rd || []).filter(d => d >= w0 - 7);   // review days, this week and last
+  out.goal = reviewGoal(T.t, metTabs(), today());       // this week's goal for this student: 5 or 3 days
   return out;
 }
 function sync() {
@@ -1285,7 +1310,9 @@ function drawTargets() {
   box.innerHTML = Object.keys(TARGETS).map(k => {
     const s = tgtState(k, day), log = s.log, lv = s.lv, w = tWatch(log);
     const pip = (cls, label) => `<i class="${cls}">${label}</i>`;
-    const words = !log.length ? "Not tried yet."
+    const ul = unlocksIn(k), locked = !log.length && !unlockedTargets(metTabs()).includes(k);
+    const words = locked && ul >= 0 ? `🔒 Starts in Lesson ${ul + 1}: ${TABS[ul].label}.`
+      : !log.length ? "Not tried yet."
       : tStale(log, day) ? "⏳ Time for a check: get one right again to bring it back."
       : tSlipped(log) ? "Time for a check: a few misses lately. Get 4 of your next 5 right."
       : lv >= 2 ? (SITE_MAX[k] < 3 ? "Next: Proficient. Explain it in your CER." : "Next: Proficient.")
@@ -1293,8 +1320,8 @@ function drawTargets() {
       : lv >= 1 ? "Next: Developing. Get 4 of 5 tricky ones right, on 2 different days."
       : lv >= 0.5 ? "The easy ones, on one day. Do it again on another day."
       : "Next: get 4 of 5 easy ones right, on 2 different days.";
-    return `<div class="tgt"><div class="tgtHead"><span class="tname"><b>Target ${k}</b> ${TARGETS[k]} · <span class="rub">${s.word}</span></span>` +
-      `<span class="pips">${pip(s.easy, "easy")}${pip(s.tricky, "tricky")}</span></div>` +
+    return `<div class="tgt${locked ? " locked" : ""}"><div class="tgtHead"><span class="tname"><b>Target ${k}</b> ${TARGETS[k]}${locked ? "" : ` · <span class="rub">${s.word}</span>`}</span>` +
+      (locked ? "" : `<span class="pips">${pip(s.easy, "easy")}${pip(s.tricky, "tricky")}</span>`) + `</div>` +
       `<div>${words}</div>` +
       (w ? `<div class="watch">Watch out for: ${IDEAS[w].watch}</div>` : "") + `</div>`;
   }).join("");
@@ -1308,28 +1335,26 @@ function todayRv() { const d = today(); return T.rv && T.rv.d === d ? T.rv : nul
 function drawHomework() {
   const box = $("hw"); if (!HW_ON) { box.hidden = true; return; }
   const day = today(), wk = weekDays(T.rd, day), done = wk.filter(Boolean).length, rv = todayRv();
-  const N = rv ? rv.N : reviewN(T.t, day), doneToday = (T.rd || []).includes(day);
+  const N = rv ? rv.N : RV_N, doneToday = (T.rd || []).includes(day), met = metTabs(), goal = reviewGoal(T.t, met, day);
+  const top = RUBRIC[Math.min(...Object.values(SITE_MAX))];
   const status = doneToday ? (rv && !rv.done && rv.extra ? `Extra practice: ${Math.min(rv.n, rv.N)} of ${rv.N}` : "Today's review: done ✓")
     : rv && rv.n ? `Today's review: ${Math.min(rv.n, rv.N)} of ${rv.N} questions` : `Today's review: ${N} questions`;
-  const btn = !metTabs().length ? `<span>Start with any tab below first.</span>`
-    : st.review ? "" : `<button id="hwGo">${rv && !rv.done && rv.n ? "Keep going →" : doneToday ? "Practice more" : "Start today's review →"}</button>`;
-  box.innerHTML = `<div class="hwTop"><h2>Homework: practice every day</h2><span>${status}</span>` +
-    (!doneToday && N === RV_SHORT ? `<span class="star">⭐ You're doing well, so today is only ${RV_SHORT}.</span>` : "") + btn + `</div>` +
+  const btn = !met.length ? `<span><b>First: finish Lesson 1 below.</b> Then your daily review starts.</span>`
+    : `<button id="hwGo">${rv && !rv.done && rv.n ? "Keep going →" : doneToday ? "Practice more" : "Start today's review →"}</button>`;
+  box.innerHTML = `<div class="hwTop"><h2>Homework: the daily review</h2><span>${status}</span>` + btn + `</div>` +
     `<div class="hwTop" style="margin-top:6px"><span class="week">${wk.map((x, i) => `<span class="${x ? "done" : ""}${weekStart(day) + i === day ? " today" : ""}">${DAY_NAMES[i]}${x ? " ✓" : ""}</span>`).join("")}</span>` +
-    `<span>Goal: ${RV_GOAL} days this week · <b>${done} done</b>${done >= RV_GOAL ? " 🎉" : ""}</span></div>` +
-    `<div class="tgts">${Object.keys(TARGETS).filter(k => T.t[k] && T.t[k].log.length).map(k => `<span>Target ${k}: <span class="rub">${tgtState(k, day).word}</span></span>`).join("")}</div>`;
+    `<span>Goal: ${goal} days this week · <b>${done} done</b>${done >= goal ? " 🎉 Goal reached!" : ""}</span></div>` +
+    (!met.length ? "" : goal === RV_GOAL_LO ? `<div class="star" style="margin-top:6px">⭐ Every target you've unlocked is at ${top}, so your goal is ${RV_GOAL_LO} days.</div>`
+      : `<div style="margin-top:6px;font-size:15px">Get every target you've unlocked to ${top} and your goal drops to ${RV_GOAL_LO} days.</div>`);
   box.hidden = false;
   if ($("hwGo")) $("hwGo").onclick = startReview;
-}
-function saveTab() {   // keep the current tab's picture to come back to (not a review picture)
-  if (!st.review && st.prob) saved[st.tab] = { prob: st.prob, qi: st.qi, tries: st.tries, done: st.done, wrong: st.wrong, shown: st.shown, fb: st.fb, sel: st.sel, firstIdea: st.firstIdea };
 }
 function rvScreen(html) { stopSpeech(); endTour(); $("rvBody").innerHTML = html; $("rv").hidden = false; document.body.classList.add("rvscreen"); }
 function rvScreenOff() { $("rv").hidden = true; document.body.classList.remove("rvscreen"); }
 function startReview() {
-  const met = metTabs(); if (!met.length) return;
-  const day = today(); saveTab();
-  if (!todayRv() || todayRv().done) T.rv = { d: day, n: 0, N: reviewN(T.t, day), extra: (T.rd || []).includes(day) };
+  const met = metTabs(); if (!met.length) return goHome();
+  const day = today(); st.lesson = null; showView("review");
+  if (!todayRv() || todayRv().done) T.rv = { d: day, n: 0, N: RV_N, extra: (T.rd || []).includes(day) };
   st.rvPlan = planReview(met, T.t, day, Math.max(1, T.rv.N - T.rv.n), Math.random, null); st.rvIdx = 0; st.rvRated = st.rvRated && T.rv.rated ? st.rvRated : {};
   if (T.rv.rated) return rvPicture();   // came back to a review already rated today
   const ks = [...new Set(st.rvPlan.flatMap(p => p.questions.map(q => String(q.target))))].sort((a, b) => a - b);
@@ -1356,7 +1381,7 @@ function rvPicture() {   // show the next planned picture
   if (st.rvIdx >= st.rvPlan.length) st.rvPlan = st.rvPlan.concat(planReview(metTabs(), T.t, today(), Math.max(1, T.rv.N - T.rv.n), Math.random, st.prob && st.prob.tab));
   const p = st.rvPlan[st.rvIdx];
   st.review = true; st.tab = p.tab; st.prob = p; st.qi = 0;
-  setupPicture(); showQ(); drawHomework();
+  setupPicture(); showQ(); drawHomework(); drawWhere();
 }
 function endReview() {
   const day = today();
@@ -1364,35 +1389,90 @@ function endReview() {
   if (!T.rd.includes(day)) T.rd.push(day);
   T.updated = Date.now(); store.set(TKEY, T); dirty = true; syncSoon();
   st.review = false; drawTargets(); drawHomework();
-  const wk = weekDays(T.rd, day).filter(Boolean).length;
+  const wk = weekDays(T.rd, day).filter(Boolean).length, goal = reviewGoal(T.t, metTabs(), day);
   const rated = Object.keys(st.rvRated || {}).length ? st.rvRated : Object.fromEntries(Object.keys(T.sr || {}).map(k => [k, T.sr[k].filter(a => a.d === day).pop()]).filter(([, a]) => a).map(([k, a]) => [k, a.r]));
   rvScreen(`<h2>${T.rv.extra ? "Extra practice done ✓" : "Today's review: done ✓"}</h2>` +
-    `<p>This week: <b>${wk} of ${RV_GOAL} days</b>${wk >= RV_GOAL ? " 🎉 Goal reached!" : ""}</p>` +
+    `<p>This week: <b>${wk} of ${goal} days</b>${wk >= goal ? " 🎉 Goal reached!" : ""}</p>` +
     Object.keys(rated).sort((a, b) => a - b).map(k => { const lv = tLevel(T.t[k] ? T.t[k].log : [], day), m = rateMsg(rated[k], lv, SITE_MAX[k] || 2);
       return `<div class="cmp"><b>Target ${k} · ${TARGETS[k]}</b><br>You said <b>${RUBRIC[rated[k]]}</b> · The site sees <b>${rubricOf(lv)}</b>` +
         `<div class="msg ${m.cls}">${m.text}</div></div>`; }).join("") +
-    `<button class="go" id="rvBack">Back to practice</button>`);
+    `<button class="go" id="rvBack">🏠 Back to Home</button>`);
   st.rvRated = {};
-  $("rvBack").onclick = () => { rvScreenOff(); if (saved[st.tab]) { Object.assign(st, saved[st.tab]); setupPicture(); showQ(true); } else newPicture(); };
+  $("rvBack").onclick = goHome;
 }
-const saved = {};   // each tab keeps its own picture and progress when you switch away (Adam, 2026-11-24)
 const recent = {};  // per tab: the last correct answers, so no answer comes up 3 times in a row (Adam, 2026-11-24)
 const answersOf = p => p.questions.map(q => q.multi ? q.multi.map(i => q.choices[i][0]).join(" + ") : q.choices[q.answer][0]);
 function noTriple(seq) { for (let i = 2; i < seq.length; i++) if (seq[i] === seq[i - 1] && seq[i] === seq[i - 2]) return false; return true; }
 if (params.get("clean")) document.body.classList.add("clean");
 
-TABS.forEach((T, i) => {
-  const b = document.createElement("button");
-  b.innerHTML = `${T.label}<small>${T.st}</small>`;
-  b.onclick = () => {
-    if (i === st.tab && !st.review && $("rv").hidden) return;
-    endTour(); rvScreenOff();
-    saveTab(); st.review = false; drawHomework();   // leaving a review keeps its progress for "Keep going"
-    st.tab = i;
-    if (saved[i]) { Object.assign(st, saved[i]); setupPicture(); showQ(true); } else newPicture();
-  };
-  $("tabs").appendChild(b);
-});
+// ---------- views: Home, a lesson, the daily review (Adam, 2026-11-29) ----------
+const KEY = !!params.get("key");   // the teacher's view: every lesson open
+function saveT() { T.updated = Date.now(); store.set(TKEY, T); dirty = true; syncSoon(); }
+function showView(v) {
+  st.view = v; stopSpeech();
+  ["home", "lesson", "review"].forEach(x => document.body.classList.toggle("view-" + x, x === v));
+  $("home").hidden = v !== "home";
+  $("navHome").classList.toggle("on", v === "home"); $("navReview").classList.toggle("on", v === "review");
+  $("navReview").disabled = !metTabs().length; $("navReview").title = metTabs().length ? "" : "Finish Lesson 1 first";
+  drawWhere(); window.scrollTo(0, 0);
+}
+function goHome() {
+  endTour(); rvScreenOff(); st.review = false; st.lesson = null;   // a review or lesson in progress keeps its place (T.rv, T.ls)
+  showView("home"); drawHomework(); drawLessons(); drawTargets();
+}
+function drawWhere() {
+  const w = $("where");
+  if (st.view === "lesson" && st.lesson != null) {
+    const i = st.lesson, run = runs()[i] || null, step = (on, ok, t) => `<span class="step${on ? " on" : ""}${ok ? " ok" : ""}">${ok ? "✓ " : ""}${t}</span>`;
+    w.innerHTML = `<b>Lesson ${i + 1}: ${TABS[i].label}</b> · ` + (!run ? (st.more ? "extra practice" : lessonDone(T.met, i) ? "✓ done" : "")
+      : step(!run.tour, run.tour, "Tutorial") + " → " + Array.from({ length: LESSON_PICS }, (_, j) => step(run.tour && run.pics === j, run.pics > j, `Picture ${j + 1}`)).join(" · "));
+  } else w.innerHTML = st.view === "review" ? `<b>${T.rv && T.rv.extra ? "Extra practice" : "Today's review"}</b>` : "";
+}
+function drawLessons() {
+  const tt = tabTargets();
+  $("lessons").innerHTML = TABS.map((t, i) => {
+    const done = lessonDone(T.met, i), open = lessonOpen(T.met, i, KEY), run = runs()[i] || null;
+    const state = run ? `In progress: ${run.tour ? `picture ${run.pics + 1} of ${LESSON_PICS}` : "tutorial"}` : done ? "✓ Done" : open ? "▶ Up next" : `🔒 Finish Lesson ${i} first`;
+    const label = run ? "Keep going →" : done ? "Redo" : "Start →";
+    return `<div class="lesson ${run || (open && !done) ? "open" : done ? "done" : "locked"}"><div><b>Lesson ${i + 1}</b> ${t.label}` +
+      `<small>Target${tt[i].length > 1 ? "s" : ""} ${tt[i].slice().sort((a, b) => a - b).join(", ")} · ${t.st}</small></div><span class="lstate">${state}</span>` +
+      (open ? `<button data-l="${i}">${label}</button>` : "") + `</div>`;
+  }).join("");
+  $("lessons").querySelectorAll("button").forEach(b => b.onclick = () => startLesson(+b.dataset.l));
+}
+function startLesson(i, more) {
+  if (!lessonOpen(T.met, i, KEY)) return goHome();
+  endTour(); rvScreenOff(); st.review = false;
+  st.tab = i; st.lesson = i; st.more = !!more;
+  if (!more && !runs()[i]) { runs()[i] = { tour: 0, pics: 0 }; saveT(); }
+  showView("lesson");
+  newPicture();
+  if (!more && !runs()[i].tour && TOURS[i]) startTour();
+  else if (!more && !runs()[i].tour) lessonTourDone();
+}
+// T.ls: { lesson: { tour: 1 once the tutorial is done, pics: practice pictures done } } for each lesson in progress
+function runs() { if (!T.ls || typeof T.ls !== "object" || "i" in T.ls) T.ls = {}; return T.ls; }
+function lessonRun() { return st.lesson != null && !st.more ? runs()[st.lesson] || null : null; }
+function lessonTourDone() { const run = lessonRun(); if (run && !run.tour) { run.tour = 1; saveT(); drawWhere(); } }
+function lessonPictureDone() {   // the last question of a lesson picture was answered
+  const run = lessonRun(); run.pics++; saveT();
+  if (run.pics < LESSON_PICS) { newPicture(); drawWhere(); return; }
+  const i = st.lesson, first = !lessonDone(T.met, i), nxt = i + 1 < TABS.length ? i + 1 : null;
+  T.met = T.met || {}; if (!T.met[i]) T.met[i] = today();
+  delete runs()[i]; saveT(); drawTargets(); drawHomework();
+  drawWhere(); $("navReview").disabled = false; $("navReview").title = "";
+  rvScreen(`<h2>Lesson ${i + 1} done! ✓</h2>` +
+    (first && nxt != null ? `<p>🔓 <b>Lesson ${nxt + 1}: ${TABS[nxt].label}</b> is unlocked.</p>` : "") +
+    `<p>${first ? "These questions are now part of your daily review." : "Nice work. These answers count toward your targets."}</p>` +
+    (nxt != null ? `<button class="go" id="lsNext">Next: Lesson ${nxt + 1} →</button> ` : "") +
+    `<button class="go" id="lsMore" style="background:#fff;color:var(--teal)">More practice</button> ` +
+    `<button class="go" id="lsHome" style="background:#fff;color:var(--teal)">🏠 Home</button>`);
+  if ($("lsNext")) $("lsNext").onclick = () => startLesson(nxt);
+  $("lsMore").onclick = () => startLesson(i, true);
+  $("lsHome").onclick = goHome;
+}
+$("navHome").onclick = goHome;
+$("navReview").onclick = startReview;
 
 function newPicture(seed) {
   if (seed) st.prob = generate(st.tab, seed);   // a picture asked for by number is shown as is
@@ -1409,7 +1489,6 @@ function newPicture(seed) {
   showQ();
 }
 function setupPicture() {
-  [...$("tabs").children].forEach((b, i) => b.classList.toggle("on", !st.review && i === st.tab));
   $("intro").textContent = TABS[st.tab].intro;
   render();
   $("svg").classList.toggle("turn", !!st.prob.view);
@@ -1417,11 +1496,10 @@ function setupPicture() {
   $("compassBtn").hidden = !st.prob.view; $("landBtn").hidden = !st.prob.view;
   $("picinfo").textContent = `Picture ${st.tab + 1}-${st.prob.seed}`;
   $("tourBtn").hidden = !TOURS[st.tab];
-  if (TOURS[st.tab] && !params.get("clean") && !tourSeen(st.tab)) startTour();
   if (params.get("key")) $("key").innerHTML = "<ol>" + st.prob.questions.map(q => `<li>${q.text} <b>${q.multi ? pickNames(q, q.multi) : q.choices[q.answer][0]}</b>` +
     `<br><small>Target ${q.target} · level ${q.level} · ${q.kind}${Object.keys(q.ideas || {}).length ? " · tags: " + Object.entries(q.ideas).map(([i, t]) => q.choices[i][0] + " = " + t).join(", ") : ""}</small>` +
     `<br><small>${q.reason}</small></li>`).join("") + "</ol>" +
-    (HW_ON ? `<p><small>Review: ${st.review ? "on" : "off"} · today ${todayRv() ? `${todayRv().n} of ${todayRv().N}` : `would be ${reviewN(T.t, today())}`} questions · met tabs: ${metTabs().map(i => i + 1).join(", ") || "none"} · ` +
+    (HW_ON ? `<p><small>Review: ${st.review ? "on" : "off"} · today ${todayRv() ? `${todayRv().n} of ${todayRv().N}` : `would be ${RV_N}`} questions · goal ${reviewGoal(T.t, metTabs(), today())} days · lessons in progress ${JSON.stringify(runs())} · finished lessons: ${metTabs().map(i => i + 1).join(", ") || "none"} · ` +
       `tab targets: ${tabTargets().map((a, i) => `${i + 1}→T${a.join("/T")}`).join(" ")} · review days: ${(T.rd || []).length}</small></p>` : "");
 }
 function render() {
@@ -1503,7 +1581,9 @@ function collapseChoices() {
 }
 function showNext(focus) {
   const last = st.qi === st.prob.questions.length - 1;
-  $("next").textContent = !last ? "Next question →" : !st.review ? "New picture →" : T.rv.n >= T.rv.N ? "Finish the review →" : "Next picture →";
+  const run = lessonRun();
+  $("next").textContent = !last ? "Next question →" : run ? (run.pics + 1 >= LESSON_PICS ? "Finish the lesson →" : "Next picture →")
+    : !st.review ? "New picture →" : T.rv.n >= T.rv.N ? "Finish the review →" : "Next picture →";
   $("next").hidden = false; if (focus) $("next").focus();
 }
 function choose(i, b) {
@@ -1566,6 +1646,7 @@ function finish(html, missed) {
 $("next").onclick = () => {
   if (st.qi < st.prob.questions.length - 1) { st.qi++; showQ(); }
   else if (st.review) { if (T.rv.n >= T.rv.N) endReview(); else { st.rvIdx++; rvPicture(); } }
+  else if (lessonRun()) lessonPictureDone();
   else newPicture();
 };
 // ---------- NYC's sky explorer (Two flashlights; Adam, 2026-11-25) ----------
@@ -1972,10 +2053,9 @@ for (const tab in ANIM) {   // just before "Your turn", except Who's next: befor
   const T = TOURS[tab], at = tab === "2" ? T.findIndex(S => S.title === "Who gets there first") : T.length - 1;
   T.splice(at, 0, ANIM[tab]);
 }
-function tourSeen(tab) { try { return localStorage.getItem("u3pp-tour-" + tab) === "1"; } catch (e) { return false; } }
 function startTour() {
   if (!TOURS[st.tab]) return;
-  try { localStorage.setItem("u3pp-tour-" + st.tab, "1"); } catch (e) { }
+  const run = lessonRun(); $("tourSkip").hidden = !!run && !run.tour && !lessonDone(T.met, st.tab);   // a first run of a lesson: the tutorial can't be skipped
   if (st.prob.angles) st.prob.flashFocus = null;   // the tour's taps need both flashlights
   tour = { steps: TOURS[st.tab], i: 0, events: [] };
   document.body.classList.add("touring"); $("tour").hidden = false;
@@ -2038,9 +2118,9 @@ function tourPaint(svg) {   // runs after every redraw: dim all but the spotligh
   });
 }
 $("tourBtn").onclick = startTour;
-$("tourSkip").onclick = () => endTour(false);
+$("tourSkip").onclick = () => { lessonTourDone(); endTour(false); };
 $("tourBack").onclick = () => { if (tour.i > 0) { tour.i--; tourStep(); } };
-$("tourNext").onclick = () => { if (!tour.ok) return; if (tour.steps[tour.i].last) endTour(true); else { tour.i++; tourStep(); } };
+$("tourNext").onclick = () => { if (!tour.ok) return; if (tour.steps[tour.i].last) { lessonTourDone(); endTour(true); } else { tour.i++; tourStep(); } };
 // ---------- read aloud ----------
 // Speaker buttons use the browser's own text-to-speech (built into Chrome and Chromebooks; nothing to load).
 // They read the intro, the question with its choices, the hint or explanation, and each tutorial step (Adam, 2026-11-24).
@@ -2090,8 +2170,13 @@ function score() { $("score").textContent = st.total ? `Right on the first try: 
 
 const t0 = parseInt(params.get("tab"), 10);
 if (t0 >= 1 && t0 <= TABS.length) st.tab = t0 - 1;
-function startPage() { drawTargets(); drawHomework(); newPicture(parseInt(params.get("seed"), 10) || undefined); }
-if (ONLINE && CTX.url) { $("otherPage").href = CTX.url; $("otherPage").hidden = false; }
+function startPage() {   // Home; ?tab=N opens lesson N (if it's open); ?clean=1 or ?seed=N shows one picture on its own (paper pages)
+  const seed = parseInt(params.get("seed"), 10) || undefined;
+  if (params.get("clean") || seed) { st.lesson = null; showView("lesson"); newPicture(seed); return; }
+  if (t0 >= 1 && t0 <= TABS.length && lessonOpen(T.met, t0 - 1, KEY)) return startLesson(t0 - 1);
+  goHome();
+}
+if (ONLINE && CTX.url) { $("navVocab").href = CTX.url + "?page=vocab"; $("navVocab").hidden = false; }
 if (!ONLINE) startPage();
 else {
   $("qtext").textContent = "Loading…";

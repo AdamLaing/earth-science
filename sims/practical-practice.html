@@ -205,6 +205,16 @@
   #hw button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);
                background: var(--teal); color: #fff; cursor: pointer; }
   #hw .star { color: #8a6d00; font-weight: 600; }
+  /* two homework tracks (Adam, 2026-11-29): practice questions and vocab words, each with its own days and goal */
+  #hw .hwRow { padding: 6px 0; } #hw .hwRow + .hwRow { border-top: 2px dashed #e3cf86; margin-top: 4px; }
+  #hw h3 { font-size: 17px; margin: 0; }
+  #hw a.btn { font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);
+              background: var(--teal); color: #fff; text-decoration: none; }
+  #hw a.btn.soft, #hw button.soft { background: #fff; color: var(--teal); }
+  #hw .wbars { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-top: 6px; font-size: 15px; }
+  #hw .wbars > span { display: inline-flex; align-items: center; gap: 6px; }
+  #hw .wbar { width: 90px; height: 12px; border-radius: 6px; background: #e6e6e6; overflow: hidden; display: inline-block; }
+  #hw .wbar i { display: block; height: 100%; border-radius: 6px; background: var(--teal); }
   #hw .tgts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 15px; }
   #rv[hidden] { display: none; }
   #rv h2 { font-size: 22px; margin: 0 0 6px; }
@@ -1363,6 +1373,21 @@ function rateMsg(r, lv, siteMax) {
 // unlocked LTs, they still must be doing the review deck at least 3 times a week (if they're not mastered, then it's 5x)";
 // the site's top level stands in for "proficient" until it can check level 3.
 const RV_N = 10, RV_GOAL_HI = 5, RV_GOAL_LO = 3;
+// Vocab is the second homework track (Adam, 2026-11-29): "as/if not more frequent" than the practice questions, so 5 days
+// every week, no drop. The vocab page (vocab-app.js) keeps, per unit, `days` (a finished Practice session) and `sum`
+// (met / remember / use / total words); Home reads them from the Sheet copy and this device's copy, the newer one.
+const VOCAB_GOAL = 5, VUNIT = "u3";
+let VS = {};   // vocab progress by unit key
+function vocabLoad(r) {
+  const srv = (r && r.units) || {}, keys = new Set(Object.keys(srv).filter(k => /^u\d+$/.test(k)));
+  keys.add(VUNIT);
+  keys.forEach(k => {
+    let a = null; try { a = JSON.parse(srv[k]); } catch (e) { }
+    const b = store.get("vocab-" + k + "-v1", null);
+    VS[k] = a && (!b || (a.updated || 0) > (b.updated || 0)) ? a : b;
+  });
+}
+const vocabDays = vs => [...new Set(Object.values(vs || {}).flatMap(u => (u && Array.isArray(u.days)) ? u.days : []))];
 const weekStart = d => d - (d + 3) % 7;   // day 0 (1 Jan 1970) was a Thursday, so this is that week's Monday (Code.gs counts the same way)
 const weekDays = (rd, day) => { const w0 = weekStart(day); return [0, 1, 2, 3, 4, 5, 6].map(i => (rd || []).includes(w0 + i)); };
 function unlockedTargets(met) { const tt = tabTargets(); return [...new Set(met.flatMap(i => tt[i] || []))].sort((a, b) => a - b); }
@@ -1384,7 +1409,7 @@ const reviewOpen = (met, key) => !!key || lessonDone(met, REVIEW_AFTER - 1);
 const INTRO = [
   { el: "topnav", title: "Welcome!", text: "This is your Earth Science practice site. The buttons at the top take you anywhere: 🏠 Home, your Daily review, and Vocab words." },
   { el: "lessons", title: "Lessons", text: `Do Lessons 1 to ${REVIEW_AFTER} in order. Each one is a short tutorial, then ${LESSON_PICS} practice pictures. Finishing a lesson unlocks the next one. You can redo any lesson, any time.` },
-  { el: "hw", title: "Your homework", text: `After Lesson ${REVIEW_AFTER}, your daily review opens. That's your homework: 10 questions a day, ${RV_GOAL_HI} days a week. This box shows the days you've done it.` },
+  { el: "hw", title: "Your homework", text: `Your homework has two parts. Vocab words: 10 questions a day, ${VOCAB_GOAL} days a week. The daily review: 10 questions a day, ${RV_GOAL_HI} days a week, and it opens after Lesson ${REVIEW_AFTER}. This box shows the days you've done each one.` },
   { el: "targets", title: "My targets", text: `These are the targets from U3 p. 3. The Step 1 and Step 2 boxes show how many of your last 10 you got right on the first try, and your streak (how many in a row). Getting questions right, especially a streak, levels you up on a target, and a target with a higher level comes up less often in your review. Level up all your targets and you only need to practice ${RV_GOAL_LO} days a week.` },
   { el: null, title: "Ready?", text: "That's it. Lessons first, then the daily review." }
 ];
@@ -1665,25 +1690,40 @@ const metTabs = () => Object.keys(T.met || {}).map(Number).filter(i => i >= 0 &&
 function todayRv() { const d = today(); return T.rv && T.rv.d === d ? T.rv : null; }
 function drawHomework() {
   const box = $("hw"); if (!HW_ON) { box.hidden = true; return; }
-  const day = today(), wk = weekDays(T.rd, day), done = wk.filter(Boolean).length, rv = todayRv();
-  const N = rv ? rv.N : RV_N, doneToday = (T.rd || []).includes(day), met = metTabs(), goal = reviewGoal(T.t, met, day);
-  const status = doneToday ? (rv && !rv.done && rv.extra ? `Extra practice: ${Math.min(rv.n, rv.N)} of ${rv.N}` : "Today's review: done ✓")
-    : rv && rv.n ? `Today's review: ${Math.min(rv.n, rv.N)} of ${rv.N} questions` : `Today's review: ${N} questions`;
-  const nDone = TABS.slice(0, REVIEW_AFTER).filter((t, i) => lessonDone(T.met, i)).length;
-  if (!reviewOpen(T.met, KEY)) {
-    box.innerHTML = `<div class="hwTop"><h2>Homework: the daily review</h2><span>Your daily review starts after <b>Lesson ${REVIEW_AFTER}: ${TABS[REVIEW_AFTER - 1].label}</b>.</span></div>` +
-      `<div style="margin-top:6px">Lessons done: <b>${nDone} of ${REVIEW_AFTER}</b>. Start with the next lesson below.</div>`;
-    box.hidden = false; return;
-  }
-  const btn = !met.length ? `<span><b>First: finish Lesson 1 below.</b> Then your daily review starts.</span>`
-    : `<button id="hwGo">${rv && !rv.done && rv.n ? "Keep going →" : doneToday ? "Practice more" : "Start today's review →"}</button>`;
-  box.innerHTML = `<div class="hwTop"><h2>Homework: the daily review</h2><span>${status}</span>` + btn + `</div>` +
-    `<div class="hwTop" style="margin-top:6px"><span class="week">${wk.map((x, i) => `<span class="${x ? "done" : ""}${weekStart(day) + i === day ? " today" : ""}">${DAY_NAMES[i]}${x ? " ✓" : ""}</span>`).join("")}</span>` +
-    `<span>Goal: ${goal} days this week · <b>${done} done</b>${done >= goal ? " 🎉 Goal reached!" : ""}</span></div>` +
-    (!met.length ? "" : goal === RV_GOAL_LO ? `<div class="star" style="margin-top:6px">⭐ Your targets are leveled up, so you only need ${RV_GOAL_LO} days this week. Keep your streaks going!</div>`
-      : `<div style="margin-top:6px;font-size:15px">Get questions right, especially a streak, to level up your targets. Level them all up and you only need ${RV_GOAL_LO} days a week.</div>`);
+  box.innerHTML = `<h2>Homework this week</h2>` + reviewRow() + vocabRow();
   box.hidden = false;
   if ($("hwGo")) $("hwGo").onclick = startReview;
+}
+function weekStrip(days, day) {
+  return `<span class="week">${weekDays(days, day).map((x, i) => `<span class="${x ? "done" : ""}${weekStart(day) + i === day ? " today" : ""}">${DAY_NAMES[i]}${x ? " ✓" : ""}</span>`).join("")}</span>`;
+}
+function reviewRow() {   // homework track 1: the daily review (practice questions)
+  const day = today(), done = weekDays(T.rd, day).filter(Boolean).length, rv = todayRv();
+  const N = rv ? rv.N : RV_N, doneToday = (T.rd || []).includes(day), met = metTabs(), goal = reviewGoal(T.t, met, day);
+  const nDone = TABS.slice(0, REVIEW_AFTER).filter((t, i) => lessonDone(T.met, i)).length;
+  if (!reviewOpen(T.met, KEY))
+    return `<div class="hwRow"><div class="hwTop"><h3>Practice questions: the daily review</h3><span>It starts after <b>Lesson ${REVIEW_AFTER}: ${TABS[REVIEW_AFTER - 1].label}</b>.</span></div>` +
+      `<div style="margin-top:6px">Lessons done: <b>${nDone} of ${REVIEW_AFTER}</b>. Start with the next lesson below.</div></div>`;
+  const status = doneToday ? (rv && !rv.done && rv.extra ? `Extra practice: ${Math.min(rv.n, rv.N)} of ${rv.N}` : "Today's review: done ✓")
+    : rv && rv.n ? `Today's review: ${Math.min(rv.n, rv.N)} of ${rv.N} questions` : `Today's review: ${N} questions`;
+  const btn = !met.length ? `<span><b>First: finish Lesson 1 below.</b> Then your daily review starts.</span>`
+    : `<button id="hwGo"${doneToday && !(rv && !rv.done && rv.n) ? ` class="soft"` : ""}>${rv && !rv.done && rv.n ? "Keep going →" : doneToday ? "Practice more" : "Start today's review →"}</button>`;
+  return `<div class="hwRow"><div class="hwTop"><h3>Practice questions: the daily review</h3><span>${status}</span>` + btn + `</div>` +
+    `<div class="hwTop" style="margin-top:6px">${weekStrip(T.rd, day)}` +
+    `<span>Goal: ${goal} days this week · <b>${done} done</b>${done >= goal ? " 🎉 Goal reached!" : ""}</span></div>` +
+    (!met.length ? "" : goal === RV_GOAL_LO ? `<div class="star" style="margin-top:6px">⭐ Your targets are leveled up, so you only need ${RV_GOAL_LO} days this week. Keep your streaks going!</div>`
+      : `<div style="margin-top:6px;font-size:15px">Get questions right, especially a streak, to level up your targets. Level them all up and you only need ${RV_GOAL_LO} days a week.</div>`) + `</div>`;
+}
+function vocabRow() {   // homework track 2: vocab words (the vocab page does the practice; Home shows the days and word bars)
+  const day = today(), days = vocabDays(VS), done = weekDays(days, day).filter(Boolean).length, doneToday = days.includes(day);
+  const sum = (VS[VUNIT] || {}).sum, href = ONLINE && CTX.url ? CTX.url + "?page=vocab" : "";
+  const label = doneToday ? "Practice more" : "Start today's vocab →";
+  const btn = href ? `<a class="btn${doneToday ? " soft" : ""}" id="hwVocab" href="${href}" target="_top">${label}</a>` : `<button disabled>${label}</button>`;
+  const bar = (name, n) => `<span>${name} <span class="wbar" role="img" aria-label="${n} of ${sum.total}"><i style="width:${sum.total ? Math.round(100 * n / sum.total) : 0}%"></i></span> ${n} of ${sum.total}</span>`;
+  return `<div class="hwRow"><div class="hwTop"><h3>Vocab words</h3><span>${doneToday ? "Today's vocab: done ✓" : "Today's vocab: 10 questions"}</span>${btn}</div>` +
+    `<div class="hwTop" style="margin-top:6px">${weekStrip(days, day)}<span>Goal: ${VOCAB_GOAL} days this week · <b>${done} done</b>${done >= VOCAB_GOAL ? " 🎉 Goal reached!" : ""}</span></div>` +
+    (sum && sum.met ? `<div class="wbars"><b>My words</b>${bar("Met", sum.met)}${bar("Can remember", sum.remember)}${bar("Can use", sum.use)}</div>`
+      : `<div style="margin-top:6px;font-size:15px">Not started yet. Your first vocab practice brings in the Unit 3 words.</div>`) + `</div>`;
 }
 function rvScreen(html) { stopSpeech(); endTour(); $("rvBody").innerHTML = html; $("rv").hidden = false; document.body.classList.add("rvscreen"); }
 function rvScreenOff() { $("rv").hidden = true; document.body.classList.remove("rvscreen"); }
@@ -2590,16 +2630,17 @@ function startPage() {   // Home; ?tab=N opens lesson N (if it's open); ?clean=1
   const seed = parseInt(params.get("seed"), 10) || undefined;
   if (params.get("clean") || seed) { st.lesson = null; showView("lesson"); newPicture(seed); return; }
   if (t0 >= 1 && t0 <= TABS.length && lessonOpen(T.met, t0 - 1, KEY)) return startLesson(t0 - 1);
+  if (params.get("go") === "review" && T.intro && metTabs().length && reviewOpen(T.met, KEY)) return startReview();   // the vocab page's "Daily review" button
   goHome();
   if (!T.intro) startIntro();   // a student's first visit (saved with their progress, so once per student)
 }
 if (ONLINE && CTX.url) { $("navVocab").href = CTX.url + "?page=vocab"; $("navVocab").hidden = false; }
-if (!ONLINE) startPage();
+if (!ONLINE) { vocabLoad(null); startPage(); }
 else {
   $("qtext").textContent = "Loading…";
   google.script.run
-    .withSuccessHandler(r => { merge(r); startPage(); syncSoon(0); })
-    .withFailureHandler(() => { startPage(); showSaved("err"); syncSoon(15000); })
+    .withSuccessHandler(r => { merge(r); vocabLoad(r); startPage(); syncSoon(0); })
+    .withFailureHandler(() => { vocabLoad(null); startPage(); showSaved("err"); syncSoon(15000); })
     .getMine();
 }
 })();

@@ -3,7 +3,7 @@ window.VOCAB = window.VOCAB || {};
 window.VOCAB["u3"] = {
  "key": "u3",
  "title": "Unit 3",
- "reviewed": false,
+ "reviewed": true,
  "words": [
   {
    "word": "energy",
@@ -19,11 +19,41 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
+   "overlaps": [],
    "meaning": "What makes things happen or change.",
    "example": "Sunlight is energy",
    "say": "en·er·gy",
    "confusable": "temperature",
    "situation": "A solar panel turns sunlight into electricity that runs a fan. What is the sunlight carrying to the panel?",
+   "explains": [
+    {
+     "kind": "so",
+     "stem": "Sunlight is energy, so ___",
+     "right": "the ground warms up when sunlight hits it.",
+     "wrong": [
+      "the ground gets colder when sunlight hits it.",
+      "nothing changes when sunlight hits the ground."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "The ground warms up when sunlight hits it because ___",
+     "right": "sunlight is energy, and the ground absorbs it.",
+     "wrong": [
+      "sunlight is cold until it hits the ground.",
+      "the ground makes its own energy in the daytime."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "Sunlight adds energy to the ground all day, but ___",
+     "right": "at night no sunlight comes in, so the ground cools.",
+     "wrong": [
+      "at night sunlight keeps adding energy to the ground.",
+      "the ground never gives any energy off."
+     ]
+    }
+   ],
    "explain": {
     "kind": "so",
     "stem": "Sunlight is energy, so ___",
@@ -50,11 +80,41 @@ window.VOCAB["u3"] = {
     "absorbs",
     "absorbing"
    ],
+   "overlaps": [],
    "meaning": "To take in.",
    "example": "The ground absorbs sunlight and warms up.",
    "say": "ab·sorb",
    "confusable": "release",
    "situation": "At noon, a dark rooftop takes in sunlight and gets hot. What does the roof do with the sunlight?",
+   "explains": [
+    {
+     "kind": "because",
+     "stem": "The sidewalk warms up in the morning because ___",
+     "right": "it absorbs sunlight.",
+     "wrong": [
+      "it releases heat.",
+      "it moves closer to the Sun."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "A dark parking lot absorbs sunlight at noon, but ___",
+     "right": "at midnight there is no sunlight for it to absorb.",
+     "wrong": [
+      "at midnight it absorbs even more sunlight.",
+      "it can never absorb sunlight."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "The ground absorbs sunlight, so ___",
+     "right": "it warms up.",
+     "wrong": [
+      "it gets colder.",
+      "nothing about it changes."
+     ]
+    }
+   ],
    "explain": {
     "kind": "because",
     "stem": "The sidewalk warms up in the morning because ___",
@@ -81,11 +141,41 @@ window.VOCAB["u3"] = {
     "releases",
     "releasing"
    ],
+   "overlaps": [],
    "meaning": "To give off.",
    "example": "Earth releases heat all the time, day and night.",
    "say": "re·lease",
    "confusable": "absorb",
    "situation": "After sunset, the ground keeps giving off heat and cools down. What is the ground doing with its heat?",
+   "explains": [
+    {
+     "kind": "but",
+     "stem": "The ground absorbs sunlight during the day, but ___",
+     "right": "at night it only releases heat, so it cools.",
+     "wrong": [
+      "at night it absorbs even more sunlight.",
+      "at night it stops giving off heat."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "The ground cools at night because ___",
+     "right": "it keeps releasing heat, and no sunlight comes in.",
+     "wrong": [
+      "it absorbs cold from the dark sky.",
+      "Earth stops spinning at night."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "Earth releases heat all the time, so ___",
+     "right": "when the Sun goes down, the ground cools.",
+     "wrong": [
+      "the ground keeps getting warmer all night.",
+      "Earth stays warm without any sunlight."
+     ]
+    }
+   ],
    "explain": {
     "kind": "but",
     "stem": "The ground absorbs sunlight during the day, but ___",
@@ -102,12 +192,42 @@ window.VOCAB["u3"] = {
    "yes": [],
    "no": [],
    "answers": [],
+   "overlaps": [],
    "meaning": "How hot or cold something is. Temperature is a measurement of the movement of atoms/molecules",
    "example": "In a hot coffee, the molecules are moving fast and have more heat energy (a form of Kinetic Energy)",
    "say": "tem·per·a·ture",
    "confusable": "energy",
    "recall": "How hot or cold something is.",
-   "situation": "A thermometer in Central Park reads 60°F at 6 AM and 75°F at 3 PM. What is the thermometer measuring?",
+   "situation": "A thermometer in Central Park reads 60°F at 6 AM and 75°F at 3 PM. What are these readings called?",
+   "explains": [
+    {
+     "kind": "because",
+     "stem": "In NYC, the afternoon is usually warmer than the early morning because ___",
+     "right": "the ground has been absorbing sunlight all day.",
+     "wrong": [
+      "the Sun is closest to Earth in the afternoon.",
+      "Earth stops releasing heat in the afternoon."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "In NYC the Sun is highest at noon, but ___",
+     "right": "the warmest temperature usually comes in the afternoon.",
+     "wrong": [
+      "the coldest temperature of the day is at noon.",
+      "the temperature stops changing after noon."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "The molecules in hot coffee move faster than the molecules in cold coffee, so ___",
+     "right": "the hot coffee has a higher temperature.",
+     "wrong": [
+      "the hot coffee has a lower temperature.",
+      "both cups have the same temperature."
+     ]
+    }
+   ],
    "explain": {
     "kind": "because",
     "stem": "In NYC, the afternoon is usually warmer than the early morning because ___",
@@ -140,12 +260,42 @@ window.VOCAB["u3"] = {
     "rotates",
     "rotating"
    ],
+   "overlaps": [],
    "meaning": "Spinning around itself.",
    "example": "Earth rotates once a day. This makes day and night.",
    "say": "ro·ta·tion",
    "parts": "rotate + ion",
    "confusable": "revolution",
    "situation": "NYC goes from daytime to nighttime. Which motion of Earth explains why?",
+   "explains": [
+    {
+     "kind": "because",
+     "stem": "NYC has day and night because ___",
+     "right": "Earth rotates (spins) once a day.",
+     "wrong": [
+      "Earth revolves around the Sun once a year.",
+      "the Sun goes around Earth every day."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "The Sun looks like it moves across the sky, but ___",
+     "right": "really Earth's rotation turns us past the Sun.",
+     "wrong": [
+      "really the Sun goes around Earth every day.",
+      "really Earth stops spinning at night."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "Earth rotates toward the east, so ___",
+     "right": "the Sun rises in the east.",
+     "wrong": [
+      "the Sun rises in the west.",
+      "the Sun rises in the north."
+     ]
+    }
+   ],
    "explain": {
     "kind": "because",
     "stem": "NYC has day and night because ___",
@@ -174,12 +324,42 @@ window.VOCAB["u3"] = {
     "revolves",
     "revolving"
    ],
+   "overlaps": [],
    "meaning": "Going around something else.",
    "example": "Earth revolves around the Sun once a year.",
    "say": "rev·o·lu·tion",
    "parts": "related word: revolve",
    "confusable": "rotation",
    "situation": "It takes Earth one whole year to travel all the way around the Sun. What is this trip called?",
+   "explains": [
+    {
+     "kind": "but",
+     "stem": "Earth rotates once a day, but ___",
+     "right": "it takes a whole year to revolve around the Sun.",
+     "wrong": [
+      "it also revolves around the Sun once a day.",
+      "it never moves around the Sun."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "A year is about 365 days long because ___",
+     "right": "that is how long one revolution around the Sun takes.",
+     "wrong": [
+      "that is how long Earth takes to spin once.",
+      "that is how long the Sun takes to go around Earth."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "One revolution takes a whole year, so ___",
+     "right": "in one day Earth moves only a little way around the Sun.",
+     "wrong": [
+      "Earth goes all the way around the Sun every day.",
+      "day and night come from revolution."
+     ]
+    }
+   ],
    "explain": {
     "kind": "but",
     "stem": "Earth rotates once a day, but ___",
@@ -204,11 +384,41 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
+   "overlaps": [],
    "meaning": "An imaginary line through Earth from the North Pole to the South Pole.",
    "example": "Earth spins around its axis once every 24 hours.",
    "say": "ax·is",
    "confusable": "equator",
    "situation": "A classroom globe spins on a metal rod that goes through the North Pole and the South Pole. What does the rod stand for?",
+   "explains": [
+    {
+     "kind": "so",
+     "stem": "Earth spins around its axis, so ___",
+     "right": "every place on Earth turns into the sunlight and out of it each day.",
+     "wrong": [
+      "the poles move to the equator.",
+      "the Sun always stays on the same side of each city."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "The North Pole and South Pole stay put as Earth spins because ___",
+     "right": "they are the two ends of the axis Earth spins around.",
+     "wrong": [
+      "they are the warmest places on Earth.",
+      "they are on the equator."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "Earth spins around its axis, but ___",
+     "right": "the axis is an imaginary line, not a real pole sticking out.",
+     "wrong": [
+      "you can see the axis sticking out of the North Pole.",
+      "the axis runs from east to west."
+     ]
+    }
+   ],
    "explain": {
     "kind": "so",
     "stem": "Earth spins around its axis, so ___",
@@ -235,11 +445,41 @@ window.VOCAB["u3"] = {
     "tilted",
     "tilts"
    ],
+   "overlaps": [],
    "meaning": "Earth's axis leans to one side. It is not straight up and down.",
    "example": "Sometimes the Earth's axis is tilted towards the Sun, and sometimes it is tilted away",
    "say": "tilt",
    "confusable": "axis",
    "situation": "On a classroom globe, the rod through the poles leans to one side instead of standing straight up. What is this lean called?",
+   "explains": [
+    {
+     "kind": "but",
+     "stem": "In our Unit 3 model we leave out Earth's tilt, but ___",
+     "right": "we still get day and night from rotation.",
+     "wrong": [
+      "then there would be no day and night.",
+      "then the Sun would stop moving across the sky."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "In Unit 3 we can leave out tilt because ___",
+     "right": "day and night come from rotation, even without tilt.",
+     "wrong": [
+      "tilt is what makes day and night.",
+      "Earth has no axis."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "Earth's axis has a tilt, so ___",
+     "right": "it leans to one side instead of pointing straight up and down.",
+     "wrong": [
+      "it points straight up and down.",
+      "Earth stops rotating."
+     ]
+    }
+   ],
    "explain": {
     "kind": "but",
     "stem": "In our Unit 3 model we leave out Earth's tilt, but ___",
@@ -271,12 +511,42 @@ window.VOCAB["u3"] = {
     "cardinal direction",
     "cardinal"
    ],
+   "overlaps": [],
    "meaning": "The main compass directions",
    "example": "North, south, east, and west. North is towards the North Pole",
    "say": "car·di·nal di·rec·tions",
    "confusable": "coordinates",
    "recall": "The four main compass points: north, south, east, and west.",
    "situation": "The corner of a map shows N, S, E, and W. What are these four called?",
+   "explains": [
+    {
+     "kind": "because",
+     "stem": "On a globe, north always points toward the North Pole because ___",
+     "right": "north means \"toward the North Pole,\" wherever you are.",
+     "wrong": [
+      "north always means \"up.\"",
+      "north is the top of the page."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "On a flat map north is usually up, but ___",
+     "right": "on a globe north means toward the North Pole.",
+     "wrong": [
+      "on a globe north means toward the equator.",
+      "on a globe there is no north."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "In NYC the noon Sun is in the south, so ___",
+     "right": "you face south to see it.",
+     "wrong": [
+      "you face north to see it.",
+      "you look straight up to see it."
+     ]
+    }
+   ],
    "explain": {
     "kind": "because",
     "stem": "On a globe, north always points toward the North Pole because ___",
@@ -306,13 +576,44 @@ window.VOCAB["u3"] = {
     "south pole",
     "north and south poles"
    ],
+   "overlaps": [],
    "meaning": "The two ends of Earth's axis.",
    "example": "The North Pole is 90º N, and the South Pole is 90º S.",
    "say": "North Pole, South Pole",
    "confusable": "equator",
    "recall": "The two ends of Earth's axis are called the ___.",
    "spell": "North Pole",
+   "spellclue": "The end of Earth's axis at 90° N.",
    "situation": "You are standing at a spot where every direction you can walk leads toward the equator. Where are you?",
+   "explains": [
+    {
+     "kind": "so",
+     "stem": "The North Pole is one end of Earth's axis, so ___",
+     "right": "walking north from anywhere on Earth takes you toward it.",
+     "wrong": [
+      "it is the warmest place on Earth.",
+      "it is on the equator."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "Every direction from the North Pole is south because ___",
+     "right": "the North Pole is as far north as you can go.",
+     "wrong": [
+      "the North Pole is on the equator.",
+      "south always means down."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "The North Pole and South Pole are both on Earth's axis, but ___",
+     "right": "they are at opposite ends of it.",
+     "wrong": [
+      "they are right next to each other.",
+      "they are both in the Northern Hemisphere."
+     ]
+    }
+   ],
    "explain": {
     "kind": "so",
     "stem": "The North Pole is one end of Earth's axis, so ___",
@@ -336,6 +637,7 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
+   "overlaps": [],
    "meaning": "An imaginary line around the middle of Earth, halfway between the poles.",
    "example": "The equator is 0º latitude, exactly halfway between the poles",
    "say": "e·qua·tor",
@@ -343,6 +645,35 @@ window.VOCAB["u3"] = {
    "tip": "The equator cuts Earth into two equal halves.",
    "confusable": "North Pole, South Pole",
    "situation": "Quito, Ecuador is at 0° latitude, halfway between the poles. What line is Quito on?",
+   "explains": [
+    {
+     "kind": "because",
+     "stem": "Places on the equator are warm all year because ___",
+     "right": "the sunlight there is the most direct.",
+     "wrong": [
+      "they are closer to the Sun.",
+      "they never have night."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "The equator is drawn on maps and globes, but ___",
+     "right": "there is no real line on the ground.",
+     "wrong": [
+      "you can see it painted across the ocean.",
+      "it runs from the North Pole to the South Pole."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "The equator is halfway between the poles, so ___",
+     "right": "it is at 0° latitude.",
+     "wrong": [
+      "it is at 90° latitude.",
+      "it runs through the North Pole."
+     ]
+    }
+   ],
    "explain": {
     "kind": "because",
     "stem": "Places on the equator are warm all year because ___",
@@ -368,12 +699,42 @@ window.VOCAB["u3"] = {
    "answers": [
     "hemispheres"
    ],
+   "overlaps": [],
    "meaning": "Half of Earth. \"hemi\" = half, \"sphere\" = Earth",
    "example": "The equator splits Earth into the Northern and Southern Hemispheres.",
    "say": "hem·i·sphere",
    "parts": "hemi (half) + sphere (ball)",
    "confusable": "equator",
    "situation": "NYC is north of the equator. NYC is in the Northern ___.",
+   "explains": [
+    {
+     "kind": "so",
+     "stem": "The equator splits Earth into two halves, so ___",
+     "right": "NYC is in the Northern Hemisphere.",
+     "wrong": [
+      "NYC is in the Southern Hemisphere.",
+      "the North Pole and South Pole are in the same hemisphere."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "A hemisphere is half of Earth because ___",
+     "right": "\"hemi\" means half and \"sphere\" means a ball, like Earth.",
+     "wrong": [
+      "\"hemi\" means whole.",
+      "\"sphere\" means a flat circle."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "Bogotá is very close to the equator, but ___",
+     "right": "it is still in the Northern Hemisphere.",
+     "wrong": [
+      "it is in both hemispheres at once.",
+      "it is in no hemisphere at all."
+     ]
+    }
+   ],
    "explain": {
     "kind": "so",
     "stem": "The equator splits Earth into two halves, so ___",
@@ -397,12 +758,42 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
+   "overlaps": [],
    "meaning": "Lines that run east and west around Earth. They tell how far north or south of the equator a place is.",
    "example": "Latitude lines are like the streets of Manhattan – they run East-West, but they are numbered North-South",
    "say": "lat·i·tude",
    "tip": "Lines of latitude lie flat, like the rungs of a ladder.",
    "confusable": "longitude",
    "situation": "Two cities are both 41° north of the equator. What do they have the same of?",
+   "explains": [
+    {
+     "kind": "because",
+     "stem": "Miami is warmer than NYC in winter because ___",
+     "right": "Miami is at a lower latitude, closer to the equator.",
+     "wrong": [
+      "Miami is farther east than NYC.",
+      "Miami is closer to the Sun."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "NYC and Madrid are at about the same latitude, but ___",
+     "right": "Madrid is far to the east of NYC.",
+     "wrong": [
+      "Madrid is far to the north of NYC.",
+      "Madrid is in the Southern Hemisphere."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "Latitude tells how far north or south of the equator a place is, so ___",
+     "right": "a city at 60° N is farther north than NYC (41° N).",
+     "wrong": [
+      "a city at 60° N is closer to the equator than NYC.",
+      "latitude tells how far east a city is."
+     ]
+    }
+   ],
    "explain": {
     "kind": "because",
     "stem": "Miami is warmer than NYC in winter because ___",
@@ -426,12 +817,42 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
+   "overlaps": [],
    "meaning": "Lines that run from the North Pole to the South Pole. They tell how far east or west a place is.",
    "example": "Longitude lines are like the avenues of Manhattan – they run North-South, but they are numbered East-West",
    "say": "lon·gi·tude",
    "tip": "Lines of longitude are long: they run all the way from pole to pole.",
    "confusable": "latitude",
    "situation": "NYC and Bogotá, Colombia are both at about 74° W. What do they have about the same of?",
+   "explains": [
+    {
+     "kind": "so",
+     "stem": "NYC and Bogotá are at about the same longitude, so ___",
+     "right": "when it is noon in NYC, it is about noon in Bogotá.",
+     "wrong": [
+      "Bogotá is always colder than NYC.",
+      "the Sun rises in the west in Bogotá."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "Longitude lines are like the avenues of Manhattan because ___",
+     "right": "they run north-south, but they are numbered east-west.",
+     "wrong": [
+      "they run east-west.",
+      "they never meet."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "Longitude lines are far apart at the equator, but ___",
+     "right": "they all meet at the North Pole and the South Pole.",
+     "wrong": [
+      "they never meet anywhere.",
+      "they all meet at the equator."
+     ]
+    }
+   ],
    "explain": {
     "kind": "so",
     "stem": "NYC and Bogotá are at about the same longitude, so ___",
@@ -457,11 +878,41 @@ window.VOCAB["u3"] = {
    "answers": [
     "coordinate"
    ],
+   "overlaps": [],
    "meaning": "A place's latitude and longitude, written as a pair.",
    "example": "NYC is about 41° N, 74° W.",
    "say": "co·or·di·nates",
    "confusable": "cardinal directions",
    "situation": "A pilot needs the exact spot of Honolulu: 21° N, 158° W. What is this pair of numbers called?",
+   "explains": [
+    {
+     "kind": "because",
+     "stem": "Coordinates have two numbers because ___",
+     "right": "one tells how far north or south (latitude) and one tells how far east or west (longitude).",
+     "wrong": [
+      "one tells the temperature and one tells the time.",
+      "one is for the city and one is for the country."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "41° N tells how far north NYC is, but ___",
+     "right": "you also need 74° W to find NYC exactly.",
+     "wrong": [
+      "that number alone tells you exactly where NYC is.",
+      "41° N tells how far east NYC is."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "NYC's coordinates are about 41° N, 74° W, so ___",
+     "right": "NYC is in the Northern Hemisphere.",
+     "wrong": [
+      "NYC is in the Southern Hemisphere.",
+      "NYC is on the equator."
+     ]
+    }
+   ],
    "explain": {
     "kind": "because",
     "stem": "Coordinates have two numbers because ___",
@@ -485,11 +936,41 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
+   "overlaps": [],
    "meaning": "Where the sky seems to meet the ground.",
    "example": "Horizontal is named after the horizon",
    "say": "ho·ri·zon",
    "parts": "related word: horizontal",
    "situation": "At sunrise, the Sun first peeks up where the sky seems to meet the ground. Where is the Sun?",
+   "explains": [
+    {
+     "kind": "so",
+     "stem": "At sunrise the Sun is right at the horizon, so ___",
+     "right": "its light is very spread out.",
+     "wrong": [
+      "its light is the most direct of the day.",
+      "it is straight overhead."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "At sunrise the Sun looks like it touches the ground because ___",
+     "right": "it is right at the horizon.",
+     "wrong": [
+      "it is straight overhead.",
+      "it is closer to Earth at sunrise."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "At sunrise the Sun is on the horizon, but ___",
+     "right": "at noon in NYC it is high in the southern sky.",
+     "wrong": [
+      "at noon in NYC it is straight overhead.",
+      "at noon it is still on the horizon."
+     ]
+    }
+   ],
    "explain": {
     "kind": "so",
     "stem": "At sunrise the Sun is right at the horizon, so ___",
@@ -516,11 +997,41 @@ window.VOCAB["u3"] = {
     "direct",
     "direct light"
    ],
+   "overlaps": [],
    "meaning": "Sunlight that hits the ground straight on.",
    "example": "More direct sunlight puts more energy on each patch of ground.",
    "say": "di·rect sun·light",
    "confusable": "spread-out (indirect) sunlight",
    "situation": "At noon the Sun is highest in NYC's sky, and each patch of ground gets the most energy of the day. What kind of sunlight is this?",
+   "explains": [
+    {
+     "kind": "because",
+     "stem": "Noon is usually warmer than early morning because ___",
+     "right": "the sunlight at noon is more direct.",
+     "wrong": [
+      "the Sun is closer to Earth at noon.",
+      "Earth releases no heat at noon."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "NYC's sunlight is most direct at noon, but ___",
+     "right": "the Sun is never straight overhead in NYC.",
+     "wrong": [
+      "the Sun is straight overhead at noon in NYC.",
+      "the Sun is on the horizon at noon."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "Direct sunlight hits the ground straight on, so ___",
+     "right": "its energy lands on fewer squares and heats each one more.",
+     "wrong": [
+      "its energy spreads over more squares.",
+      "it adds less energy to each square."
+     ]
+    }
+   ],
    "explain": {
     "kind": "because",
     "stem": "Noon is usually warmer than early morning because ___",
@@ -552,11 +1063,41 @@ window.VOCAB["u3"] = {
     "spread-out",
     "indirect light"
    ],
+   "overlaps": [],
    "meaning": "Sunlight that hits the ground at a low angle.",
    "example": "Less direct sunlight energy spreads out more, so each patch heats less.",
    "say": "spread-out sun·light",
    "confusable": "direct sunlight",
    "situation": "At 7 AM, sunlight hits the ground at a low angle and makes long, stretched patches. What kind of sunlight is this?",
+   "explains": [
+    {
+     "kind": "but",
+     "stem": "The Sun is up at 7 AM, but ___",
+     "right": "its light is spread out, so each patch of ground warms only a little.",
+     "wrong": [
+      "its light is more direct than at noon.",
+      "its light adds no energy at all."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "Early-morning sunlight warms the ground only a little because ___",
+     "right": "it comes in at a low angle and is spread out.",
+     "wrong": [
+      "the Sun is farther from Earth in the morning.",
+      "morning sunlight has no energy."
+     ]
+    },
+    {
+     "kind": "so",
+     "stem": "Spread-out sunlight hits the ground at a low angle, so ___",
+     "right": "its energy covers more ground, and each patch gets less.",
+     "wrong": [
+      "each patch gets more energy than at noon.",
+      "it adds no energy at all."
+     ]
+    }
+   ],
    "explain": {
     "kind": "but",
     "stem": "The Sun is up at 7 AM, but ___",
@@ -573,8 +1114,8 @@ window.VOCAB["u3"] = {
 (function () {
   var d = document, l = d.createElement('link'), st = d.createElement('style');
   l.rel = 'stylesheet'; l.href = "https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap"; d.head.appendChild(l);
-  st.textContent = "\n  :root { --teal: #1F8A9E; --ok: #2E8B57; --okbg: #E5F4EA; --bad: #C0392B; --badbg: #FDECEA;\n          --font: Lexend, \"Segoe UI\", Helvetica, Arial, sans-serif; }\n  body { margin: 0; font-family: var(--font); color: #222; background: #fff; font-size: 20px; line-height: 1.5; }\n  main { max-width: 760px; margin: 0 auto; padding: 20px 20px 60px; }\n  h1 { font-size: 34px; margin: 4px 0 4px; }\n  h2 { font-size: 24px; margin: 24px 0 8px; color: var(--teal); }\n  button { font-family: var(--font); }\n  #draft { background: #FFF4D6; border: 2px solid #E0B23A; border-radius: 10px; padding: 8px 14px; font-size: 16px; margin: 8px 0; }\n  .muted { color: #666; font-size: 17px; }\n  .bigbtn { display: block; width: 100%; text-align: left; border: 3px solid var(--teal); border-radius: 14px; background: #fff;\n            padding: 14px 20px; margin: 10px 0; font-size: 22px; font-weight: 600; color: #222; cursor: pointer; }\n  .bigbtn span { display: block; font-size: 16px; font-weight: 400; color: #555; }\n  .bigbtn:hover, .bigbtn:focus-visible { background: #EAF5F7; }\n  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .tag { background: var(--teal); color: #fff; border-radius: 20px; padding: 2px 14px; font-size: 16px; font-weight: 600; }\n  .prog { color: #666; font-size: 16px; }\n  .card { border: 3px solid var(--teal); border-radius: 16px; padding: 18px 20px; }\n  .ask { margin: 0 0 4px; color: #444; }\n  .big { font-size: 26px; font-weight: 600; margin: 0; }\n  .word { font-size: 40px; font-weight: 700; margin: 0; }\n  .syl { font-size: 22px; color: var(--teal); letter-spacing: 1px; margin: 2px 0 10px; }\n  .meet p { margin: 6px 0; }\n  .meet b { color: #555; font-weight: 600; }\n  .choices { display: grid; gap: 10px; margin: 16px 0; }\n  .choice { text-align: left; border: 3px solid #9fc9d2; border-radius: 12px; background: #fff; padding: 12px 16px;\n            font-size: 20px; min-height: 56px; cursor: pointer; color: #222; }\n  .choice:hover:enabled { border-color: var(--teal); background: #F2F9FA; }\n  .choice.right { border-color: var(--ok); background: var(--okbg); }\n  .choice.wrong { border-color: var(--bad); background: var(--badbg); }\n  .choice:disabled { cursor: default; color: #222; }\n  .yn { grid-template-columns: 1fr 1fr; }\n  .yn .choice { text-align: center; font-weight: 600; }\n  .typed { display: flex; gap: 10px; margin: 16px 0 6px; flex-wrap: wrap; }\n  .typed input { flex: 1; min-width: 200px; font: 24px var(--font); padding: 10px 14px; border: 3px solid #9fc9d2; border-radius: 12px; }\n  .typed input:focus { outline: none; border-color: var(--teal); }\n  .act { border: 3px solid var(--teal); background: var(--teal); color: #fff; border-radius: 12px; padding: 10px 20px;\n         font-size: 20px; font-weight: 600; cursor: pointer; }\n  .act.soft { background: #fff; color: var(--teal); }\n  .act:disabled { opacity: .4; cursor: default; }\n  .hint { font-size: 26px; letter-spacing: 6px; color: var(--teal); margin: 4px 0; font-weight: 600; }\n  .fb { border-radius: 12px; padding: 12px 16px; margin: 12px 0; }\n  .fb.ok { background: var(--okbg); border-left: 6px solid var(--ok); }\n  .fb.bad { background: var(--badbg); border-left: 6px solid var(--bad); }\n  .fb.info { background: #F2F9FA; border-left: 6px solid var(--teal); }\n  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }\n  .sayrow { display: flex; gap: 10px; align-items: flex-start; }\n  .sayrow > :first-child { flex: 1; min-width: 0; }\n  .say { flex: none; width: 44px; height: 44px; margin-top: 2px; border: 2px solid var(--teal); border-radius: 50%; background: #fff;\n         color: var(--teal); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }\n  .say svg { width: 24px; height: 24px; }\n  .say.on { background: var(--teal); color: #fff; }\n  body.nospeech .say, [hidden] { display: none !important; }\n  .spellmark span { font-size: 30px; font-weight: 700; letter-spacing: 2px; }\n  .spellmark .m { color: var(--ok); }\n  .spellmark .x { color: var(--bad); text-decoration: underline; }\n  table { border-collapse: collapse; width: 100%; font-size: 18px; }\n  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #ddd; vertical-align: top; }\n  .lv { display: inline-block; min-width: 30px; text-align: center; border-radius: 8px; padding: 0 8px; font-weight: 700; }\n  .lv.M { background: var(--ok); color: #fff; } .lv.C { background: #F0B429; color: #222; }\n  .lv.B { background: #E8A7A0; color: #222; } .lv.new { background: #ddd; color: #555; font-weight: 400; }\n  .key h3 { margin: 22px 0 4px; } .key td:first-child { width: 120px; color: #555; }\n  #selftest { white-space: pre-wrap; font: 14px monospace; background: #f4f4f4; padding: 10px; }\n  #saved { position: fixed; right: 14px; bottom: 12px; background: #fff; border: 2px solid #ccc; border-radius: 20px;\n           padding: 2px 14px; font-size: 15px; color: #555; }\n  #saved.ok { border-color: var(--ok); color: var(--ok); } #saved.err { border-color: var(--bad); color: var(--bad); }\n  .stale { font-size: 15px; color: #8a5a00; }\n  .from { font-size: 15px; color: #555; margin-left: 8px; }\n"; d.head.appendChild(st);
-  d.body.insertAdjacentHTML('afterbegin', "<main>\n  <h1>Vocab Practice</h1>\n  <div id=\"draft\" hidden>Draft: these practice items have not been checked by your teacher yet.</div>\n  <div id=\"app\"></div>\n  <div id=\"selftest\" hidden></div>\n  <div id=\"saved\" hidden></div>\n</main>");
+  st.textContent = "\n  :root { --teal: #1F8A9E; --ok: #2E8B57; --okbg: #E5F4EA; --bad: #C0392B; --badbg: #FDECEA;\n          --font: Lexend, \"Segoe UI\", Helvetica, Arial, sans-serif; }\n  body { margin: 0; font-family: var(--font); color: #222; background: #fff; font-size: 20px; line-height: 1.5; }\n  main { max-width: 760px; margin: 0 auto; padding: 20px 20px 60px; }\n  h1 { font-size: 34px; margin: 4px 0 4px; }\n  h2 { font-size: 24px; margin: 24px 0 8px; color: var(--teal); }\n  button { font-family: var(--font); }\n  #draft { background: #FFF4D6; border: 2px solid #E0B23A; border-radius: 10px; padding: 8px 14px; font-size: 16px; margin: 8px 0; }\n  .muted { color: #666; font-size: 17px; }\n  .bigbtn { display: block; width: 100%; text-align: left; border: 3px solid var(--teal); border-radius: 14px; background: #fff;\n            padding: 14px 20px; margin: 10px 0; font-size: 22px; font-weight: 600; color: #222; cursor: pointer; }\n  .bigbtn span { display: block; font-size: 16px; font-weight: 400; color: #555; }\n  .bigbtn:hover, .bigbtn:focus-visible { background: #EAF5F7; }\n  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .tag { background: var(--teal); color: #fff; border-radius: 20px; padding: 2px 14px; font-size: 16px; font-weight: 600; }\n  .prog { color: #666; font-size: 16px; }\n  .card { border: 3px solid var(--teal); border-radius: 16px; padding: 18px 20px; }\n  .ask { margin: 0 0 4px; color: #444; }\n  .big { font-size: 26px; font-weight: 600; margin: 0; }\n  .word { font-size: 40px; font-weight: 700; margin: 0; }\n  .syl { font-size: 22px; color: var(--teal); letter-spacing: 1px; margin: 2px 0 10px; }\n  .meet p { margin: 6px 0; }\n  .meet b { color: #555; font-weight: 600; }\n  .choices { display: grid; gap: 10px; margin: 16px 0; }\n  .choice { text-align: left; border: 3px solid #9fc9d2; border-radius: 12px; background: #fff; padding: 12px 16px;\n            font-size: 20px; min-height: 56px; cursor: pointer; color: #222; }\n  .choice:hover:enabled { border-color: var(--teal); background: #F2F9FA; }\n  .choice.right { border-color: var(--ok); background: var(--okbg); }\n  .choice.wrong { border-color: var(--bad); background: var(--badbg); }\n  .choice:disabled { cursor: default; color: #222; }\n  .yn { grid-template-columns: 1fr 1fr; }\n  .yn .choice { text-align: center; font-weight: 600; }\n  .typed { display: flex; gap: 10px; margin: 16px 0 6px; flex-wrap: wrap; }\n  .typed input { flex: 1; min-width: 200px; font: 24px var(--font); padding: 10px 14px; border: 3px solid #9fc9d2; border-radius: 12px; }\n  .typed input:focus { outline: none; border-color: var(--teal); }\n  .act { border: 3px solid var(--teal); background: var(--teal); color: #fff; border-radius: 12px; padding: 10px 20px;\n         font-size: 20px; font-weight: 600; cursor: pointer; }\n  .act.soft { background: #fff; color: var(--teal); }\n  .act:disabled { opacity: .4; cursor: default; }\n  .hint { font-size: 26px; letter-spacing: 6px; color: var(--teal); margin: 4px 0; font-weight: 600; }\n  .fb { border-radius: 12px; padding: 12px 16px; margin: 12px 0; }\n  .fb.ok { background: var(--okbg); border-left: 6px solid var(--ok); }\n  .fb.bad { background: var(--badbg); border-left: 6px solid var(--bad); }\n  .fb.info { background: #F2F9FA; border-left: 6px solid var(--teal); }\n  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }\n  .sayrow { display: flex; gap: 10px; align-items: flex-start; }\n  .sayrow > :first-child { flex: 1; min-width: 0; }\n  .say { flex: none; width: 44px; height: 44px; margin-top: 2px; border: 2px solid var(--teal); border-radius: 50%; background: #fff;\n         color: var(--teal); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }\n  .say svg { width: 24px; height: 24px; }\n  .say.on { background: var(--teal); color: #fff; }\n  body.nospeech .say, [hidden] { display: none !important; }\n  .spellmark span { font-size: 30px; font-weight: 700; letter-spacing: 2px; }\n  .spellmark .m { color: var(--ok); }\n  .spellmark .x { color: var(--bad); text-decoration: underline; }\n  table { border-collapse: collapse; width: 100%; font-size: 18px; }\n  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #ddd; vertical-align: top; }\n  .dots { letter-spacing: 2px; font-size: 20px; white-space: nowrap; } .dots .f { color: var(--ok); } .dots .h { color: #C98A00; } .dots .e { color: #bbb; }\n  .stepname { font-size: 15px; color: #444; }\n  .key h3 { margin: 22px 0 4px; } .key td:first-child { width: 120px; color: #555; }\n  #selftest { white-space: pre-wrap; font: 14px monospace; background: #f4f4f4; padding: 10px; }\n  #saved { position: fixed; right: 14px; bottom: 12px; background: #fff; border: 2px solid #ccc; border-radius: 20px;\n           padding: 2px 14px; font-size: 15px; color: #555; }\n  #saved.ok { border-color: var(--ok); color: var(--ok); } #saved.err { border-color: var(--bad); color: var(--bad); }\n  .stale { font-size: 15px; color: #8a5a00; }\n  .from { font-size: 15px; color: #555; margin-left: 8px; }\n  /* top bar: the same as the practice site's Home (2026-11-29) */\n  header { padding: 10px 20px 0; }\n  #topnav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-bottom: 8px; border-bottom: 3px solid var(--teal); }\n  #topnav button, #topnav a { font-family: var(--font); font-size: 17px; font-weight: 600; padding: 7px 14px; border: 3px solid var(--teal);\n               border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; text-decoration: none; line-height: 1.3; }\n  #topnav button.on { background: var(--teal); color: #fff; }\n  /* the vocab homework line and the word bars (same colors as the practice site's homework box) */\n  .hwline { border: 3px solid #E0A800; border-radius: 14px; background: #FFFBEA; padding: 8px 14px; margin: 10px 0; font-size: 17px;\n            display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }\n  .week { display: flex; gap: 5px; }\n  .week span { min-width: 30px; text-align: center; border: 2px solid #c9b46a; border-radius: 8px; padding: 1px 4px; font-size: 14px; background: #fff; }\n  .week span.done { background: #1e8449; border-color: #1e8449; color: #fff; }\n  .week span.today { outline: 3px solid #1a4f8b; outline-offset: 1px; }\n  .wbars { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; font-size: 16px; margin: 8px 0 4px; max-width: 520px; }\n  .wbar { height: 12px; border-radius: 6px; background: #e6e6e6; overflow: hidden; }\n  .wbar i { display: block; height: 100%; border-radius: 6px; background: var(--teal); }\n"; d.head.appendChild(st);
+  d.body.insertAdjacentHTML('afterbegin', "<header>\n  <nav id=\"topnav\"><a id=\"navHome\" hidden target=\"_top\">\ud83c\udfe0 Home</a><a id=\"navReview\" hidden target=\"_top\">Daily review</a><button id=\"navVocab\" class=\"on\">Vocab words</button></nav>\n</header>\n<main>\n  <div id=\"draft\" hidden>Draft: these practice items have not been checked by your teacher yet.</div>\n  <div id=\"app\"></div>\n  <div id=\"selftest\" hidden></div>\n  <div id=\"saved\" hidden></div>\n</main>");
 })();
 
 (() => {
@@ -621,11 +1162,12 @@ function useUnit(key) {   // the unit the student picked
 const dirty = new Set();
 function save() {
   if (SELFTEST) return;
+  S.sum = sumOf();   // read by the practice site's Home (word bars)
   S.updated = NOW(); store.set(skey(unit.key), S);
   dirty.add(unit.key); syncSoon();
 }
 function ws(w) {
-  return S.words[w.id] || (S.words[w.id] = { met: false, box: 0, due: 0, rec: [], recall: [], apply: [], explain: [], last: "", spell: null });
+  return S.words[w.id] || (S.words[w.id] = { met: false, box: 0, due: 0, rec: [], tell: [], recall: [], apply: [], explain: [], last: "", spell: null });
 }
 // where results go: the device log, and (online) a queue that is sent to the teacher's Sheet
 const Q = store.get("vocab-queue", { answers: [], sessions: [] });
@@ -668,42 +1210,72 @@ function sync() {
     .withFailureHandler(() => { syncing = false; showSaved("err"); syncSoon(15000); })
     .saveMine({ units, answers: Q.answers.slice(0, nA), sessions: Q.sessions.slice(0, nS) });
 }
-// each met word's level, due day and box, so the teacher's Summary can work out decay on the day it's refreshed
+// each met word's two track levels, due day and box, so the teacher's Summary can work out decay on the day it's refreshed
 function levelsOf(k) {
   const back = unit.key; ctx(k);
   const out = {};
-  unit.words.forEach(w => { const s = ws(w); if (s.met) out[w.word] = [rawLevel(w), s.due, s.box]; });
+  unit.words.forEach(w => { const s = ws(w); if (s.met) out[w.word] = [knowRaw(w), useRaw(w), s.due, s.box]; });
   ctx(back);
   return out;
 }
 
-// ---------- points: 1 for the first finished session of a day, then ½, ½, ¼, ¼, then 0 ----------
-const POINTS = [1, 0.5, 0.5, 0.25, 0.25];
+// ---------- homework days (Adam, 2026-11-29; replaces points) ----------
+// Vocab is its own homework track: 5 days a week, every week. A day counts when a Practice session is finished
+// (spelling doesn't count); more sessions that day help the words, not the day count.
+const VOCAB_GOAL = 5, DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const weekStart = d => d - (d + 3) % 7;   // day numbers count from Thu 1 Jan 1970, so this lands on Monday
-let sessionDays = [];   // days of this student's finished sessions (from the Sheet online, plus this device)
-let target = 0;          // the teacher's weekly points target (0 = none set)
-function pointsIn(days, from, to) {
-  const per = {};
-  days.filter(d => d >= from && d <= to).forEach(d => { per[d] = (per[d] || 0) + 1; });
-  return Object.values(per).reduce((sum, n) => sum + POINTS.slice(0, n).reduce((a, b) => a + b, 0), 0);
+function allDays() { const s = new Set(); Object.values(ALL).forEach(u => (u.days || []).forEach(d => s.add(d))); return [...s]; }
+function recordDay() {   // S = the unit just practised
+  const d = today(), days = S.days || (S.days = []);
+  if (!days.includes(d)) { days.push(d); S.days = days.slice(-60); }
 }
-const weekPoints = () => { const w = weekStart(today()); return pointsIn(sessionDays, w, w + 6); };
+function daysLine() {
+  const t = today(), w0 = weekStart(t), days = allDays(), n = days.filter(d => d >= w0 && d <= w0 + 6).length;
+  return `<div class="hwline"><b>Vocab homework this week</b><span class="week">${DAY_NAMES.map((nm, i) => { const on = days.includes(w0 + i);
+    return `<span class="${on ? "done" : ""}${w0 + i === t ? " today" : ""}">${nm}${on ? " ✓" : ""}</span>`; }).join("")}</span>` +
+    `<span><b>${n} of ${VOCAB_GOAL} days</b>${n >= VOCAB_GOAL ? " 🎉 Goal reached!" : days.includes(t) ? " · today ✓" : ""}</span></div>`;
+}
+// word bars: how many of the unit's words a student has met, can remember (Know it done) and can use (Use it done)
+function sumOf() {
+  const met = unit.words.filter(w => ws(w).met);
+  return { met: met.length, remember: met.filter(w => know(w) === 3).length, use: met.filter(w => use(w) >= 1).length, total: unit.words.length };
+}
+function wordBars(x) {
+  const row = (name, n) => `<span>${name}</span><div class="wbar" role="img" aria-label="${n} of ${x.total}"><i style="width:${x.total ? Math.round(100 * n / x.total) : 0}%"></i></div><span>${n} of ${x.total}</span>`;
+  return `<div class="wbars">${row("Met", x.met)}${row("Can remember", x.remember)}${row("Can use", x.use)}</div>`;
+}
 
-// ---------- levels (same M / C / B as the paper self-check) ----------
-const okDays = arr => new Set(arr.filter(r => r.ok).map(r => r.d)).size;
-const lastOk = arr => arr.length > 0 && arr[arr.length - 1].ok;
-function rawLevel(w) {   // the level earned, before any decay
+// ---------- levels: two tracks per word (Adam, 2026-11-26; see CLASS-WEBSITE.md § Vocab practice) ----------
+// Know it (memory): Pick it -> Tell apart -> Remember it (typed from memory, spelling forgiven; was "Type it" until 2026-11-29).  Use it (understanding): Use it -> Explain.
+// The tracks are separate, so a student can show they can use a word before they can type it.
+// A step counts when its last try was right; Remember it and Use it need right answers on 2 different days (half after 1).
+// (The paper self-check keeps M / C / B as the students' own rating.)
+const okDays = arr => new Set((arr || []).filter(r => r.ok).map(r => r.d)).size;
+const lastOk = arr => !!arr && arr.length > 0 && arr[arr.length - 1].ok;
+const KNOW = [0, 1, 2, 2.5, 3], USE = [0, 0.5, 1, 2];   // the notches on each track
+function knowRaw(w) {   // 0 not yet · 1 Pick it · 2 Tell apart · 2.5 Remember it (1 day) · 3 Remember it (2 days)
   const s = ws(w);
-  if (!s.met) return "new";
-  if (okDays(s.recall) >= 2 && okDays(s.apply) >= 2 && lastOk(s.recall) && lastOk(s.apply)) return "M";
-  if (lastOk(s.rec)) return "C";
-  return "B";
+  if (lastOk(s.recall)) return okDays(s.recall) >= 2 ? 3 : 2.5;
+  if (lastOk(s.tell)) return 2;
+  return lastOk(s.rec) ? 1 : 0;
 }
-// decay: a word overdue by more than its own spacing (at least 3 days) shows one level lower until it's answered right again
+function useRaw(w) {    // 0 not yet · 0.5 Use it (1 day) · 1 Use it (2 days) · 2 Explain
+  const s = ws(w);
+  const u = lastOk(s.apply) ? (okDays(s.apply) >= 2 ? 1 : 0.5) : 0;
+  return u === 1 && lastOk(s.explain) ? 2 : u;
+}
+// decay: a word overdue by more than its own spacing (at least 3 days) drops one notch on each track until it's answered right again
 const isStale = w => { const s = ws(w); return s.met && s.due < today() - Math.max(3, INTERVAL[Math.min(s.box, 5)]); };
-const DOWN = { M: "C", C: "B", B: "B", new: "new" };
-const level = w => isStale(w) ? DOWN[rawLevel(w)] : rawLevel(w);
-const LEVEL_NAME = { M: "Mastered", C: "Comfortable", B: "Beginning", new: "New" };
+const notch = (steps, v) => steps[Math.max(0, steps.indexOf(v) - 1)];
+const know = w => isStale(w) ? notch(KNOW, knowRaw(w)) : knowRaw(w);
+const use = w => isStale(w) ? notch(USE, useRaw(w)) : useRaw(w);
+const KNOW_STEPS = ["Pick it", "Tell apart", "Remember it"], USE_STEPS = ["Use it", "Explain"];
+// one dot per step: full when reached, half when right on 1 day of the 2 needed
+const dots = (v, n) => `<span class="dots">${Array.from({ length: n }, (_, i) => v >= i + 1 ? '<span class="f">●</span>' : v >= i + 0.5 ? '<span class="h">◐</span>' : '<span class="e">○</span>').join("")}</span>`;
+const stepName = (v, steps) => v === 0 ? "not yet" : steps[Math.ceil(v) - 1] + (v % 1 ? " (once)" : "");
+const knowCell = w => { const v = know(w); return `${dots(v, 3)} <span class="stepname">${stepName(v, KNOW_STEPS)}</span>`; };
+const useCell = w => { const v = use(w); return `${dots(v, 2)} <span class="stepname">${stepName(v, USE_STEPS)}</span>`; };
+const TRACK_KEY = `<b>Know it:</b> Pick it → Tell apart → Remember it. <b>Use it:</b> Use it → Explain.<br>● done · ◐ right once, needs another day · ○ not yet`;
 
 // ---------- reading aloud ----------
 const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>' +
@@ -786,9 +1358,11 @@ function chooseType(w) {
   const fresh = t.filter(x => x !== last);
   return pick(fresh.length ? fresh : t);
 }
+// 'overlaps': one word is a kind of the other (heat is kinetic energy), so it is never offered as a wrong choice
+const overlapping = (a, b) => (a.overlaps || []).includes(b.word) || (b.overlaps || []).includes(a.word);
 function distractors(w, n, hard) {
-  const close = linkedTo(w);
-  let pool = shuffle(unit.words.filter(x => x !== w && !close.includes(x)));
+  const close = linkedTo(w).filter(x => !overlapping(w, x));
+  let pool = shuffle(unit.words.filter(x => x !== w && !close.includes(x) && !overlapping(w, x)));
   pool = hard ? shuffle(close.slice()).concat(pool) : pool;
   return pool.slice(0, n);
 }
@@ -796,6 +1370,8 @@ const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 const meaningWhy = x => `${cap(x.word)} means: ${x.meaning}`;
 // the clue used when the word itself is hidden: a short 'recall' line if there is one, else the meaning
 const clueOf = w => w.recall && !/_{2,}/.test(w.recall) ? w.recall : w.meaning;
+// the spelling clue: its own 'spellclue' line if there is one (e.g. when only part of a heading is spelled)
+const spellClue = w => w.spellclue || clueOf(w);
 // does a clue give the word away? (any 5-letter start of a word in the answer, e.g. "tempe", "direc", "hemis")
 const toks = a => a.toLowerCase().replace(/\([^)]*\)/g, "").split(/[^a-z]+/).filter(x => x.length >= 4);
 function leaks(text, w) {   // a word shared with another answer ("sunlight") doesn't give anything away
@@ -835,7 +1411,8 @@ function makeItem(w, type) {
       choices: shuffle(opts.map(x => ({ text: x.word, ok: x === w, why: meaningWhy(x) }))) };
   }
   if (type === "explain") {
-    const e = w.explain, full = end => e.stem.replace(/_{2,}/, end);
+    const list = w.explains || [w.explain], s = ws(w), e = list[(s.exk || 0) % list.length], full = end => e.stem.replace(/_{2,}/, end);
+    s.exk = ((s.exk || 0) + 1) % list.length;   // because, but and so take turns (Adam, 2026-11-29)
     return { type, w, ask: "Pick the ending that makes the sentence true.", big: e.stem.replace(/_{2,}/, "______"),
       choices: shuffle([{ text: e.right, ok: true, why: "" }, ...e.wrong.map(t => ({ text: t, ok: false, why: "" }))])
         .map(c => Object.assign(c, { why: `The sentence that is true: ${full(e.right)}` })) };
@@ -848,8 +1425,9 @@ function makeItem(w, type) {
 // ---------- scheduling ----------
 function grade(it, ok, hinted) {
   const s = ws(it.w), t = today();
-  const bucket = { mw: "rec", wm: "rec", pair: "rec", yn: "rec", recall: "recall", apply: "apply", explain: "explain" }[it.type];
-  s[bucket].push({ d: t, ok: ok && !hinted }); if (s[bucket].length > 12) s[bucket].shift();
+  const bucket = { mw: "rec", wm: "rec", pair: "tell", yn: "tell", recall: "recall", apply: "apply", explain: "explain" }[it.type];
+  const hist = s[bucket] || (s[bucket] = []);
+  hist.push({ d: t, ok: ok && !hinted }); if (hist.length > 12) hist.shift();
   s.last = it.type;
   let again = false;
   if (!it.retry) {
@@ -891,7 +1469,18 @@ function buildSession(force) {
   const seen = new Map();
   list.forEach(w => { const r = seen.get(w) || 0; seen.set(w, r + 1); (rounds[r] = rounds[r] || []).push(w); });
   const order = [];
-  rounds.forEach((r, i) => { const rr = i === 0 ? r : shuffle(r.slice()); if (order.length && rr[0] === order[order.length - 1].w) rr.push(rr.shift()); rr.forEach(w => order.push({ kind: "q", w, u: homeKey })); });
+  rounds.forEach((r, i) => {
+    const rr = i === 0 ? r : shuffle(r.slice());
+    if (order.length && rr[0] === order[order.length - 1].w) {
+      if (rr.length > 1) rr.push(rr.shift());
+      else {   // a round with one word that was just asked: put it earlier, between two other words
+        const w = rr.shift(); let at = order.length - 1;
+        while (at > 0 && (order[at].w === w || order[at - 1].w === w)) at--;
+        order.splice(at, 0, { kind: "q", w, u: homeKey });
+      }
+    }
+    rr.forEach(w => order.push({ kind: "q", w, u: homeKey }));
+  });
   // review words from other units go in evenly spread out
   const len = order.length;
   others.forEach((o, i) => order.splice(Math.round((i + 1) * len / (others.length + 1)) + i, 0, { kind: "q", w: o.w, u: o.u }));
@@ -912,14 +1501,15 @@ function home() {
   stopSpeech(); sess = null; ctx(homeKey);
   const t = today(), W = unit.words;
   const due = W.filter(w => ws(w).met && ws(w).due <= t).length, fresh = W.filter(w => !ws(w).met).length;
-  const nMet = W.length - fresh, nM = W.filter(w => level(w) === "M").length, nOld = otherDue(3).length;
+  const nMet = W.length - fresh, nOld = otherDue(3).length;
   const unitPick = UNIT_KEYS.length > 1 ? `<p><label>Unit: <select id="unitSel">${UNIT_KEYS.map(k => `<option value="${k}"${k === unit.key ? " selected" : ""}>${esc(UNITS[k].title)}</option>`).join("")}</select></label></p>` : "";
   $("app").innerHTML = `
     <h2>${esc(unit.title)} words</h2>${unitPick}
-    <p class="muted">Ready today: ${due}${nOld ? ` (+${nOld} from other units)` : ""} · New words left: ${fresh} · Mastered: ${nM} of the ${nMet} you've met</p>
-    ${pointsLine()}
-    <button class="bigbtn" id="goPractice">Practice<span>10 questions. Words you miss come back sooner.</span></button>
-    <button class="bigbtn" id="goSpell">Spelling<span>Hear a word, type it. Separate from the other practice.</span></button>
+    <p class="muted">Ready today: ${due}${nOld ? ` (+${nOld} from other units)` : ""} · New words left: ${fresh}</p>
+    ${daysLine()}
+    ${nMet ? `<p style="margin:8px 0 0"><b>My words</b></p>${wordBars(sumOf())}` : ""}
+    <button class="bigbtn" id="goPractice">Practice<span>10 questions. This is your vocab homework. Words you miss come back sooner.</span></button>
+    <button class="bigbtn" id="goSpell">Spelling (extra)<span>Hear a word, type it. Not part of the homework.</span></button>
     <button class="bigbtn" id="goWords">My words<span>Where you are with each word you've met.</span></button>
     <p class="muted">${ONLINE ? "Your progress is saved to your school account." : "Your progress is saved on this device."}</p>`;
   if ($("unitSel")) $("unitSel").onchange = e => { useUnit(e.target.value); home(); };
@@ -927,20 +1517,10 @@ function home() {
   $("goSpell").onclick = startSpelling;
   $("goWords").onclick = myWords;
 }
-function pointsLine() {
-  if (!ONLINE) return "";
-  const f = n => { const w = Math.floor(n), q = { 0.25: "¼", 0.5: "½", 0.75: "¾" }[n - w] || ""; return (w || !q ? w : "") + q; };
-  const p = weekPoints();
-  return `<p><b>Points this week: ${f(p)}${target ? ` of ${f(target)}` : ""}</b> <span class="muted">(1 for your first finished practice each day, then ½, ½, ¼, ¼)</span></p>`;
-}
 function startPractice(force) {
-  sess = buildSession(force);
-  if (!sess) {
-    $("app").innerHTML = `<div class="fb ok">You're all caught up for today. Words come back when they're due.</div>
-      <div class="row"><button class="act" id="anyway">Practice anyway</button><button class="act soft" id="back">Back</button></div>`;
-    $("anyway").onclick = () => startPractice(true); $("back").onclick = home;
-    return;
-  }
+  // nothing due today -> the same 10 questions from words already met, so the homework can always be done (2026-11-29)
+  sess = buildSession(force) || buildSession(true);
+  if (!sess) { $("app").innerHTML = `<p>No words in this unit yet.</p>`; return; }
   next();
 }
 const qCount = () => sess.queue.filter(e => e.kind === "q").length;
@@ -1042,13 +1622,13 @@ function endSession() {
   ctx(homeKey);
   if (sess.total) {
     recordResult({ unit: homeKey, type: "session", n: sess.total, right: sess.right, day: today(), at: NOW() });
-    if (!SELFTEST) sessionDays.push(today());
+    recordDay(); save();
     syncSoon(0);
   }
-  const rows = [...sess.words].map(([w, u]) => { ctx(u); const l = level(w); return `<tr><td>${esc(w.word)}${u !== homeKey ? ` <span class="from">${esc(unit.title)}</span>` : ""}</td><td><span class="lv ${l}">${l === "new" ? "New" : l}</span> ${LEVEL_NAME[l]}</td></tr>`; });
+  const rows = [...sess.words].map(([w, u]) => { ctx(u); return `<tr><td>${esc(w.word)}${u !== homeKey ? ` <span class="from">${esc(unit.title)}</span>` : ""}</td><td>${knowCell(w)}</td><td>${useCell(w)}</td></tr>`; });
   ctx(homeKey);
-  $("app").innerHTML = `<h2>Done!</h2><p>Right on the first try: <b>${sess.right} of ${sess.total}</b></p>${pointsLine()}
-    <table><tr><th>Word</th><th>Now</th></tr>${rows.join("")}</table>
+  $("app").innerHTML = `<h2>Done!</h2><p>Right on the first try: <b>${sess.right} of ${sess.total}</b></p>${daysLine()}
+    <table><tr><th>Word</th><th>Know it</th><th>Use it</th></tr>${rows.join("")}</table><p class="muted">${TRACK_KEY}</p>
     <div class="row"><button class="act" id="more">Keep going</button><button class="act soft" id="back">Back</button></div>`;
   $("more").onclick = () => startPractice(true); $("back").onclick = home;
 }
@@ -1059,10 +1639,10 @@ function myWords() {
   const when = s => s.due <= t ? "today" : s.due - t === 1 ? "tomorrow" : `in ${s.due - t} days`;
   const sp = s => !s.spell ? "–" : s.spell.last ? "✓" : "✗";
   const met = unit.words.filter(w => ws(w).met);
-  $("app").innerHTML = `<h2>My words: ${esc(unit.title)}</h2>${pointsLine()}
-    <p class="muted"><span class="lv M">M</span> I could teach this · <span class="lv C">C</span> I could pick the right answer · <span class="lv B">B</span> I'm not sure yet</p>
-    ${met.length ? `<table><tr><th>Word</th><th>Level</th><th>Spelling</th><th>Next practice</th></tr>
-    ${met.map(w => { const s = ws(w), l = level(w); return `<tr><td>${esc(w.word)}</td><td><span class="lv ${l}">${l}</span>${isStale(w) ? ` <span class="stale">⏳ due for a check</span>` : ""}</td><td>${sp(s)}</td><td>${when(s)}</td></tr>`; }).join("")}</table>
+  $("app").innerHTML = `<h2>My words: ${esc(unit.title)}</h2>${daysLine()}${met.length ? wordBars(sumOf()) : ""}
+    <p class="muted">${TRACK_KEY}</p>
+    ${met.length ? `<table><tr><th>Word</th><th>Know it</th><th>Use it</th><th>Spelling</th><th>Next practice</th></tr>
+    ${met.map(w => { const s = ws(w); return `<tr><td>${esc(w.word)}${isStale(w) ? ` <span class="stale">⏳ due for a check</span>` : ""}</td><td>${knowCell(w)}</td><td>${useCell(w)}</td><td>${sp(s)}</td><td>${when(s)}</td></tr>`; }).join("")}</table>
     <p class="muted">You've met ${met.length} of ${unit.words.length} words. New ones come in as you practice.</p>`
     : `<p>You haven't met any words in ${esc(unit.title)} yet. Press Practice to start.</p>`}
     <div class="row"><button class="act soft" id="back">Back</button></div>`;
@@ -1104,7 +1684,7 @@ function nextSpell() {
   }
   const target = spellOf(w);
   $("app").innerHTML = `<div class="top"><span class="tag">Spelling</span><span class="prog">${sess.i + 1} of ${sess.spell.length}</span></div>
-    <div class="card"><div class="sayrow"><div><p class="ask">Listen, then type the word.</p><p class="muted">Clue: ${esc(clueOf(w))}</p></div>${sayBtn("sayW")}</div></div>
+    <div class="card"><div class="sayrow"><div><p class="ask">Listen, then type the word.</p><p class="muted">Clue: ${esc(spellClue(w))}</p></div>${sayBtn("sayW")}</div></div>
     <div class="typed"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the word"><button class="act" id="check">Check</button></div>
     <div id="fb"></div><div class="row"><button class="act" id="next" hidden>Next →</button></div>`;
   bindSay("sayW", () => target);
@@ -1146,10 +1726,10 @@ function keyView() {
     ${row("say", esc(w.say || ""))}${row("parts", esc(w.parts || ""))}${row("tip", esc(w.tip || ""))}
     ${row("meaning", esc(w.meaning))}${row("example", esc(w.example))}
     ${row("typed recall", esc(w.recall || w.meaning) + " → " + esc(answersOf(w).join(", ")))}
-    ${row("spelling", esc(spellOf(w)))}${row("confusable", esc(w.confusable || ""))}
+    ${row("spelling", esc(spellOf(w)) + " (clue: " + esc(spellClue(w)) + ")")}${row("confusable", esc(w.confusable || ""))}${w.overlaps && w.overlaps.length ? row("never a wrong choice", esc(w.overlaps.join(", "))) : ""}
     ${row("examples", w.yes.map(esc).join("<br>"))}${row("non-examples", w.no.map(n => esc(n.text) + (n.why ? " <i>(" + esc(n.why) + ")</i>" : "")).join("<br>"))}
     ${row("situation", esc(w.situation || ""))}
-    ${w.explain ? row(esc(w.explain.kind), esc(w.explain.stem) + "<br>✓ " + esc(w.explain.right) + w.explain.wrong.map(x => "<br>✗ " + esc(x)).join("")) : ""}
+    ${(w.explains || (w.explain ? [w.explain] : [])).map(e => row(esc(e.kind), esc(e.stem) + "<br>✓ " + esc(e.right) + e.wrong.map(x => "<br>✗ " + esc(x)).join(""))).join("")}
     </table>`).join("") + "</div>";
 }
 
@@ -1171,51 +1751,65 @@ function selftest() {
           const texts = it.choices.map(c => c.text);
           if (it.choices.filter(c => c.ok).length !== 1) bad.push(`${k} ${w.word} ${type}: ${it.choices.filter(c => c.ok).length} right answers`);
           if (new Set(texts).size !== texts.length) bad.push(`${k} ${w.word} ${type}: repeated choice`);
+          if (it.choices.some(c => !c.ok && byName[c.text] && overlapping(w, byName[c.text]))) bad.push(`${k} ${w.word} ${type}: an overlapping word is offered as wrong`);
           if (texts.length < 2 || texts.some(t => !t)) bad.push(`${k} ${w.word} ${type}: missing choices`);
         }
       }
-      if (leaks(clueOf(w), w)) bad.push(`${k} ${w.word}: spelling clue gives the word away`);
+      if (leaks(spellClue(w), w)) bad.push(`${k} ${w.word}: spelling clue gives the word away`);
       // typed answers: every listed answer passes; a dropped letter passes; other words' names fail
       for (const a of [w.word, ...(w.answers || [])]) if (!(judge(w, a) || {}).ok) bad.push(`${k} ${w.word}: answer "${a}" not accepted`);
       const n = norm(w.word);
       if (n.length >= 6) { const typo = n.slice(0, 3) + n.slice(4); if (!(judge(w, typo) || {}).ok) bad.push(`${k} ${w.word}: typo "${typo}" not accepted`); }
       for (const x of unit.words) if (x !== w && (judge(w, x.word) || {}).ok) bad.push(`${k} ${w.word}: "${x.word}" wrongly accepted`);
     }
-    // the calendar: right answers space a word out; M needs recall + apply on 2 different days
+    // the calendar: right answers space a word out; the two tracks fill up step by step
     ALL[unit.key] = S = { words: {} };
     const w = unit.words[0];
     let day = 20000; NOW = () => day * 86400000 + 12 * 3600000 + new Date(day * 86400000).getTimezoneOffset() * 60000;
     const at = d => { day = 20000 + d; };
     const go = (type, ok) => grade({ w, type, retry: false }, ok, false);
+    const tracks = () => know(w) + "/" + use(w);
     at(0); ws(w).met = true;
     const expect = (cond, msg) => { if (!cond) bad.push(`${k} schedule: ${msg}`); };
-    expect(level(w) === "B", "a word just met is B, got " + level(w));
+    expect(know(w) === 0 && use(w) === 0, "a word just met: nothing yet, got " + tracks());
     go("mw", true); expect(ws(w).box === 1 && ws(w).due === today(), "first right answer: box 1, due today");
-    expect(level(w) === "C", "after a right recognition answer: C");
-    go("mw", true); expect(ws(w).due === today() + 1, "second right answer: due tomorrow");
+    expect(know(w) === 1 && use(w) === 0, "after a right pick-it answer: Know it = Pick it, got " + tracks());
+    go("yn", true); expect(know(w) === 2, "after a right tell-apart answer: Know it = Tell apart, got " + tracks());
+    expect(ws(w).due === today() + 1, "second right answer: due tomorrow");
     go("recall", true); go("apply", true);
     expect(ws(w).box === 2 && ws(w).due === today() + 1, "more right answers the same day don't skip ahead: box 2, due tomorrow");
-    expect(level(w) !== "M", "recall + apply on one day is not M yet");
+    expect(know(w) === 2.5 && use(w) === 0.5, "type it + use it on one day: half on each track, got " + tracks());
+    go("explain", true); expect(use(w) === 0.5, "explain doesn't count until Use it is done (2 days), got " + tracks());
     at(3); go("recall", true); go("apply", true);
-    expect(level(w) === "M", "recall + apply right on 2 different days: M, got " + level(w));
+    expect(know(w) === 3 && use(w) === 2, "type it + use it right on 2 different days: both done, and the earlier right explain now counts, got " + tracks());
+    go("explain", false); expect(use(w) === 1, "a wrong explain: back to Use it, got " + tracks());
+    go("explain", true); expect(use(w) === 2, "then a right explain: Use it = Explain, got " + tracks());
     at(4); const again = go("recall", false);
-    expect(again && ws(w).box <= 1 && ws(w).due === today() && level(w) !== "M", "a miss: back to box 1, due today, not M");
+    expect(again && ws(w).box <= 1 && ws(w).due === today() && know(w) < 2.5 && use(w) === 2, "a typing miss: back to box 1, due today, Know it drops, Use it stays, got " + tracks());
+    // the tracks are separate: using a word right on 2 days counts even if it was never typed
+    ALL[unit.key] = S = { words: {} };
+    at(0); ws(w).met = true; go("mw", true); go("apply", true); at(2); go("apply", true);
+    expect(use(w) === 1 && know(w) === 1, "Use it can be done before Type it, got " + tracks());
     ALL[unit.key] = S = { words: {} }; at(0);
     const s1 = buildSession(false);
     expect(s1 && s1.queue.filter(e => e.kind === "q").length === 9 && s1.queue.filter(e => e.kind === "meet").length === 3,
       "first session: 3 new words, 9 questions");
     expect(s1 && s1.queue.every((e, i, a) => i === 0 || e.kind !== "q" || a[i - 1].kind !== "q" || a[i - 1].w !== e.w), "no word twice in a row");
-    // decay: an M word left alone shows one level lower, and one right answer brings it back
+    // decay: a word left alone drops one notch on each track, and one right answer brings it back
     ALL[unit.key] = S = { words: {} };
     at(0); ws(w).met = true; go("mw", true); go("mw", true); go("recall", true); go("apply", true);
     at(3); go("recall", true); go("apply", true);
-    expect(level(w) === "M" && ws(w).due === today() + 3, "decay setup: M, due in 3 days");
-    at(8); expect(level(w) === "M" && !isStale(w), "2 days overdue: still M, got " + level(w));
-    at(10); expect(level(w) === "C" && isStale(w), "4 days overdue (spacing 3): shows C, got " + level(w));
-    at(33); expect(level(w) === "C" && rawLevel(w) === "M", "a month without practice: shows C");
-    go("recall", true); expect(level(w) === "M" && !isStale(w), "one right answer brings M back, got " + level(w));
+    expect(know(w) === 3 && use(w) === 1 && ws(w).due === today() + 3, "decay setup: both done, due in 3 days, got " + tracks());
+    at(8); expect(know(w) === 3 && use(w) === 1 && !isStale(w), "2 days overdue: no change, got " + tracks());
+    at(10); expect(know(w) === 2.5 && use(w) === 0.5 && isStale(w), "4 days overdue (spacing 3): one notch down on each track, got " + tracks());
+    at(33); expect(know(w) === 2.5 && knowRaw(w) === 3, "a month without practice: still one notch down");
+    go("recall", true); expect(know(w) === 3 && use(w) === 1 && !isStale(w), "one right answer brings both back, got " + tracks());
     const lv = levelsOf(unit.key)[w.word];
-    expect(lv && lv[0] === "M" && lv[1] === ws(w).due && lv[2] === ws(w).box, "levels sent to the Sheet: [level, due, box]");
+    expect(lv && lv[0] === 3 && lv[1] === 1 && lv[2] === ws(w).due && lv[3] === ws(w).box, "levels sent to the Sheet: [know, use, due, box]");
+    // old saved progress without a tell-apart history still works
+    ALL[unit.key] = S = { words: {} }; at(0); ws(w).met = true; delete ws(w).tell;
+    go("pair", true); expect(know(w) === 2, "progress saved before the two tracks: a tell-apart answer still counts");
+    ALL[unit.key] = S = { words: {} };
     // other units: due words from an older unit come in, at most 3, and the session stays at 10 questions
     UNITS.zzold = { key: "zzold", title: "Old unit", reviewed: true, words: unit.words.map(x => Object.assign({}, x, { id: "old-" + x.id })) };
     ALL.zzold = { words: {} };
@@ -1225,12 +1819,34 @@ function selftest() {
     expect(q2.filter(e => e.u === "zzold").length === 3, "3 review words from the older unit, got " + q2.filter(e => e.u === "zzold").length);
     expect(q2.length <= 10 && q2.length >= 9, "still about 10 questions, got " + q2.length);
     expect(q2.every((e, i, a) => i === 0 || a[i - 1].w !== e.w), "no word twice in a row (with review words)");
+    for (let n = 0; n < 30; n++) {   // a brand-new unit plus review words: 7 slots, so the last round has one word
+      ALL[k] = S = { words: {} };
+      const q3 = buildSession(false).queue.filter(e => e.kind === "q");
+      if (!q3.every((e, i, a) => i === 0 || a[i - 1].w !== e.w)) { expect(false, "new unit + review words: a word twice in a row"); break; }
+    }
     delete UNITS.zzold; delete ALL.zzold; ctx(k);
-    // points: 1, ½, ½, ¼, ¼, then 0 per day; weeks run Monday to Sunday
+    // homework days: weeks run Monday to Sunday; one day per day however many sessions; a finished Practice session counts
     const mon = weekStart(20000);
     expect((mon + 3) % 7 === 0 && weekStart(mon + 6) === mon && weekStart(mon + 7) === mon + 7, "weeks start on Monday");
-    expect(pointsIn([mon, mon, mon, mon, mon, mon, mon + 1], mon, mon + 6) === 3.5, "6 sessions on Monday + 1 on Tuesday = 2½ + 1");
-    expect(pointsIn([mon - 1, mon + 7], mon, mon + 6) === 0, "other weeks' sessions don't count");
+    ALL[k] = S = { words: {} }; at(0);
+    sess = buildSession(false); sess.total = 10; sess.right = 7; endSession();
+    sess = buildSession(true); sess.total = 10; endSession();
+    expect((S.days || []).length === 1 && S.days[0] === today(), "two sessions on one day = 1 homework day, got " + JSON.stringify(S.days));
+    at(1); sess = buildSession(false); sess.total = 0; endSession();
+    expect(S.days.length === 1, "a session with no answers doesn't count");
+    at(2); startSpelling(); expect(S.days.length === 1, "spelling doesn't count as a homework day");
+    at(2); sess = buildSession(true); sess.total = 10; endSession();
+    expect(S.days.length === 2 && allDays().length === 2, "a session on another day adds a day");
+    expect(daysLine().includes("2 of 5 days"), "the homework line counts this week's days");
+    // nothing due: Practice still gives a session (the homework can always be done)
+    ALL[k] = S = { words: {} }; at(0);
+    unit.words.forEach(x => { const s = ws(x); s.met = true; s.box = 5; s.due = today() + 10; });
+    expect(buildSession(false) === null && !!buildSession(true), "all caught up: the normal session is empty, the homework one isn't");
+    // word counts kept with the progress, for Home's bars
+    ALL[k] = S = { words: {} }; at(0); ws(w).met = true; go("mw", true); go("recall", true); go("apply", true); at(3); go("recall", true); go("apply", true);
+    const sm = sumOf();
+    expect(sm.met === 1 && sm.remember === 1 && sm.use === 1 && sm.total === unit.words.length, "word counts: " + JSON.stringify(sm));
+    ALL[k] = S = { words: {} }; sess = null;
     NOW = () => Date.now();
     out.push(`${unit.title}: ${unit.words.length} words`);
   }
@@ -1241,7 +1857,12 @@ function selftest() {
 
 // ---------- start ----------
 function start() {
-  useUnit(store.get("vocab-unit", UNIT_KEYS[0]));
+  if (ONLINE && CTX.url) {
+    $("navHome").href = CTX.url; $("navHome").hidden = false;
+    $("navReview").href = CTX.url + "?go=review"; $("navReview").hidden = false;
+  }
+  $("navVocab").onclick = home;
+  useUnit(store.get("vocab-unit", UNIT_KEYS[UNIT_KEYS.length - 1]));   // first visit: the newest unit
   if (SELFTEST) { selftest(); home(); }
   else if (params.get("key") === "1" && (!ONLINE || CTX.teacher)) keyView();
   else home();
@@ -1256,8 +1877,6 @@ function merge(r) {
     if (theirs && (theirs.updated || 0) > (mine.updated || 0)) { ALL[k] = theirs; store.set(skey(k), theirs); }
     else if (mine.updated && (!theirs || (theirs.updated || 0) < mine.updated)) dirty.add(k);   // this device is ahead: send it
   });
-  sessionDays = Array.isArray(r.sessionDays) ? r.sessionDays.slice() : [];
-  target = Number(r.target) || 0;
 }
 if (!ONLINE || SELFTEST) start();
 else {

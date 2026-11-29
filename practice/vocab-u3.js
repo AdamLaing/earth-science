@@ -15,6 +15,10 @@ window.VOCAB["u3"] = {
     {
      "text": "A thermometer reading of 70°F",
      "why": "that is a temperature, a measurement"
+    },
+    {
+     "text": "A rock",
+     "why": "a rock is matter (stuff), not energy"
     }
    ],
    "answers": [],
@@ -67,12 +71,17 @@ window.VOCAB["u3"] = {
    "word": "absorb",
    "id": "absorb",
    "yes": [
-    "A dark parking lot taking in sunlight at noon"
+    "A dark parking lot taking in sunlight at noon",
+    "A black T-shirt warming in the sun"
    ],
    "no": [
     {
      "text": "A warm sidewalk giving off heat after sunset",
      "why": "that is releasing heat"
+    },
+    {
+     "text": "A hot pan cooling on the counter",
+     "why": "it is releasing heat"
     }
    ],
    "answers": [
@@ -128,11 +137,16 @@ window.VOCAB["u3"] = {
    "word": "release",
    "id": "release",
    "yes": [
-    "A warm sidewalk giving off heat after sunset"
+    "A warm sidewalk giving off heat after sunset",
+    "A hot pan cooling on the counter"
    ],
    "no": [
     {
      "text": "A rooftop taking in sunlight at noon",
+     "why": "that is absorbing"
+    },
+    {
+     "text": "A black T-shirt warming in the sun",
      "why": "that is absorbing"
     }
    ],
@@ -188,8 +202,20 @@ window.VOCAB["u3"] = {
   {
    "word": "temperature",
    "id": "temperature",
-   "yes": [],
-   "no": [],
+   "yes": [
+    "How hot a sidewalk is at noon",
+    "A fever of 102°F"
+   ],
+   "no": [
+    {
+     "text": "Sunlight",
+     "why": "that is energy coming in, not a measurement"
+    },
+    {
+     "text": "A thermometer",
+     "why": "that is the tool that measures it"
+    }
+   ],
    "answers": [],
    "overlaps": [],
    "meaning": "How hot or cold something is. Temperature is a measurement of the movement of atoms/molecules",
@@ -316,6 +342,10 @@ window.VOCAB["u3"] = {
     {
      "text": "A top spinning on a table",
      "why": "that is rotation"
+    },
+    {
+     "text": "Earth spinning once a day",
+     "why": "that is rotation"
     }
    ],
    "answers": [
@@ -380,6 +410,10 @@ window.VOCAB["u3"] = {
     {
      "text": "A line around the middle of Earth",
      "why": "that is the equator"
+    },
+    {
+     "text": "The North Pole by itself",
+     "why": "that is one end of the axis, not the whole line"
     }
    ],
    "answers": [],
@@ -432,12 +466,17 @@ window.VOCAB["u3"] = {
    "word": "tilt",
    "id": "tilt",
    "yes": [
-    "A globe whose rod leans to one side"
+    "A globe whose rod leans to one side",
+    "A spinning top leaning to one side"
    ],
    "no": [
     {
      "text": "A globe whose rod points straight up and down",
      "why": "it has no tilt"
+    },
+    {
+     "text": "A spinning top standing straight up",
+     "why": "it does not lean"
     }
    ],
    "answers": [
@@ -557,33 +596,30 @@ window.VOCAB["u3"] = {
    }
   },
   {
-   "word": "North Pole, South Pole",
-   "id": "north-pole-south-pole",
+   "word": "North Pole",
+   "id": "north-pole",
    "yes": [
-    "The point at 90° N"
+    "The point at 90° N",
+    "The end of Earth's axis in the Arctic Ocean"
    ],
    "no": [
     {
      "text": "A place at 0° latitude",
      "why": "that is on the equator"
+    },
+    {
+     "text": "The point at 90° S",
+     "why": "that is the South Pole"
     }
    ],
-   "answers": [
-    "poles",
-    "pole",
-    "north pole",
-    "south pole",
-    "north and south poles"
-   ],
+   "answers": [],
    "overlaps": [],
-   "meaning": "The two ends of Earth's axis.",
-   "example": "The North Pole is 90º N, and the South Pole is 90º S.",
-   "say": "North Pole, South Pole",
-   "confusable": "equator",
-   "recall": "The two ends of Earth's axis are called the ___.",
-   "spell": "North Pole",
-   "spellclue": "The end of Earth's axis at 90° N.",
-   "situation": "You are standing at a spot where every direction you can walk leads toward the equator. Where are you?",
+   "meaning": "The north end of Earth's axis.",
+   "example": "The North Pole is 90º N.",
+   "say": "North Pole",
+   "confusable": "South Pole",
+   "recall": "The end of Earth's axis at 90° N.",
+   "situation": "You are standing at a spot where every direction you can walk is south. Where are you?",
    "explains": [
     {
      "kind": "so",
@@ -624,15 +660,84 @@ window.VOCAB["u3"] = {
    }
   },
   {
+   "word": "South Pole",
+   "id": "south-pole",
+   "yes": [
+    "The point at 90° S",
+    "The end of Earth's axis in Antarctica"
+   ],
+   "no": [
+    {
+     "text": "The point at 90° N",
+     "why": "that is the North Pole"
+    },
+    {
+     "text": "The equator",
+     "why": "that is the line halfway between the poles"
+    }
+   ],
+   "answers": [],
+   "overlaps": [],
+   "meaning": "The south end of Earth's axis.",
+   "example": "The South Pole is 90º S.",
+   "say": "South Pole",
+   "confusable": "North Pole",
+   "recall": "The end of Earth's axis at 90° S.",
+   "situation": "You are standing at a spot where every direction you can walk is north. Where are you?",
+   "explains": [
+    {
+     "kind": "so",
+     "stem": "The South Pole is at 90° S, so ___",
+     "right": "it is in the Southern Hemisphere.",
+     "wrong": [
+      "it is in the Northern Hemisphere.",
+      "it is on the equator."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "Every direction from the South Pole is north because ___",
+     "right": "the South Pole is as far south as you can go.",
+     "wrong": [
+      "the South Pole is on the equator.",
+      "north always means up."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "The North Pole is at 90° N, but ___",
+     "right": "the South Pole is at 90° S, at the other end of the axis.",
+     "wrong": [
+      "the South Pole is at 0°.",
+      "the South Pole is right next to it."
+     ]
+    }
+   ],
+   "explain": {
+    "kind": "so",
+    "stem": "The South Pole is at 90° S, so ___",
+    "right": "it is in the Southern Hemisphere.",
+    "wrong": [
+     "it is in the Northern Hemisphere.",
+     "it is on the equator."
+    ]
+   }
+  },
+  {
    "word": "equator",
    "id": "equator",
    "yes": [
-    "The line at 0° latitude"
+    "The line at 0° latitude",
+    "The line that splits Earth into a northern and a southern half"
    ],
    "no": [
     {
      "text": "A line from the North Pole to the South Pole",
      "why": "that is a line of longitude"
+    },
+    {
+     "text": "The North Pole",
+     "why": "that is at 90° N, not 0°"
     }
    ],
    "answers": [],
@@ -642,7 +747,7 @@ window.VOCAB["u3"] = {
    "say": "e·qua·tor",
    "parts": "related word: equal",
    "tip": "The equator cuts Earth into two equal halves.",
-   "confusable": "North Pole, South Pole",
+   "confusable": "axis",
    "situation": "Quito, Ecuador is at 0° latitude, halfway between the poles. What line is Quito on?",
    "explains": [
     {
@@ -687,12 +792,17 @@ window.VOCAB["u3"] = {
    "word": "hemisphere",
    "id": "hemisphere",
    "yes": [
-    "Everything north of the equator"
+    "Everything north of the equator",
+    "The half of Earth south of the equator"
    ],
    "no": [
     {
      "text": "The equator itself",
      "why": "it is a line, not half of Earth"
+    },
+    {
+     "text": "The North Pole",
+     "why": "that is one point, not half of Earth"
     }
    ],
    "answers": [
@@ -748,11 +858,16 @@ window.VOCAB["u3"] = {
    "word": "latitude",
    "id": "latitude",
    "yes": [
-    "NYC is about 41° N"
+    "NYC is about 41° N",
+    "Miami is about 26° N"
    ],
    "no": [
     {
      "text": "NYC is about 74° W",
+     "why": "that is longitude"
+    },
+    {
+     "text": "Los Angeles is about 118° W",
      "why": "that is longitude"
     }
    ],
@@ -807,11 +922,16 @@ window.VOCAB["u3"] = {
    "word": "longitude",
    "id": "longitude",
    "yes": [
-    "NYC is about 74° W"
+    "NYC is about 74° W",
+    "Los Angeles is about 118° W"
    ],
    "no": [
     {
      "text": "NYC is about 41° N",
+     "why": "that is latitude"
+    },
+    {
+     "text": "Miami is about 26° N",
      "why": "that is latitude"
     }
    ],
@@ -866,12 +986,17 @@ window.VOCAB["u3"] = {
    "word": "coordinates",
    "id": "coordinates",
    "yes": [
-    "41° N, 74° W"
+    "41° N, 74° W",
+    "26° N, 80° W (Miami)"
    ],
    "no": [
     {
      "text": "North and west",
      "why": "those are directions, not coordinates"
+    },
+    {
+     "text": "41° N by itself",
+     "why": "you also need the longitude"
     }
    ],
    "answers": [
@@ -926,12 +1051,17 @@ window.VOCAB["u3"] = {
    "word": "horizon",
    "id": "horizon",
    "yes": [
-    "The line where the ocean seems to meet the sky"
+    "The line where the ocean seems to meet the sky",
+    "The edge of the land where the Sun first peeks up at sunrise"
    ],
    "no": [
     {
      "text": "The point in the sky straight above your head",
-     "why": ""
+     "why": "that is overhead, not where the sky meets the ground"
+    },
+    {
+     "text": "The noon Sun high in the south",
+     "why": "it is up in the sky, not at the edge"
     }
    ],
    "answers": [],
@@ -984,11 +1114,16 @@ window.VOCAB["u3"] = {
    "word": "direct sunlight",
    "id": "direct-sunlight",
    "yes": [
-    "A flashlight pointed straight down at the paper, making a small bright circle"
+    "A flashlight pointed straight down at the paper, making a small bright circle",
+    "Noon sunlight at the equator"
    ],
    "no": [
     {
      "text": "A flashlight held low, making a long stretched patch",
+     "why": "that light is spread out"
+    },
+    {
+     "text": "Sunlight at 7 AM, low in the sky",
      "why": "that light is spread out"
     }
    ],
@@ -1045,11 +1180,16 @@ window.VOCAB["u3"] = {
    "word": "spread-out (indirect) sunlight",
    "id": "spread-out-indirect-sunlight",
    "yes": [
-    "Sunlight at 7 AM, low in the sky"
+    "Sunlight at 7 AM, low in the sky",
+    "A flashlight held low, making a long stretched patch"
    ],
    "no": [
     {
      "text": "A flashlight pointed straight down",
+     "why": "that light is direct"
+    },
+    {
+     "text": "Noon sunlight at the equator",
      "why": "that light is direct"
     }
    ],

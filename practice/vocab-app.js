@@ -1,4 +1,158 @@
 /* Built from vocab-practice.html by build-app.py. Do not edit; edit the vault file and publish. */
+/* Vocab symbols: one small picture per word, drawn to the Act II symbol kit (ACT2-VISUAL-KEY § Symbols v1):
+   same shapes and colors, shape carries the meaning (each must still read in grayscale), no word text inside.
+   Keyed by word id (the bank heading, slugged). Used by vocab-practice.html on the word card (Frayer picture box),
+   beside some questions, and in My words. Claude's drawing, 2026-11-29; the thermometer (temperature) and the
+   shaded half (hemisphere) are new, not in the kit. */
+window.VOCAB_SYMBOLS = (function () {
+  var C = { sun: "#FFC20E", sunEdge: "#C99700", light: "#F28C28", earth: "#3B82C4", earthEdge: "#1F4F80",
+    axis: "#444", nyc: "#C2185B", red: "#D7263D", rot: "#7B3FA0", orbit: "#2E9E5B", pale: "#FDE3C8",
+    ground: "#7A5230", dome: "#E0A800", ink: "#222" };
+  var R2 = Math.PI / 180;
+  function f(n) { return (Math.round(n * 10) / 10).toString(); }
+  function svg(b) { return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + b + "</svg>"; }
+  function pt(cx, cy, r, a) { return f(cx + r * Math.cos(a)) + "," + f(cy + r * Math.sin(a)); }
+
+  function arrow(x1, y1, x2, y2, col, w, head) {
+    w = w || 4; head = head || 11;
+    var a = Math.atan2(y2 - y1, x2 - x1), bx = x2 - head * 0.8 * Math.cos(a), by = y2 - head * 0.8 * Math.sin(a);
+    return '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(bx) + '" y2="' + f(by) + '" stroke="' + col +
+      '" stroke-width="' + w + '" stroke-linecap="round"/><polygon points="' + f(x2) + "," + f(y2) + " " +
+      pt(x2, y2, head, a + Math.PI - 0.45) + " " + pt(x2, y2, head, a + Math.PI + 0.45) + '" fill="' + col + '"/>';
+  }
+  // heat out: a wavy red arrow going straight up from (x, y1) to its tip at y2
+  function wavy(x, y1, y2, col) {
+    col = col || C.red;
+    var n = 4, top = y2 + 10, h = (y1 - top) / n, d = "M" + f(x) + "," + f(y1);
+    for (var i = 0; i < n; i++) d += " Q" + f(x + (i % 2 ? -7 : 7)) + "," + f(y1 - h * i - h / 2) + " " + f(x) + "," + f(y1 - h * (i + 1));
+    return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<polygon points="' + f(x) + "," + f(y2) + " " + f(x - 7) + "," + f(top + 1) + " " + f(x + 7) + "," + f(top + 1) + '" fill="' + col + '"/>';
+  }
+  function sun(cx, cy, r) {
+    var s = "";
+    for (var i = 0; i < 8; i++) {
+      var a = i * Math.PI / 4;
+      s += '<polygon points="' + pt(cx, cy, r + 8, a) + " " + pt(cx, cy, r + 1, a - 0.24) + " " + pt(cx, cy, r + 1, a + 0.24) +
+        '" fill="' + C.sun + '" stroke="' + C.sunEdge + '" stroke-width="1"/>';
+    }
+    return s + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + C.sun + '" stroke="' + C.sunEdge + '" stroke-width="2"/>';
+  }
+  function star(x, y, r, col) {
+    var p = [];
+    for (var i = 0; i < 10; i++) p.push(pt(x, y, i % 2 ? r * 0.45 : r, -Math.PI / 2 + i * Math.PI / 5));
+    return '<polygon points="' + p.join(" ") + '" fill="' + (col || C.nyc) + '" stroke="#fff" stroke-width="1.2"/>';
+  }
+  function disc(cx, cy, r, fill) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (fill || C.earth) + '" stroke="' + C.earthEdge + '" stroke-width="2.5"/>';
+  }
+  // a line on the globe, seen from a camera `el` degrees above the equator; only the near side is drawn
+  function onGlobe(cx, cy, r, el, pts, style) {
+    var e = el * R2, d = "", pen = false;
+    pts.forEach(function (p) {
+      var lam = p[0] * R2, phi = p[1] * R2, X = r * Math.cos(phi) * Math.sin(lam), Y = r * Math.sin(phi), Z = r * Math.cos(phi) * Math.cos(lam);
+      var y2 = Y * Math.cos(e) - Z * Math.sin(e), z2 = Y * Math.sin(e) + Z * Math.cos(e);
+      if (z2 < r * 0.15) { pen = false; return; } // stop short of the edge so thick lines stay inside the globe
+      d += (pen ? " L" : " M") + f(cx + X) + "," + f(cy - y2); pen = true;
+    });
+    return '<path d="' + d + '" fill="none" ' + style + "/>";
+  }
+  function lat(cx, cy, r, el, phi, style) {
+    var p = []; for (var l = -180; l <= 180; l += 6) p.push([l, phi]); return onGlobe(cx, cy, r, el, p, style);
+  }
+  function lon(cx, cy, r, el, lam, style) {
+    var p = []; for (var ph = -90; ph <= 90; ph += 5) p.push([lam, ph]); return onGlobe(cx, cy, r, el, p, style);
+  }
+  var THIN = 'stroke="#fff" stroke-opacity="0.75" stroke-width="1.6"', BOLD = 'stroke="#fff" stroke-width="4" stroke-linecap="round"';
+  function axisLine(x1, y1, x2, y2, w) {
+    return '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(x2) + '" y2="' + f(y2) + '" stroke="' + C.axis +
+      '" stroke-width="' + (w || 3) + '" stroke-dasharray="7 4" stroke-linecap="round"/>';
+  }
+  function letter(x, y, t, col, size) {
+    return '<text x="' + f(x) + '" y="' + f(y) + '" font-family="Lexend, Arial, sans-serif" font-weight="700" font-size="' + (size || 13) +
+      '" text-anchor="middle" dominant-baseline="central" fill="' + (col || C.ink) + '">' + t + "</text>";
+  }
+  function ground(y, h) { return '<rect x="4" y="' + y + '" width="112" height="' + h + '" rx="3" fill="' + C.ground + '"/>'; }
+  function pole(x, y, on) {
+    return on ? '<circle cx="' + x + '" cy="' + y + '" r="11" fill="none" stroke="' + C.ink + '" stroke-width="2.5"/><circle cx="' + x + '" cy="' + y + '" r="6" fill="' + C.ink + '" stroke="#fff" stroke-width="1.5"/>'
+      : '<circle cx="' + x + '" cy="' + y + '" r="4" fill="#fff" stroke="#999" stroke-width="1.5"/>';
+  }
+  function squares(n, x0, y, s, fillFn) {
+    var o = "";
+    for (var i = 0; i < n; i++) o += '<rect x="' + (x0 + i * s) + '" y="' + y + '" width="' + s + '" height="' + s + '" fill="' + (fillFn(i) || "#fff") + '" stroke="#777" stroke-width="1.5"/>';
+    return o;
+  }
+
+  var S = {};
+  S.energy = svg(sun(24, 24, 12) +
+    arrow(38, 36, 66, 82, C.light) + arrow(26, 48, 50, 82, C.light) + arrow(50, 26, 82, 82, C.light) +
+    ground(86, 26) + wavy(98, 84, 28));
+  S.absorb = svg(ground(66, 46) +
+    '<ellipse cx="60" cy="84" rx="26" ry="11" fill="' + C.light + '" fill-opacity="0.55"/>' +
+    arrow(60, 8, 60, 86, C.light, 7, 18));
+  S.release = svg(ground(78, 34) +
+    '<ellipse cx="60" cy="90" rx="40" ry="9" fill="' + C.red + '" fill-opacity="0.35"/>' +
+    wavy(38, 82, 14) + wavy(60, 82, 8) + wavy(82, 82, 14));
+  S.temperature = svg(
+    '<rect x="48" y="8" width="24" height="82" rx="12" fill="#fff" stroke="' + C.axis + '" stroke-width="3"/>' +
+    '<circle cx="60" cy="96" r="17" fill="#fff" stroke="' + C.axis + '" stroke-width="3"/>' +
+    '<rect x="51" y="12" width="18" height="80" rx="9" fill="#fff"/>' +
+    '<rect x="55" y="40" width="10" height="56" rx="5" fill="' + C.red + '"/><circle cx="60" cy="96" r="11" fill="' + C.red + '"/>' +
+    [20, 32, 44, 56, 68].map(function (y, i) { return '<line x1="76" y1="' + y + '" x2="' + (i % 2 ? 84 : 90) + '" y2="' + y + '" stroke="' + C.axis + '" stroke-width="2.5"/>'; }).join(""));
+  S.rotation = svg(disc(60, 78, 34) + axisLine(60, 18, 60, 118) +
+    '<ellipse cx="60" cy="30" rx="26" ry="8" fill="none" stroke="' + C.rot + '" stroke-width="4"/>' +
+    arrow(52, 38, 75, 36.5, C.rot, 0.1, 12) + letter(60, 8, "N"));
+  S.revolution = svg('<circle cx="60" cy="60" r="44" fill="none" stroke="' + C.orbit + '" stroke-width="3.5"/>' +
+    arrow(66, 16.4, 54, 16.4, C.orbit, 0.1, 12) + arrow(54, 103.6, 66, 103.6, C.orbit, 0.1, 12) +
+    sun(60, 60, 13) + disc(104, 60, 9));
+  S.axis = svg(disc(60, 62, 38) + lat(60, 62, 38, 0, 0, THIN) + axisLine(60, 14, 60, 112, 4) + letter(60, 6, "N"));
+  S.tilt = svg(disc(60, 64, 36) +
+    '<line x1="60" y1="14" x2="60" y2="114" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="3 4"/>' +
+    axisLine(60 - 50 * Math.sin(23.5 * R2), 64 + 50 * Math.cos(23.5 * R2), 60 + 50 * Math.sin(23.5 * R2), 64 - 50 * Math.cos(23.5 * R2), 4) +
+    '<path d="M60,34 A30,30 0 0 1 ' + f(60 + 30 * Math.sin(23.5 * R2)) + "," + f(64 - 30 * Math.cos(23.5 * R2)) + '" fill="none" stroke="' + C.ink + '" stroke-width="2.5"/>' +
+    letter(60 + 57 * Math.sin(23.5 * R2), 64 - 57 * Math.cos(23.5 * R2), "N"));
+  S["cardinal-directions"] = svg(
+    '<circle cx="60" cy="62" r="7" fill="#fff" stroke="' + C.ink + '" stroke-width="2.5"/>' +
+    arrow(60, 55, 60, 18, C.red, 5, 14) + arrow(67, 62, 98, 62, "#555", 3.5, 10) +
+    arrow(60, 69, 60, 98, "#555", 3.5, 10) + arrow(53, 62, 22, 62, "#555", 3.5, 10) +
+    letter(60, 9, "N", C.red, 15) + letter(110, 62, "E", C.ink, 14) + letter(60, 111, "S", C.ink, 14) + letter(10, 62, "W", C.ink, 14));
+  S["north-pole"] = svg(disc(60, 70, 38) + lat(60, 70, 38, 0, 0, THIN) + axisLine(60, 22, 60, 118) +
+    pole(60, 32, true) + pole(60, 108, false) + letter(60, 9, "N"));
+  S["south-pole"] = svg(disc(60, 50, 38) + lat(60, 50, 38, 0, 0, THIN) + axisLine(60, 2, 60, 98) +
+    pole(60, 12, false) + pole(60, 88, true) + letter(60, 111, "S"));
+  S.equator = svg(disc(60, 60, 46) + [-55, -28, 28, 55].map(function (p) { return lat(60, 60, 46, 14, p, THIN); }).join("") +
+    lat(60, 60, 46, 14, 0, 'stroke="' + C.earthEdge + '" stroke-width="8"') + lat(60, 60, 46, 14, 0, 'stroke="#fff" stroke-width="4.5"'));
+  S.hemisphere = svg('<path d="M14,60 A46,46 0 0 1 106,60 Z" fill="' + C.earth + '"/>' +
+    '<path d="M14,60 A46,46 0 0 0 106,60 Z" fill="#dfe8f2"/>' +
+    '<circle cx="60" cy="60" r="46" fill="none" stroke="' + C.earthEdge + '" stroke-width="2.5"/>' +
+    '<line x1="14" y1="60" x2="106" y2="60" stroke="' + C.ink + '" stroke-width="3"/>');
+  S.latitude = svg(disc(60, 60, 46) + [-60, -30, 0, 30, 60].map(function (p) {
+    return lat(60, 60, 46, 14, p, 'stroke="#fff" stroke-width="3.2"');
+  }).join(""));
+  S.longitude = svg(disc(60, 60, 46) + [-60, -30, 30, 60].map(function (l) {
+    return lon(60, 60, 46, 14, l, 'stroke="#fff" stroke-width="3"');
+  }).join("") + lon(60, 60, 46, 14, 0, 'stroke="' + C.earthEdge + '" stroke-width="7"') + lon(60, 60, 46, 14, 0, BOLD));
+  (function () {
+    var la = 41, lo = -22, e = 14 * R2, r = 46, X = r * Math.cos(la * R2) * Math.sin(lo * R2), Y = r * Math.sin(la * R2), Z = r * Math.cos(la * R2) * Math.cos(lo * R2);
+    S.coordinates = svg(disc(60, 60, r) +
+      [-30, 0, 60].map(function (p) { return lat(60, 60, r, 14, p, THIN); }).join("") +
+      [-55, 10, 40].map(function (l) { return lon(60, 60, r, 14, l, THIN); }).join("") +
+      lat(60, 60, r, 14, la, 'stroke="#fff" stroke-width="3.6"') + lon(60, 60, r, 14, lo, 'stroke="#fff" stroke-width="3.6"') +
+      star(60 + X, 60 - (Y * Math.cos(e) - Z * Math.sin(e)), 10));
+  })();
+  S.horizon = svg('<path d="M14,82 A46,46 0 0 1 106,82" fill="none" stroke="' + C.dome + '" stroke-width="2" stroke-dasharray="5 4"/>' +
+    sun(22, 82, 10) + ground(82, 22) +
+    '<line x1="4" y1="82" x2="116" y2="82" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round"/>' +
+    '<g stroke="' + C.ink + '" stroke-width="2.5" stroke-linecap="round" fill="none"><circle cx="60" cy="58" r="4.5"/>' +
+    '<line x1="60" y1="62.5" x2="60" y2="73"/><line x1="60" y1="73" x2="55" y2="81"/><line x1="60" y1="73" x2="65" y2="81"/><line x1="53" y1="67" x2="67" y2="67"/></g>' +
+    letter(14, 112, "E", C.ink, 12) + letter(60, 112, "S", C.ink, 12) + letter(106, 112, "W", C.ink, 12));
+  S["direct-sunlight"] = svg(arrow(48, 14, 48, 84, C.light) + arrow(60, 14, 60, 84, C.light) + arrow(72, 14, 72, 84, C.light) +
+    squares(6, 6, 88, 18, function (i) { return i === 2 || i === 3 ? C.light : ""; }));
+  S["spread-out-indirect-sunlight"] = svg(
+    [54, 78, 102].map(function (x) { return arrow(x - 60 * Math.cos(30 * R2), 84 - 60 * Math.sin(30 * R2), x, 84, C.light); }).join("") +
+    squares(6, 6, 88, 18, function (i) { return i >= 2 ? C.pale : ""; }));
+  return S;
+})();
+
 window.VOCAB = window.VOCAB || {};
 window.VOCAB["u3"] = {
  "key": "u3",
@@ -16,6 +170,10 @@ window.VOCAB["u3"] = {
     {
      "text": "A thermometer reading of 70°F",
      "why": "that is a temperature, a measurement"
+    },
+    {
+     "text": "A rock",
+     "why": "a rock is matter (stuff), not energy"
     }
    ],
    "answers": [],
@@ -68,12 +226,17 @@ window.VOCAB["u3"] = {
    "word": "absorb",
    "id": "absorb",
    "yes": [
-    "A dark parking lot taking in sunlight at noon"
+    "A dark parking lot taking in sunlight at noon",
+    "A black T-shirt warming in the sun"
    ],
    "no": [
     {
      "text": "A warm sidewalk giving off heat after sunset",
      "why": "that is releasing heat"
+    },
+    {
+     "text": "A hot pan cooling on the counter",
+     "why": "it is releasing heat"
     }
    ],
    "answers": [
@@ -129,11 +292,16 @@ window.VOCAB["u3"] = {
    "word": "release",
    "id": "release",
    "yes": [
-    "A warm sidewalk giving off heat after sunset"
+    "A warm sidewalk giving off heat after sunset",
+    "A hot pan cooling on the counter"
    ],
    "no": [
     {
      "text": "A rooftop taking in sunlight at noon",
+     "why": "that is absorbing"
+    },
+    {
+     "text": "A black T-shirt warming in the sun",
      "why": "that is absorbing"
     }
    ],
@@ -189,8 +357,20 @@ window.VOCAB["u3"] = {
   {
    "word": "temperature",
    "id": "temperature",
-   "yes": [],
-   "no": [],
+   "yes": [
+    "How hot a sidewalk is at noon",
+    "A fever of 102°F"
+   ],
+   "no": [
+    {
+     "text": "Sunlight",
+     "why": "that is energy coming in, not a measurement"
+    },
+    {
+     "text": "A thermometer",
+     "why": "that is the tool that measures it"
+    }
+   ],
    "answers": [],
    "overlaps": [],
    "meaning": "How hot or cold something is. Temperature is a measurement of the movement of atoms/molecules",
@@ -317,6 +497,10 @@ window.VOCAB["u3"] = {
     {
      "text": "A top spinning on a table",
      "why": "that is rotation"
+    },
+    {
+     "text": "Earth spinning once a day",
+     "why": "that is rotation"
     }
    ],
    "answers": [
@@ -381,6 +565,10 @@ window.VOCAB["u3"] = {
     {
      "text": "A line around the middle of Earth",
      "why": "that is the equator"
+    },
+    {
+     "text": "The North Pole by itself",
+     "why": "that is one end of the axis, not the whole line"
     }
    ],
    "answers": [],
@@ -433,12 +621,17 @@ window.VOCAB["u3"] = {
    "word": "tilt",
    "id": "tilt",
    "yes": [
-    "A globe whose rod leans to one side"
+    "A globe whose rod leans to one side",
+    "A spinning top leaning to one side"
    ],
    "no": [
     {
      "text": "A globe whose rod points straight up and down",
      "why": "it has no tilt"
+    },
+    {
+     "text": "A spinning top standing straight up",
+     "why": "it does not lean"
     }
    ],
    "answers": [
@@ -558,33 +751,30 @@ window.VOCAB["u3"] = {
    }
   },
   {
-   "word": "North Pole, South Pole",
-   "id": "north-pole-south-pole",
+   "word": "North Pole",
+   "id": "north-pole",
    "yes": [
-    "The point at 90° N"
+    "The point at 90° N",
+    "The end of Earth's axis in the Arctic Ocean"
    ],
    "no": [
     {
      "text": "A place at 0° latitude",
      "why": "that is on the equator"
+    },
+    {
+     "text": "The point at 90° S",
+     "why": "that is the South Pole"
     }
    ],
-   "answers": [
-    "poles",
-    "pole",
-    "north pole",
-    "south pole",
-    "north and south poles"
-   ],
+   "answers": [],
    "overlaps": [],
-   "meaning": "The two ends of Earth's axis.",
-   "example": "The North Pole is 90º N, and the South Pole is 90º S.",
-   "say": "North Pole, South Pole",
-   "confusable": "equator",
-   "recall": "The two ends of Earth's axis are called the ___.",
-   "spell": "North Pole",
-   "spellclue": "The end of Earth's axis at 90° N.",
-   "situation": "You are standing at a spot where every direction you can walk leads toward the equator. Where are you?",
+   "meaning": "The north end of Earth's axis.",
+   "example": "The North Pole is 90º N.",
+   "say": "North Pole",
+   "confusable": "South Pole",
+   "recall": "The end of Earth's axis at 90° N.",
+   "situation": "You are standing at a spot where every direction you can walk is south. Where are you?",
    "explains": [
     {
      "kind": "so",
@@ -625,15 +815,84 @@ window.VOCAB["u3"] = {
    }
   },
   {
+   "word": "South Pole",
+   "id": "south-pole",
+   "yes": [
+    "The point at 90° S",
+    "The end of Earth's axis in Antarctica"
+   ],
+   "no": [
+    {
+     "text": "The point at 90° N",
+     "why": "that is the North Pole"
+    },
+    {
+     "text": "The equator",
+     "why": "that is the line halfway between the poles"
+    }
+   ],
+   "answers": [],
+   "overlaps": [],
+   "meaning": "The south end of Earth's axis.",
+   "example": "The South Pole is 90º S.",
+   "say": "South Pole",
+   "confusable": "North Pole",
+   "recall": "The end of Earth's axis at 90° S.",
+   "situation": "You are standing at a spot where every direction you can walk is north. Where are you?",
+   "explains": [
+    {
+     "kind": "so",
+     "stem": "The South Pole is at 90° S, so ___",
+     "right": "it is in the Southern Hemisphere.",
+     "wrong": [
+      "it is in the Northern Hemisphere.",
+      "it is on the equator."
+     ]
+    },
+    {
+     "kind": "because",
+     "stem": "Every direction from the South Pole is north because ___",
+     "right": "the South Pole is as far south as you can go.",
+     "wrong": [
+      "the South Pole is on the equator.",
+      "north always means up."
+     ]
+    },
+    {
+     "kind": "but",
+     "stem": "The North Pole is at 90° N, but ___",
+     "right": "the South Pole is at 90° S, at the other end of the axis.",
+     "wrong": [
+      "the South Pole is at 0°.",
+      "the South Pole is right next to it."
+     ]
+    }
+   ],
+   "explain": {
+    "kind": "so",
+    "stem": "The South Pole is at 90° S, so ___",
+    "right": "it is in the Southern Hemisphere.",
+    "wrong": [
+     "it is in the Northern Hemisphere.",
+     "it is on the equator."
+    ]
+   }
+  },
+  {
    "word": "equator",
    "id": "equator",
    "yes": [
-    "The line at 0° latitude"
+    "The line at 0° latitude",
+    "The line that splits Earth into a northern and a southern half"
    ],
    "no": [
     {
      "text": "A line from the North Pole to the South Pole",
      "why": "that is a line of longitude"
+    },
+    {
+     "text": "The North Pole",
+     "why": "that is at 90° N, not 0°"
     }
    ],
    "answers": [],
@@ -643,7 +902,7 @@ window.VOCAB["u3"] = {
    "say": "e·qua·tor",
    "parts": "related word: equal",
    "tip": "The equator cuts Earth into two equal halves.",
-   "confusable": "North Pole, South Pole",
+   "confusable": "axis",
    "situation": "Quito, Ecuador is at 0° latitude, halfway between the poles. What line is Quito on?",
    "explains": [
     {
@@ -688,12 +947,17 @@ window.VOCAB["u3"] = {
    "word": "hemisphere",
    "id": "hemisphere",
    "yes": [
-    "Everything north of the equator"
+    "Everything north of the equator",
+    "The half of Earth south of the equator"
    ],
    "no": [
     {
      "text": "The equator itself",
      "why": "it is a line, not half of Earth"
+    },
+    {
+     "text": "The North Pole",
+     "why": "that is one point, not half of Earth"
     }
    ],
    "answers": [
@@ -749,11 +1013,16 @@ window.VOCAB["u3"] = {
    "word": "latitude",
    "id": "latitude",
    "yes": [
-    "NYC is about 41° N"
+    "NYC is about 41° N",
+    "Miami is about 26° N"
    ],
    "no": [
     {
      "text": "NYC is about 74° W",
+     "why": "that is longitude"
+    },
+    {
+     "text": "Los Angeles is about 118° W",
      "why": "that is longitude"
     }
    ],
@@ -808,11 +1077,16 @@ window.VOCAB["u3"] = {
    "word": "longitude",
    "id": "longitude",
    "yes": [
-    "NYC is about 74° W"
+    "NYC is about 74° W",
+    "Los Angeles is about 118° W"
    ],
    "no": [
     {
      "text": "NYC is about 41° N",
+     "why": "that is latitude"
+    },
+    {
+     "text": "Miami is about 26° N",
      "why": "that is latitude"
     }
    ],
@@ -867,12 +1141,17 @@ window.VOCAB["u3"] = {
    "word": "coordinates",
    "id": "coordinates",
    "yes": [
-    "41° N, 74° W"
+    "41° N, 74° W",
+    "26° N, 80° W (Miami)"
    ],
    "no": [
     {
      "text": "North and west",
      "why": "those are directions, not coordinates"
+    },
+    {
+     "text": "41° N by itself",
+     "why": "you also need the longitude"
     }
    ],
    "answers": [
@@ -927,12 +1206,17 @@ window.VOCAB["u3"] = {
    "word": "horizon",
    "id": "horizon",
    "yes": [
-    "The line where the ocean seems to meet the sky"
+    "The line where the ocean seems to meet the sky",
+    "The edge of the land where the Sun first peeks up at sunrise"
    ],
    "no": [
     {
      "text": "The point in the sky straight above your head",
-     "why": ""
+     "why": "that is overhead, not where the sky meets the ground"
+    },
+    {
+     "text": "The noon Sun high in the south",
+     "why": "it is up in the sky, not at the edge"
     }
    ],
    "answers": [],
@@ -985,11 +1269,16 @@ window.VOCAB["u3"] = {
    "word": "direct sunlight",
    "id": "direct-sunlight",
    "yes": [
-    "A flashlight pointed straight down at the paper, making a small bright circle"
+    "A flashlight pointed straight down at the paper, making a small bright circle",
+    "Noon sunlight at the equator"
    ],
    "no": [
     {
      "text": "A flashlight held low, making a long stretched patch",
+     "why": "that light is spread out"
+    },
+    {
+     "text": "Sunlight at 7 AM, low in the sky",
      "why": "that light is spread out"
     }
    ],
@@ -1046,11 +1335,16 @@ window.VOCAB["u3"] = {
    "word": "spread-out (indirect) sunlight",
    "id": "spread-out-indirect-sunlight",
    "yes": [
-    "Sunlight at 7 AM, low in the sky"
+    "Sunlight at 7 AM, low in the sky",
+    "A flashlight held low, making a long stretched patch"
    ],
    "no": [
     {
      "text": "A flashlight pointed straight down",
+     "why": "that light is direct"
+    },
+    {
+     "text": "Noon sunlight at the equator",
      "why": "that light is direct"
     }
    ],
@@ -1114,7 +1408,7 @@ window.VOCAB["u3"] = {
 (function () {
   var d = document, l = d.createElement('link'), st = d.createElement('style');
   l.rel = 'stylesheet'; l.href = "https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap"; d.head.appendChild(l);
-  st.textContent = "\n  :root { --teal: #1F8A9E; --ok: #2E8B57; --okbg: #E5F4EA; --bad: #C0392B; --badbg: #FDECEA;\n          --font: Lexend, \"Segoe UI\", Helvetica, Arial, sans-serif; }\n  body { margin: 0; font-family: var(--font); color: #222; background: #fff; font-size: 20px; line-height: 1.5; }\n  main { max-width: 760px; margin: 0 auto; padding: 20px 20px 60px; }\n  h1 { font-size: 34px; margin: 4px 0 4px; }\n  h2 { font-size: 24px; margin: 24px 0 8px; color: var(--teal); }\n  button { font-family: var(--font); }\n  #draft { background: #FFF4D6; border: 2px solid #E0B23A; border-radius: 10px; padding: 8px 14px; font-size: 16px; margin: 8px 0; }\n  .muted { color: #666; font-size: 17px; }\n  .bigbtn { display: block; width: 100%; text-align: left; border: 3px solid var(--teal); border-radius: 14px; background: #fff;\n            padding: 14px 20px; margin: 10px 0; font-size: 22px; font-weight: 600; color: #222; cursor: pointer; }\n  .bigbtn span { display: block; font-size: 16px; font-weight: 400; color: #555; }\n  .bigbtn:hover, .bigbtn:focus-visible { background: #EAF5F7; }\n  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .tag { background: var(--teal); color: #fff; border-radius: 20px; padding: 2px 14px; font-size: 16px; font-weight: 600; }\n  .prog { color: #666; font-size: 16px; }\n  .card { border: 3px solid var(--teal); border-radius: 16px; padding: 18px 20px; }\n  .ask { margin: 0 0 4px; color: #444; }\n  .big { font-size: 26px; font-weight: 600; margin: 0; }\n  .word { font-size: 40px; font-weight: 700; margin: 0; }\n  .syl { font-size: 22px; color: var(--teal); letter-spacing: 1px; margin: 2px 0 10px; }\n  .meet p { margin: 6px 0; }\n  .meet b { color: #555; font-weight: 600; }\n  .choices { display: grid; gap: 10px; margin: 16px 0; }\n  .choice { text-align: left; border: 3px solid #9fc9d2; border-radius: 12px; background: #fff; padding: 12px 16px;\n            font-size: 20px; min-height: 56px; cursor: pointer; color: #222; }\n  .choice:hover:enabled { border-color: var(--teal); background: #F2F9FA; }\n  .choice.right { border-color: var(--ok); background: var(--okbg); }\n  .choice.wrong { border-color: var(--bad); background: var(--badbg); }\n  .choice:disabled { cursor: default; color: #222; }\n  .yn { grid-template-columns: 1fr 1fr; }\n  .yn .choice { text-align: center; font-weight: 600; }\n  .typed { display: flex; gap: 10px; margin: 16px 0 6px; flex-wrap: wrap; }\n  .typed input { flex: 1; min-width: 200px; font: 24px var(--font); padding: 10px 14px; border: 3px solid #9fc9d2; border-radius: 12px; }\n  .typed input:focus { outline: none; border-color: var(--teal); }\n  .act { border: 3px solid var(--teal); background: var(--teal); color: #fff; border-radius: 12px; padding: 10px 20px;\n         font-size: 20px; font-weight: 600; cursor: pointer; }\n  .act.soft { background: #fff; color: var(--teal); }\n  .act:disabled { opacity: .4; cursor: default; }\n  .hint { font-size: 26px; letter-spacing: 6px; color: var(--teal); margin: 4px 0; font-weight: 600; }\n  .fb { border-radius: 12px; padding: 12px 16px; margin: 12px 0; }\n  .fb.ok { background: var(--okbg); border-left: 6px solid var(--ok); }\n  .fb.bad { background: var(--badbg); border-left: 6px solid var(--bad); }\n  .fb.info { background: #F2F9FA; border-left: 6px solid var(--teal); }\n  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }\n  .sayrow { display: flex; gap: 10px; align-items: flex-start; }\n  .sayrow > :first-child { flex: 1; min-width: 0; }\n  .say { flex: none; width: 44px; height: 44px; margin-top: 2px; border: 2px solid var(--teal); border-radius: 50%; background: #fff;\n         color: var(--teal); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }\n  .say svg { width: 24px; height: 24px; }\n  .say.on { background: var(--teal); color: #fff; }\n  body.nospeech .say, [hidden] { display: none !important; }\n  .spellmark span { font-size: 30px; font-weight: 700; letter-spacing: 2px; }\n  .spellmark .m { color: var(--ok); }\n  .spellmark .x { color: var(--bad); text-decoration: underline; }\n  table { border-collapse: collapse; width: 100%; font-size: 18px; }\n  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #ddd; vertical-align: top; }\n  .dots { letter-spacing: 2px; font-size: 20px; white-space: nowrap; } .dots .f { color: var(--ok); } .dots .h { color: #C98A00; } .dots .e { color: #bbb; }\n  .stepname { font-size: 15px; color: #444; }\n  .key h3 { margin: 22px 0 4px; } .key td:first-child { width: 120px; color: #555; }\n  #selftest { white-space: pre-wrap; font: 14px monospace; background: #f4f4f4; padding: 10px; }\n  #saved { position: fixed; right: 14px; bottom: 12px; background: #fff; border: 2px solid #ccc; border-radius: 20px;\n           padding: 2px 14px; font-size: 15px; color: #555; }\n  #saved.ok { border-color: var(--ok); color: var(--ok); } #saved.err { border-color: var(--bad); color: var(--bad); }\n  .stale { font-size: 15px; color: #8a5a00; }\n  .from { font-size: 15px; color: #555; margin-left: 8px; }\n  /* top bar: the same as the practice site's Home (2026-11-29) */\n  header { padding: 10px 20px 0; }\n  #topnav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-bottom: 8px; border-bottom: 3px solid var(--teal); }\n  #topnav button, #topnav a { font-family: var(--font); font-size: 17px; font-weight: 600; padding: 7px 14px; border: 3px solid var(--teal);\n               border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; text-decoration: none; line-height: 1.3; }\n  #topnav button.on { background: var(--teal); color: #fff; }\n  /* the vocab homework line and the word bars (same colors as the practice site's homework box) */\n  .hwline { border: 3px solid #E0A800; border-radius: 14px; background: #FFFBEA; padding: 8px 14px; margin: 10px 0; font-size: 17px;\n            display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }\n  .week { display: flex; gap: 5px; }\n  .week span { min-width: 30px; text-align: center; border: 2px solid #c9b46a; border-radius: 8px; padding: 1px 4px; font-size: 14px; background: #fff; }\n  .week span.done { background: #1e8449; border-color: #1e8449; color: #fff; }\n  .week span.today { outline: 3px solid #1a4f8b; outline-offset: 1px; }\n  .wbars { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; font-size: 16px; margin: 8px 0 4px; max-width: 520px; }\n  .wbar { height: 12px; border-radius: 6px; background: #e6e6e6; overflow: hidden; }\n  .wbar i { display: block; height: 100%; border-radius: 6px; background: var(--teal); }\n"; d.head.appendChild(st);
+  st.textContent = "\n  :root { --teal: #1F8A9E; --ok: #2E8B57; --okbg: #E5F4EA; --bad: #C0392B; --badbg: #FDECEA;\n          --font: Lexend, \"Segoe UI\", Helvetica, Arial, sans-serif; }\n  body { margin: 0; font-family: var(--font); color: #222; background: #fff; font-size: 20px; line-height: 1.5; }\n  main { max-width: 760px; margin: 0 auto; padding: 20px 20px 60px; }\n  h1 { font-size: 34px; margin: 4px 0 4px; }\n  h2 { font-size: 24px; margin: 24px 0 8px; color: var(--teal); }\n  button { font-family: var(--font); }\n  #draft { background: #FFF4D6; border: 2px solid #E0B23A; border-radius: 10px; padding: 8px 14px; font-size: 16px; margin: 8px 0; }\n  .muted { color: #666; font-size: 17px; }\n  .bigbtn { display: block; width: 100%; text-align: left; border: 3px solid var(--teal); border-radius: 14px; background: #fff;\n            padding: 14px 20px; margin: 10px 0; font-size: 22px; font-weight: 600; color: #222; cursor: pointer; }\n  .bigbtn span { display: block; font-size: 16px; font-weight: 400; color: #555; }\n  .bigbtn:hover, .bigbtn:focus-visible { background: #EAF5F7; }\n  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .tag { background: var(--teal); color: #fff; border-radius: 20px; padding: 2px 14px; font-size: 16px; font-weight: 600; }\n  .prog { color: #666; font-size: 16px; }\n  .card { border: 3px solid var(--teal); border-radius: 16px; padding: 18px 20px; }\n  .ask { margin: 0 0 4px; color: #444; }\n  .big { font-size: 26px; font-weight: 600; margin: 0; }\n  .word { font-size: 40px; font-weight: 700; margin: 0; }\n  .syl { font-size: 22px; color: var(--teal); letter-spacing: 1px; margin: 2px 0 10px; }\n  .meet p { margin: 6px 0; }\n  .meet b { color: #555; font-weight: 600; }\n  .choices { display: grid; gap: 10px; margin: 16px 0; }\n  .choice { text-align: left; border: 3px solid #9fc9d2; border-radius: 12px; background: #fff; padding: 12px 16px;\n            font-size: 20px; min-height: 56px; cursor: pointer; color: #222; }\n  .choice:hover:enabled { border-color: var(--teal); background: #F2F9FA; }\n  .choice.right { border-color: var(--ok); background: var(--okbg); }\n  .choice.wrong { border-color: var(--bad); background: var(--badbg); }\n  .choice:disabled { cursor: default; color: #222; }\n  .yn { grid-template-columns: 1fr 1fr; }\n  .yn .choice { text-align: center; font-weight: 600; }\n  .typed { display: flex; gap: 10px; margin: 16px 0 6px; flex-wrap: wrap; }\n  .typed input { flex: 1; min-width: 200px; font: 24px var(--font); padding: 10px 14px; border: 3px solid #9fc9d2; border-radius: 12px; }\n  .typed input:focus { outline: none; border-color: var(--teal); }\n  .act { border: 3px solid var(--teal); background: var(--teal); color: #fff; border-radius: 12px; padding: 10px 20px;\n         font-size: 20px; font-weight: 600; cursor: pointer; }\n  .act.soft { background: #fff; color: var(--teal); }\n  .act:disabled { opacity: .4; cursor: default; }\n  .hint { font-size: 26px; letter-spacing: 6px; color: var(--teal); margin: 4px 0; font-weight: 600; }\n  .fb { border-radius: 12px; padding: 12px 16px; margin: 12px 0; }\n  .fb.ok { background: var(--okbg); border-left: 6px solid var(--ok); }\n  .fb.bad { background: var(--badbg); border-left: 6px solid var(--bad); }\n  .fb.info { background: #F2F9FA; border-left: 6px solid var(--teal); }\n  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }\n  .sayrow { display: flex; gap: 10px; align-items: flex-start; }\n  .sayrow > :first-child { flex: 1; min-width: 0; }\n  .say { flex: none; width: 44px; height: 44px; margin-top: 2px; border: 2px solid var(--teal); border-radius: 50%; background: #fff;\n         color: var(--teal); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }\n  .say svg { width: 24px; height: 24px; }\n  .say.on { background: var(--teal); color: #fff; }\n  body.nospeech .say, [hidden] { display: none !important; }\n  .spellmark span { font-size: 30px; font-weight: 700; letter-spacing: 2px; }\n  .spellmark .m { color: var(--ok); }\n  .spellmark .x { color: var(--bad); text-decoration: underline; }\n  table { border-collapse: collapse; width: 100%; font-size: 18px; }\n  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #ddd; vertical-align: top; }\n  .dots { letter-spacing: 2px; font-size: 20px; white-space: nowrap; } .dots .f { color: var(--ok); } .dots .h { color: #C98A00; } .dots .e { color: #bbb; }\n  .stepname { font-size: 15px; color: #444; }\n  .key h3 { margin: 22px 0 4px; display: flex; align-items: center; gap: 12px; } .ksym svg { width: 90px; height: 90px; display: block; } .key td:first-child { width: 120px; color: #555; }\n  #selftest { white-space: pre-wrap; font: 14px monospace; background: #f4f4f4; padding: 10px; }\n  #saved { position: fixed; right: 14px; bottom: 12px; background: #fff; border: 2px solid #ccc; border-radius: 20px;\n           padding: 2px 14px; font-size: 15px; color: #555; }\n  #saved.ok { border-color: var(--ok); color: var(--ok); } #saved.err { border-color: var(--bad); color: var(--bad); }\n  .stale { font-size: 15px; color: #8a5a00; }\n  .from { font-size: 15px; color: #555; margin-left: 8px; }\n  /* top bar: the same as the practice site's Home (2026-11-29) */\n  header { padding: 10px 20px 0; }\n  #topnav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-bottom: 8px; border-bottom: 3px solid var(--teal); }\n  #topnav button, #topnav a { font-family: var(--font); font-size: 17px; font-weight: 600; padding: 7px 14px; border: 3px solid var(--teal);\n               border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; text-decoration: none; line-height: 1.3; }\n  #topnav button.on { background: var(--teal); color: #fff; }\n  /* the vocab homework line and the word bars (same colors as the practice site's homework box) */\n  .hwline { border: 3px solid #E0A800; border-radius: 14px; background: #FFFBEA; padding: 8px 14px; margin: 10px 0; font-size: 17px;\n            display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }\n  .week { display: flex; gap: 5px; }\n  .week span { min-width: 30px; text-align: center; border: 2px solid #c9b46a; border-radius: 8px; padding: 1px 4px; font-size: 14px; background: #fff; }\n  .week span.done { background: #1e8449; border-color: #1e8449; color: #fff; }\n  .week span.today { outline: 3px solid #1a4f8b; outline-offset: 1px; }\n  .wbars { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; font-size: 16px; margin: 8px 0 4px; max-width: 520px; }\n  .wbar { height: 12px; border-radius: 6px; background: #e6e6e6; overflow: hidden; }\n  .wbar i { display: block; height: 100%; border-radius: 6px; background: var(--teal); }\n  /* Frayer model (2026-11-29): definition | picture, the word, examples | non-examples. One column on narrow screens. */\n  .frayer { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: \"def pic\" \"word word\" \"ex non\";\n            border: 3px solid var(--teal); border-radius: 16px; overflow: hidden; margin: 12px 0; background: #fff; }\n  .fx { padding: 8px 12px 12px; font-size: 17px; line-height: 1.35; min-height: 70px; }\n  .fx h4 { margin: 0 0 4px; font-size: 13px; color: var(--teal); text-transform: uppercase; letter-spacing: .5px; }\n  .fx ul { margin: 0; padding-left: 20px; } .fx li { margin: 2px 0; }\n  .fdef { grid-area: def; border-right: 2px solid #9fc9d2; } .fpic { grid-area: pic; text-align: center; }\n  .fex { grid-area: ex; border-right: 2px solid #9fc9d2; } .fnon { grid-area: non; }\n  .fpic svg { width: 100px; height: 100px; }\n  .fword { grid-area: word; display: flex; justify-content: center; border-top: 2px solid #9fc9d2; border-bottom: 2px solid #9fc9d2;\n           background: #F2F9FA; padding: 6px; }\n  .fword span { border: 3px solid var(--teal); border-radius: 999px; background: #fff; padding: 2px 22px; font-size: 24px; font-weight: 700; }\n  .fx.hid, .fword.hid span { background: repeating-linear-gradient(45deg, #FFF4D6, #FFF4D6 10px, #FFEBB0 10px, #FFEBB0 20px); }\n  .fx.hid .q, .fword.hid span { font-size: 30px; font-weight: 700; color: #8a5a00; display: block; text-align: center; }\n  .fx.hid h4 { color: #8a5a00; }\n  .fx .empty { color: #888; font-size: 15px; font-style: italic; }\n  .after { margin-top: 6px; } .after > p { margin: 10px 0 0; font-size: 15px; color: #555; }\n  .sortcards { display: grid; gap: 10px; margin: 10px 0; }\n  .scard { border: 3px solid #9fc9d2; border-radius: 12px; padding: 10px 14px; }\n  .scard p { margin: 0 0 8px; font-size: 19px; }\n  .scard .why { margin: 8px 0 0; font-size: 16px; background: var(--badbg); border-left: 5px solid var(--bad); padding: 6px 10px; border-radius: 6px; }\n  .scard .act { font-size: 17px; padding: 6px 14px; }\n  .scard.placed { display: none; }\n  .fx li.new { animation: pop .5s ease; } @keyframes pop { from { background: #E5F4EA; } to { background: transparent; } }\n  .qsym svg { width: 64px; height: 64px; display: block; }\n  .tsym svg { width: 30px; height: 30px; vertical-align: middle; margin-right: 6px; }\n  .choice.pic svg { width: 84px; height: 84px; display: block; margin: 0 auto; }\n  .choices.pics { grid-template-columns: repeat(3, 1fr); } .choices.pics .choice { text-align: center; }\n  @media (max-width: 560px) {\n    .frayer { grid-template-columns: 1fr; grid-template-areas: \"word\" \"def\" \"pic\" \"ex\" \"non\"; }\n    .fdef, .fex { border-right: none; } .fx { border-bottom: 2px solid #9fc9d2; } .fword { border-top: none; }\n  }\n"; d.head.appendChild(st);
   d.body.insertAdjacentHTML('afterbegin', "<header>\n  <nav id=\"topnav\"><a id=\"navHome\" hidden target=\"_top\">\ud83c\udfe0 Home</a><a id=\"navReview\" hidden target=\"_top\">Daily review</a><button id=\"navVocab\" class=\"on\">Vocab words</button></nav>\n</header>\n<main>\n  <div id=\"draft\" hidden>Draft: these practice items have not been checked by your teacher yet.</div>\n  <div id=\"app\"></div>\n  <div id=\"selftest\" hidden></div>\n  <div id=\"saved\" hidden></div>\n</main>");
 })();
 
@@ -1337,16 +1631,17 @@ const spellOf = w => (w.spell || w.word.replace(/\s*\([^)]*\)/g, "")).trim();
 const spellNorm = s => String(s).toLowerCase().replace(/[-\s]+/g, " ").trim();
 
 // ---------- building one practice item ----------
-const TYPES_BY_BOX = [["mw", "wm"], ["mw", "wm", "yn", "pair"], ["yn", "pair", "recall", "apply"],
+// fw / fb: the Frayer questions (2026-11-29). fw (word hidden) sits with Pick it in boxes 0-1; fb (one box hidden) with Tell apart in boxes 1-2.
+const TYPES_BY_BOX = [["mw", "wm", "fw"], ["mw", "wm", "yn", "pair", "fw", "fb"], ["yn", "pair", "recall", "apply", "fb"],
                       ["recall", "apply", "explain"], ["recall", "apply", "explain"], ["recall", "apply", "explain"]];
 const TAG = { mw: "Which word?", wm: "What does it mean?", pair: "Which one?", yn: "Example or not?",
-              recall: "Type the word", apply: "Use it", explain: "Finish the sentence" };
+              recall: "Type the word", apply: "Use it", explain: "Finish the sentence", fw: "Which word is this?", fb: "What goes here?" };
 const confusableOf = w => byName[w.confusable] || null;
 const linkedTo = w => unit.words.filter(x => x !== w && (x.confusable === w.word || w.confusable === x.word));
 function available(w, type) {
   const c = confusableOf(w);
   return { mw: true, wm: true, recall: true, yn: (w.yes.length + w.no.length) > 0, pair: !!(c && (w.yes.length || c.yes.length)),
-           apply: !!w.situation, explain: !!w.explain }[type];
+           apply: !!w.situation, explain: !!w.explain, fw: w.yes.length + w.no.length > 0, fb: fbHides(w).length > 0 }[type];
 }
 function typesFor(w) {
   const box = Math.min(ws(w).box, 5);
@@ -1379,6 +1674,43 @@ function leaks(text, w) {   // a word shared with another answer ("sunlight") do
   const shared = new Set(unit.words.filter(x => x !== w).flatMap(x => [x.word, ...(x.answers || [])].flatMap(toks)));
   return [w.word, ...(w.answers || [])].some(a => toks(a).some(tok => !shared.has(tok) && t.includes(tok.slice(0, 5))));
 }
+// ---------- Frayer model + symbols (2026-11-29) ----------
+const SYM = window.VOCAB_SYMBOLS || {};
+const symOf = w => SYM[w.id] || "";
+// which 2 examples and 2 non-examples a Frayer shows (picked once per screen, so the after-answer model matches)
+const frayerData = w => ({ ex: shuffle(w.yes.slice()).slice(0, 2), non: shuffle(w.no.slice()).slice(0, 2) });
+// hide every word in a text that would give the word away ("rotates" in an example of rotation)
+function maskLeaks(text, w) {
+  const shared = new Set(unit.words.filter(x => x !== w).flatMap(x => [x.word, ...(x.answers || [])].flatMap(toks)));
+  const pre = [w.word, ...(w.answers || [])].flatMap(toks).filter(t => !shared.has(t)).map(t => t.slice(0, 5));
+  return String(text).replace(/[A-Za-z][A-Za-z'-]*/g, m => pre.some(x => m.toLowerCase().includes(x)) ? "___" : m);
+}
+// hide: "word" | "def" | "pic" | "ex" | "non" shows a ? box. sort: the examples boxes start empty (the word card's sort).
+function frayer(w, d, hide, sort) {
+  const T = t => hide === "word" ? maskLeaks(t, w) : t;
+  const box = (k, cls, title, inner) => hide === k
+    ? `<div class="fx ${cls} hid"><h4>${title}</h4><span class="q">?</span></div>`
+    : `<div class="fx ${cls}"><h4>${title}</h4>${inner}</div>`;
+  const list = (arr, id) => sort ? `<ul id="${id}"></ul><p class="empty" id="${id}Empty">Sort the cards below.</p>`
+    : arr.length ? `<ul>${arr.map(t => `<li>${esc(T(t))}</li>`).join("")}</ul>` : `<p class="empty">none yet</p>`;
+  return `<div class="frayer">${box("def", "fdef", "Definition", `<div>${esc(T(w.meaning))}</div>`)}` +
+    box("pic", "fpic", "Picture", symOf(w) || `<p class="empty">no picture yet</p>`) +
+    `<div class="fword${hide === "word" ? " hid" : ""}"><span>${hide === "word" ? "?" : esc(w.word)}</span></div>` +
+    box("ex", "fex", "Examples", list(d.ex, "fxEx")) + box("non", "fnon", "Non-examples", list(d.non.map(n => n.text), "fxNon")) + `</div>`;
+}
+const frayerSay = (w, d, hide) => sentences([hide !== "def" && hide !== "word" ? "Definition: " + w.meaning : hide === "word" ? "Definition: " + maskLeaks(w.meaning, w) : "",
+  hide !== "ex" && d.ex.length ? "Examples: " + d.ex.map(t => hide === "word" ? maskLeaks(t, w) : t).join(". ") : "",
+  hide !== "non" && d.non.length ? "Non-examples: " + d.non.map(n => hide === "word" ? maskLeaks(n.text, w) : n.text).join(". ") : ""]);
+// the boxes a "What goes here?" question can hide for this word (each needs 2 other words that have something to show)
+function fbHides(w) {
+  const h = ["def"];
+  if (symOf(w)) h.push("pic");
+  if (w.yes.length) h.push("ex");
+  return h;
+}
+// a non-example's reason is shown only if it doesn't name a word the student hasn't met yet ("it is releasing heat"
+// on the absorb card, before release); otherwise the page falls back to the definition (Adam, 2026-11-29)
+const whyOK = (why, w) => !!why && !unit.words.some(x => x !== w && !ws(x).met && leaks(why, x));
 function makeItem(w, type) {
   const hard = ws(w).box >= 1;
   if (type === "mw") {
@@ -1401,7 +1733,7 @@ function makeItem(w, type) {
   if (type === "yn") {
     const useYes = w.yes.length && (!w.no.length || Math.random() < 0.5);
     const ex = useYes ? { text: pick(w.yes), why: "" } : pick(w.no);
-    const right = useYes ? `Yes. ${ex.text}: that is ${w.word}. ${meaningWhy(w)}` : `No. ${ex.why ? ex.why[0].toUpperCase() + ex.why.slice(1) + "." : ""} ${meaningWhy(w)}`;
+    const right = useYes ? `Yes. ${ex.text}: that is ${w.word}. ${meaningWhy(w)}` : `No. ${whyOK(ex.why, w) ? ex.why[0].toUpperCase() + ex.why.slice(1) + "." : ""} ${meaningWhy(w)}`;
     return { type, w, ask: `Is this an example of ${w.word}?`, big: ex.text, yn: true,
       choices: [{ text: "Yes", ok: !!useYes, why: right }, { text: "No", ok: !useYes, why: right }] };
   }
@@ -1417,6 +1749,22 @@ function makeItem(w, type) {
       choices: shuffle([{ text: e.right, ok: true, why: "" }, ...e.wrong.map(t => ({ text: t, ok: false, why: "" }))])
         .map(c => Object.assign(c, { why: `The sentence that is true: ${full(e.right)}` })) };
   }
+  if (type === "fw") {
+    const d = frayerData(w), opts = [w, ...distractors(w, 3, hard)];
+    return { type, w, fd: d, ask: "Which word is this Frayer model about?", big: "", frayer: frayer(w, d, "word"), say: frayerSay(w, d, "word"),
+      choices: shuffle(opts.map(x => ({ text: x.word, ok: x === w, why: meaningWhy(x) }))) };
+  }
+  if (type === "fb") {
+    const d = frayerData(w), hide = pick(fbHides(w));
+    const has = x => hide === "pic" ? !!symOf(x) : hide === "ex" ? x.yes.length > 0 && !x.yes.some(t => w.yes.includes(t)) : true;
+    const others = distractors(w, unit.words.length, hard).filter(has).slice(0, 2);
+    const show = x => hide === "def" ? { text: x.meaning } : hide === "pic" ? { text: x.word + " picture", html: symOf(x) }
+      : { text: (x === w ? d.ex : shuffle(x.yes.slice()).slice(0, 2)).join(" · ") };
+    const where = { def: "the definition", pic: "the picture", ex: "the examples" }[hide];
+    return { type, w, fd: d, hide, ask: `What goes in the ? box: ${where}?`, big: "", frayer: frayer(w, d, hide), say: frayerSay(w, d, hide),
+      pics: hide === "pic", choices: shuffle([w, ...others].map(x => Object.assign(show(x), { ok: x === w,
+        why: x === w ? `That one is right for ${w.word}.` : `That one goes with "${x.word}".` }))) };
+  }
   // recall: typed
   const prompt = w.recall || w.meaning;
   return { type: "recall", w, ask: "Type the word that means:", big: prompt, typed: true };
@@ -1425,7 +1773,7 @@ function makeItem(w, type) {
 // ---------- scheduling ----------
 function grade(it, ok, hinted) {
   const s = ws(it.w), t = today();
-  const bucket = { mw: "rec", wm: "rec", pair: "tell", yn: "tell", recall: "recall", apply: "apply", explain: "explain" }[it.type];
+  const bucket = { mw: "rec", wm: "rec", fw: "rec", pair: "tell", yn: "tell", fb: "tell", recall: "recall", apply: "apply", explain: "explain" }[it.type];
   const hist = s[bucket] || (s[bucket] = []);
   hist.push({ d: t, ok: ok && !hinted }); if (hist.length > 12) hist.shift();
   s.last = it.type;
@@ -1542,25 +1890,51 @@ function header(tag) {
 function meetHTML(w) {
   return `<div class="sayrow"><div><p class="word">${esc(w.word)}</p>${w.say ? `<p class="syl">${esc(w.say)}</p>` : ""}</div>${sayBtn("sayMeet")}</div>
     ${w.parts ? `<p><b>Word parts:</b> ${esc(w.parts)}</p>` : ""}${w.tip ? `<p><b>Tip:</b> ${esc(w.tip)}</p>` : ""}
-    <p><b>Means:</b> ${esc(w.meaning)}</p><p><b>Example:</b> ${esc(w.example)}</p>`;
+    <p><b>Example:</b> ${esc(w.example)}</p>`;
 }
+// the new-word card: a Frayer model with the definition and picture filled in; the student sorts 4 cards into
+// Examples / Non-examples. A wrong press shows why and the card stays. Teaching, not graded (nothing is recorded).
 function showMeet(w) {
+  const d = frayerData(w);
+  const cards = shuffle([...d.ex.map(t => ({ text: t, ex: true, why: "" })), ...d.non.map(n => ({ text: n.text, ex: false, why: n.why }))]);
   $("app").innerHTML = `<div class="top"><span class="tag">New word</span><span class="prog"></span></div>
-    <div class="card meet">${meetHTML(w)}</div><div class="row"><button class="act" id="next">Got it →</button></div>`;
+    <div class="card meet">${meetHTML(w)}${frayer(w, d, null, true)}
+    ${cards.length ? `<p><b>Sort each card:</b> is it an example of ${esc(w.word)}, or not?</p>` : ""}
+    <div class="sortcards">${cards.map((c, i) => `<div class="scard" id="sc${i}"><p>${esc(c.text)}</p>
+      <button class="act soft" data-i="${i}" data-ex="1">✓ Example</button> <button class="act soft" data-i="${i}" data-ex="0">✗ Not an example</button>
+      <p class="why" hidden></p></div>`).join("")}</div></div>
+    <div class="row"><button class="act" id="next"${cards.length ? " hidden" : ""}>Got it →</button></div>`;
   bindSay("sayMeet", () => sentences([w.word, "It means: " + w.meaning, "For example: " + w.example]));
   const s = ws(w); if (!s.met) { s.met = true; s.box = 0; s.due = today(); save(); }
+  let left = cards.length;
+  document.querySelectorAll(".scard button").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, c = cards[i], card = $("sc" + i), why = card.querySelector(".why");
+    if ((b.dataset.ex === "1") !== c.ex) {
+      why.hidden = false;
+      why.textContent = c.ex ? `This one is an example. ${meaningWhy(w)}` : whyOK(c.why, w) ? `Not an example: ${c.why}.` : `Not an example. ${meaningWhy(w)}`;
+      return;
+    }
+    card.classList.add("placed");
+    const ul = $(c.ex ? "fxEx" : "fxNon"); $(ul.id + "Empty").hidden = true;
+    ul.insertAdjacentHTML("beforeend", `<li class="new">${esc(c.text)}</li>`);   // the box shows just the phrase
+    left--;
+    const nextCard = document.querySelector(".scard:not(.placed) button");
+    if (left === 0) { $("next").hidden = false; $("next").focus(); } else if (nextCard) nextCard.focus();
+  });
   $("next").onclick = () => { sess.i++; next(); };
-  $("next").focus();
+  (document.querySelector(".scard button") || $("next")).focus();
 }
 function showItem(it) {
+  // the small picture only where the word is already on the screen, so it never gives the answer away
+  const side = ["wm", "yn", "explain"].includes(it.type) && symOf(it.w) ? `<span class="qsym">${symOf(it.w)}</span>` : "";
   $("app").innerHTML = header(TAG[it.type]) + `
-    <div class="card"><div class="sayrow"><div><p class="ask">${esc(it.ask)}</p><p class="big">${esc(it.big)}</p></div>${sayBtn("sayQ")}</div></div>
+    <div class="card"><div class="sayrow"><div><p class="ask">${esc(it.ask)}</p>${it.big ? `<p class="big">${esc(it.big)}</p>` : ""}${it.frayer || ""}</div>${side}${sayBtn("sayQ")}</div></div>
     ${it.typed ? `<div id="hintBox"></div><div class="typed"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the word">
       <button class="act" id="check">Check</button><button class="act soft" id="hint">Hint</button></div>`
-      : `<div class="choices${it.yn ? " yn" : ""}">${it.choices.map((c, i) => `<button class="choice" data-i="${i}">${esc(c.text)}</button>`).join("")}</div>`}
+      : `<div class="choices${it.yn ? " yn" : ""}${it.pics ? " pics" : ""}">${it.choices.map((c, i) => `<button class="choice${c.html ? " pic" : ""}" data-i="${i}"${c.html ? ` aria-label="Picture ${i + 1}"` : ""}>${c.html || esc(c.text)}</button>`).join("")}</div>`}
     <div class="sayrow" id="fbRow" hidden><div id="fb"></div>${sayBtn("sayFb")}</div>
-    <div class="row"><button class="act" id="next" hidden>Next →</button></div>`;
-  bindSay("sayQ", () => sentences([it.ask, it.big, it.choices ? "The choices are: " + it.choices.map(c => c.text).join(". ") : ""]));
+    <div class="row"><button class="act" id="next" hidden>Next →</button></div><div id="after"></div>`;
+  bindSay("sayQ", () => sentences([it.ask, it.big, it.say || "", it.choices && !it.pics ? "The choices are: " + it.choices.map(c => c.text).join(". ") : ""]));
   bindSay("sayFb", () => $("fb").innerText);
   const finish = (ok, hinted, msg) => {
     if (!it.retry) { sess.total++; if (ok && !hinted) sess.right++; }
@@ -1570,6 +1944,9 @@ function showItem(it) {
       sess.queue.splice(Math.min(sess.i + 4, sess.queue.length), 0, { kind: "q", w: it.w, u: unit.key, type: it.type, retry: true });
     }
     $("fb").className = "fb " + (ok ? "ok" : "bad"); $("fb").innerHTML = msg; $("fbRow").hidden = false;
+    // the whole Frayer model: a Frayer question fills in its ? box in place; any other question shows it under Next
+    if (it.frayer) document.querySelector(".card .frayer").outerHTML = frayer(it.w, it.fd);
+    else $("after").innerHTML = `<div class="after"><p>The whole Frayer model:</p>${frayer(it.w, frayerData(it.w))}</div>`;
     $("next").hidden = false; $("next").focus();
     $("next").onclick = () => { sess.i++; next(); };
   };
@@ -1642,7 +2019,7 @@ function myWords() {
   $("app").innerHTML = `<h2>My words: ${esc(unit.title)}</h2>${daysLine()}${met.length ? wordBars(sumOf()) : ""}
     <p class="muted">${TRACK_KEY}</p>
     ${met.length ? `<table><tr><th>Word</th><th>Know it</th><th>Use it</th><th>Spelling</th><th>Next practice</th></tr>
-    ${met.map(w => { const s = ws(w); return `<tr><td>${esc(w.word)}${isStale(w) ? ` <span class="stale">⏳ due for a check</span>` : ""}</td><td>${knowCell(w)}</td><td>${useCell(w)}</td><td>${sp(s)}</td><td>${when(s)}</td></tr>`; }).join("")}</table>
+    ${met.map(w => { const s = ws(w); return `<tr><td>${symOf(w) ? `<span class="tsym">${symOf(w)}</span>` : ""}${esc(w.word)}${isStale(w) ? ` <span class="stale">⏳ due for a check</span>` : ""}</td><td>${knowCell(w)}</td><td>${useCell(w)}</td><td>${sp(s)}</td><td>${when(s)}</td></tr>`; }).join("")}</table>
     <p class="muted">You've met ${met.length} of ${unit.words.length} words. New ones come in as you practice.</p>`
     : `<p>You haven't met any words in ${esc(unit.title)} yet. Press Practice to start.</p>`}
     <div class="row"><button class="act soft" id="back">Back</button></div>`;
@@ -1722,7 +2099,7 @@ function nextSpell() {
 function keyView() {
   const row = (k, v) => v ? `<tr><td>${k}</td><td>${v}</td></tr>` : "";
   $("app").innerHTML = `<div class="key"><h2>${esc(unit.title)}: every item (${unit.words.length} words)</h2>` + unit.words.map(w => `
-    <h3>${esc(w.word)}</h3><table>
+    <h3>${symOf(w) ? `<span class="ksym">${symOf(w)}</span>` : ""}${esc(w.word)}</h3><table>
     ${row("say", esc(w.say || ""))}${row("parts", esc(w.parts || ""))}${row("tip", esc(w.tip || ""))}
     ${row("meaning", esc(w.meaning))}${row("example", esc(w.example))}
     ${row("typed recall", esc(w.recall || w.meaning) + " → " + esc(answersOf(w).join(", ")))}
@@ -1740,12 +2117,24 @@ function selftest() {
   for (const k of UNIT_KEYS) {
     useUnit(k);
     for (const w of unit.words) {
-      for (const type of ["mw", "wm", "pair", "yn", "recall", "apply", "explain"]) {
+      for (const type of ["mw", "wm", "pair", "yn", "recall", "apply", "explain", "fw", "fb"]) {
         if (!available(w, type)) continue;
         for (let n = 0; n < 15; n++) {
           ws(w).box = n % 6;
           const it = makeItem(w, type); items++;
-          if (!it.big || !it.ask) bad.push(`${k} ${w.word} ${type}: empty prompt`);
+          if ((!it.big && !it.frayer) || !it.ask) bad.push(`${k} ${w.word} ${type}: empty prompt`);
+          const plain = h => String(h).replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
+          if (type === "fw") {
+            const txt = plain(it.frayer);
+            if (txt.toLowerCase().includes(w.word.toLowerCase()) || leaks(txt, w)) bad.push(`${k} ${w.word} fw: the Frayer gives the word away: "${txt.replace(/\s+/g, " ").trim()}"`);
+          }
+          if (type === "fb") {
+            const shown = { def: [esc(w.meaning)], pic: [symOf(w)], ex: w.yes.map(esc) }[it.hide];
+            if (shown.some(x => x && it.frayer.includes(x))) bad.push(`${k} ${w.word} fb: the hidden ${it.hide} box is shown on the screen`);
+            if (it.choices.length !== 3) bad.push(`${k} ${w.word} fb (${it.hide}): ${it.choices.length} choices, not 3`);
+            if (it.pics && new Set(it.choices.map(c => c.html)).size !== it.choices.length) bad.push(`${k} ${w.word} fb: repeated picture`);
+            if (it.hide === "ex" && it.choices.some(c => !c.ok && w.yes.some(t => c.text.includes(t)))) bad.push(`${k} ${w.word} fb: a wrong choice is one of its own examples`);
+          }
           if (["mw", "recall", "apply"].includes(type) && leaks(it.big, w)) bad.push(`${k} ${w.word} ${type}: the prompt gives the word away: "${it.big}"`);
           if (it.typed) continue;
           const texts = it.choices.map(c => c.text);
@@ -1756,6 +2145,11 @@ function selftest() {
         }
       }
       if (leaks(spellClue(w), w)) bad.push(`${k} ${w.word}: spelling clue gives the word away`);
+      if (unit.reviewed && k === "u3") {   // the Frayer bank (2026-11-29): a picture and 2 + 2 examples for every word
+        if (!symOf(w)) bad.push(`${k} ${w.word}: no picture`);
+        if (w.yes.length < 2 || w.no.length < 2) bad.push(`${k} ${w.word}: ${w.yes.length} examples, ${w.no.length} non-examples (need 2 + 2)`);
+        if (w.no.some(n => !n.why)) bad.push(`${k} ${w.word}: a non-example has no reason`);
+      }
       // typed answers: every listed answer passes; a dropped letter passes; other words' names fail
       for (const a of [w.word, ...(w.answers || [])]) if (!(judge(w, a) || {}).ok) bad.push(`${k} ${w.word}: answer "${a}" not accepted`);
       const n = norm(w.word);
@@ -1806,6 +2200,27 @@ function selftest() {
     go("recall", true); expect(know(w) === 3 && use(w) === 1 && !isStale(w), "one right answer brings both back, got " + tracks());
     const lv = levelsOf(unit.key)[w.word];
     expect(lv && lv[0] === 3 && lv[1] === 1 && lv[2] === ws(w).due && lv[3] === ws(w).box, "levels sent to the Sheet: [know, use, due, box]");
+    // the Frayer questions count on their steps: fw = Pick it, fb = Tell apart
+    ALL[unit.key] = S = { words: {} }; at(0); ws(w).met = true;
+    go("fw", true); expect(ws(w).rec.length === 1 && know(w) === 1, "a right fw answer counts on Pick it, got " + tracks());
+    go("fb", true); expect(ws(w).tell.length === 1 && know(w) === 2, "a right fb answer counts on Tell apart, got " + tracks());
+    // the word card's sort teaches, it doesn't grade: pressing every button leaves the word's history empty
+    ALL[unit.key] = S = { words: {} }; at(0);
+    sess = { queue: [{ kind: "meet", w, u: k }], i: 0, right: 0, total: 0, redone: new Set(), words: new Map() };
+    showMeet(w);
+    const nCards = document.querySelectorAll(".scard").length;
+    expect(nCards === Math.min(2, w.yes.length) + Math.min(2, w.no.length), "word card: 2 + 2 cards to sort, got " + nCards);
+    document.querySelectorAll(".scard button").forEach(b => b.click());   // every card: both buttons (one wrong, one right)
+    const hs = ws(w);
+    expect(["rec", "tell", "recall", "apply", "explain"].every(b => !hs[b].length) && hs.box === 0, "the sort records no answers");
+    expect(document.querySelectorAll(".scard.placed").length === nCards && !$("next").hidden, "all cards placed: Got it shows");
+    expect($("fxEx").children.length === Math.min(2, w.yes.length) && $("fxNon").children.length === Math.min(2, w.no.length), "each card lands in its own box");
+    sess = null;
+    // a reason that names a word not met yet falls back to the definition
+    { const ab = byName.absorb, rel = byName.release;
+      if (ab && rel) { ALL[unit.key] = S = { words: {} }; const hot = ab.no.find(n => /releas/.test(n.why));
+        if (hot) { expect(!whyOK(hot.why, ab), "absorb's 'releasing heat' reason hidden before release is met");
+                   ws(rel).met = true; expect(whyOK(hot.why, ab), "...and shown once release is met"); } } }
     // old saved progress without a tell-apart history still works
     ALL[unit.key] = S = { words: {} }; at(0); ws(w).met = true; delete ws(w).tell;
     go("pair", true); expect(know(w) === 2, "progress saved before the two tracks: a tell-apart answer still counts");

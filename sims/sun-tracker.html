@@ -161,8 +161,8 @@
     p.forEach(([x,y,r]) => el("circle", {cx: cx+x, cy: cy+y, r, fill: "#fff", stroke: "#444", "stroke-width": 2.5}, g));
     p.forEach(([x,y,r]) => el("circle", {cx: cx+x, cy: cy+y, r: r-2.5, fill: "#fff"}, g));
     el("ellipse", {cx, cy, rx: 92, ry: 34, fill: "#fff"}, g);
-    el("circle", {cx: cx-62, cy: cy+60, r: 8, fill: "#fff", stroke: "#444", "stroke-width": 2.5}, g);
-    el("circle", {cx: cx-72, cy: cy+75, r: 4.5, fill: "#fff", stroke: "#444", "stroke-width": 2.5}, g);
+    el("circle", {cx: cx-45, cy: cy+62, r: 8, fill: "#fff", stroke: "#444", "stroke-width": 2.5}, g);
+    el("circle", {cx: cx-50, cy: cy+77, r: 4.5, fill: "#fff", stroke: "#444", "stroke-width": 2.5}, g);
     lines.forEach((s, i) => txt(g, cx, cy + 6 + (i - (lines.length - 1) / 2) * 22, s, {"font-size": 17, "text-anchor": "middle", fill: "#222", id: "bub" + i}));
   }
   function arrowMarker(svg, id, color) {
@@ -171,7 +171,7 @@
     el("path", {d: "M0,0 L10,5 L0,10 Z", fill: color}, m);
   }
 
-  let skyBack, skyBand, dyn;
+  let skyBack, skyBand, skyFront, dyn, dynTop;
   (function buildDome() {
     arrowMarker(dome, "arrD", "#F28C28");
     arrowMarker(dome, "arrK", "#333");
@@ -182,7 +182,9 @@
     el("path", {d: line(merid), fill: "none", stroke: "#2C7BC4", "stroke-width": 2, "stroke-dasharray": "6 6"}, dome);
     [10, 20, 30, 40, 50].forEach((h) => {
       el("path", {d: line(range(-90, 90, 3).map((t) => P(t, h))), fill: "none", stroke: "#8FB3D6", "stroke-width": 1.6}, dome);
-      const y = P(90, h)[1], dx = Math.sqrt(R * R - (CY - y) * (CY - y));
+      // label at the height where the line touches the dome's outline (it curves back down after that), not at its
+      // end point, which sat level with the next line down (Adam, 2026-11-29)
+      const y = CY - R * Math.sin(h * rad) / cE, dx = Math.sqrt(R * R - (CY - y) * (CY - y));
       [-1, 1].forEach((s) => {
         const x = CX + s * (dx + 48);
         el("rect", {x: x - 30, y: y - 15, width: 60, height: 30, rx: 7, fill: "#fff", stroke: "#8FB3D6", "stroke-width": 1.5}, dome);
@@ -207,6 +209,16 @@
     txt(dome, CX, 702, "You are facing south. North is behind you.", {"font-size": 19, "text-anchor": "middle", fill: "#5a3d1e", id: "domeCap"});
     bubble(dome, 880, 120, ["Standing in NYC,", "facing south", "(seen from behind)"]);
     dyn = el("g", {}, dome);
+    // the folded-over top of the dome, drawn again IN FRONT of the Sun (Adam, 2026-11-29: "The Sun should be behind
+    // the curved over top of the dome to show that it's not at the zenith"). From this camera the noon Sun (49° S) lands
+    // on the same spot as the zenith, so the fold covers it like the real dome would.
+    const front = el("g", {}, dome);
+    skyFront = el("path", {d: skyBand.getAttribute("d"), fill: "#D3E3F3", "fill-opacity": 0.8}, front);
+    el("path", {d: line(merid), fill: "none", stroke: "#2C7BC4", "stroke-width": 2, "stroke-dasharray": "6 6"}, front);
+    el("path", {d: `M${CX - R},${CY} A${R},${R} 0 0 1 ${CX + R},${CY}`, fill: "none", stroke: "#2C7BC4", "stroke-width": 3}, front);
+    el("circle", {cx: z[0], cy: z[1], r: 6, fill: "#2C7BC4"}, front);
+    el("line", {x1: z[0], y1: 58, x2: z[0], y2: z[1] - 12, stroke: "#333", "stroke-width": 2.5, "marker-end": "url(#arrK)"}, front);
+    dynTop = el("g", {}, dome);                 // labels stay readable on top of the fold
     // stick figure, on top of everything at the centre of the ground
     const fig = el("g", {stroke: "#111", "stroke-width": 3.5, fill: "none", "stroke-linecap": "round"}, dome);
     el("circle", {cx: CX, cy: CY - 64, r: 11, fill: "#fff"}, fig);
@@ -214,10 +226,10 @@
   })();
 
   function renderDome(pos, pinPos) {
-    dyn.replaceChildren();
+    dyn.replaceChildren(); dynTop.replaceChildren();
     const up = pos.alt > 0;
     const sky = up ? "#EAF3FB" : "#C9CED6", band = up ? "#D3E3F3" : "#B7BEC9";
-    skyBack.setAttribute("fill", sky); skyBand.setAttribute("fill", band);
+    skyBack.setAttribute("fill", sky); skyBand.setAttribute("fill", band); skyFront.setAttribute("fill", band);
     if (st.path) {                              // today's whole path, sunrise to sunset
       let runs = [], cur = null;
       for (let m = 0; m <= 1440; m += 4) {
@@ -229,10 +241,10 @@
     if (pinPos && pinPos.alt > 0) {
       const q = P(thOf(pinPos.az), pinPos.alt);
       sunSymbol(dyn, q[0], q[1], 14, 0.45);
-      txt(dyn, q[0], q[1] - 30, "📌 " + clockText(st.pin), {"font-size": 16, "text-anchor": "middle", fill: "#7a6200"});
+      txt(dynTop, q[0], q[1] - 30, "📌 " + clockText(st.pin), {"font-size": 16, "text-anchor": "middle", fill: "#7a6200"});
     }
     if (!up) {
-      txt(dyn, CX, 330, "The Sun is down (below the horizon).", {"font-size": 28, "font-weight": 700, "text-anchor": "middle", fill: "#333"});
+      txt(dynTop, CX, 330, "The Sun is down (below the horizon).", {"font-size": 28, "font-weight": 700, "text-anchor": "middle", fill: "#333"});
       return;
     }
     const th = thOf(pos.az), g0 = P(th, 0), s = P(th, pos.alt);
@@ -255,7 +267,7 @@
     sunSymbol(dyn, s[0], s[1], 18);
     if (st.fists && st.answers) {
       const right = th < 0;
-      txt(dyn, s[0] + (right ? 40 : -40), s[1] - 26, fistText(pos.alt), {"font-size": 18, "font-weight": 700, fill: "#9a7400",
+      txt(dynTop, s[0] + (right ? 40 : -40), s[1] - 26, fistText(pos.alt), {"font-size": 18, "font-weight": 700, fill: "#9a7400",
         "text-anchor": right ? "start" : "end"});
     }
   }

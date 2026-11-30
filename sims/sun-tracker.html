@@ -24,6 +24,8 @@
   .pane[hidden] { display: none; }
   .pane svg { width: 100%; height: 100%; display: block; }
   svg text { font-family: var(--font); }
+  #dome { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #viewBtn[hidden] { display: none; }
   .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 14px 8px; border-top: 1px solid #ddd; }
   .bar button, .bar input[type=date] { font-family: var(--font); font-size: 16px; padding: 6px 12px; border-radius: 8px;
                 border: 2px solid #444; background: #fff; cursor: pointer; color: #222; }
@@ -70,6 +72,7 @@
   <button id="fistBtn" class="on">fists</button>
   <button id="pathBtn">Sun's path</button>
   <button id="dirBtn" class="dir">② How direct?</button>
+  <button id="viewBtn" hidden>Reset view</button>
   <button id="pinBtn">📌 Pin this time</button>
   <button id="fsBtn" title="full screen (F)">⛶</button>
 </div>
@@ -126,8 +129,13 @@
     path: params.get("path") === "on",
     direct: params.get("direct") === "on",
     pin: parseHM(params.get("pin")),
-    playing: false
+    playing: false,
+    cam: { a: 0, e: 20 }                        // the dome's camera: a = walked around (0 = behind the student), e = how high
   };
+  const HOME = { a: 0, e: 20 }, clampE = (e) => Math.max(5, Math.min(80, e));
+  const pv = (params.get("view") || "").split(",").map(Number);
+  if (pv.length === 2 && pv.every(Number.isFinite)) st.cam = { a: pv[0], e: clampE(pv[1]) };
+  const turned = () => st.cam.a !== HOME.a || st.cam.e !== HOME.e;
 
   // ---------- the dome (U3 p. 4) ----------
   const dome = $("dome");
@@ -171,7 +179,7 @@
     el("path", {d: "M0,0 L10,5 L0,10 Z", fill: color}, m);
   }
 
-  let skyBack, skyBand, skyFront, dyn, dynTop;
+  let skyBack, skyBand, skyFront, dyn, dynTop, homeG, turnG;
   (function buildDome() {
     arrowMarker(dome, "arrD", "#F28C28");
     arrowMarker(dome, "arrK", "#333");
@@ -223,9 +231,89 @@
     const fig = el("g", {stroke: "#111", "stroke-width": 3.5, fill: "none", "stroke-linecap": "round"}, dome);
     el("circle", {cx: CX, cy: CY - 64, r: 11, fill: "#fff"}, fig);
     el("path", {d: `M${CX},${CY - 53} L${CX},${CY - 22} M${CX - 15},${CY - 42} L${CX + 15},${CY - 42} M${CX},${CY - 22} L${CX - 12},${CY} M${CX},${CY - 22} L${CX + 12},${CY}`}, fig);
+    txt(dome, 24, 34, "Drag the dome to turn it.", {"font-size": 17, fill: "#555"});
+    // everything above is the starting view (p. 4's drawing); the turned view is drawn fresh in its own group
+    const parts = [...dome.children].filter((n) => n.tagName !== "defs");
+    homeG = el("g", {id: "homeView"}, dome); parts.forEach((n) => homeG.appendChild(n));
+    turnG = el("g", {id: "turnedView"}, dome);
   })();
 
+  // ---------- the turned view: a true 3D dome (no SE/SW adjustment), seen from st.cam ----------
+  function turnedCam() {
+    const A = st.cam.a * rad, E = st.cam.e * rad, cA = Math.cos(A), sA = Math.sin(A), c = Math.cos(E), s = Math.sin(E);
+    const r3 = Math.min(400, 537 / (1 + s)), y0 = 120 + r3;   // a high view shows more ground, so the dome shrinks to fit
+    const at = (x, y, z) => {                   // x = west, y = up, z = south (1 = the dome's radius); d > 0 = farther than the student
+      const X = x * cA - z * sA, Z = x * sA + z * cA;
+      return Object.assign([CX + r3 * X, y0 - r3 * (y * c + Z * s)], {d: Z * c - y * s});
+    };
+    const Q = (th, h, k) => { const t = th * rad, u = h * rad, m = k == null ? 1 : k;
+      return at(m * Math.cos(u) * Math.sin(t), m * Math.sin(u), m * Math.cos(u) * Math.cos(t)); };
+    return { at, Q, r3, y0, c, s };
+  }
+  function renderTurned(pos, pinPos) {
+    turnG.replaceChildren();
+    const { at, Q, r3, y0, c, s } = turnedCam(), g = turnG, up = pos.alt > 0, halo = {"paint-order": "stroke", stroke: "#fff", "stroke-width": 5, "stroke-linejoin": "round"};
+    const curve = (pts, attrs, parent) => el("path", Object.assign({d: line(pts), fill: "none"}, attrs), parent || g);
+    const label = (q, t, attrs) => txt(g, q[0], q[1] + 7, t, Object.assign({"font-size": 22, "font-weight": 700, "text-anchor": "middle"}, halo, attrs || {}));
+    // sky, ground and compass lines
+    el("path", {d: `M${f(CX - r3)},${f(y0)} A${r3},${r3} 0 0 1 ${f(CX + r3)},${f(y0)} A${r3},${f(r3 * s)} 0 0 1 ${f(CX - r3)},${f(y0)} Z`, fill: up ? "#EAF3FB" : "#C9CED6"}, g);
+    el("ellipse", {cx: CX, cy: y0, rx: r3, ry: f(r3 * s), fill: "#E8DCC8", stroke: "#7A5230", "stroke-width": 3}, g);
+    [-90, -45, 0, 45, 90].forEach((t) => curve([at(0, 0, 0), Q(t, 0)], {stroke: "#7A5230", "stroke-width": 2.5}));
+    // the dome's lines, see-through
+    [10, 20, 30, 40, 50].forEach((h) => curve(range(-90, 90, 3).map((t) => Q(t, h)), {stroke: "#8FB3D6", "stroke-width": 1.6}));
+    [-45, 0, 45].forEach((t) => curve(range(0, 90, 2).map((h) => Q(t, h)), {stroke: "#2C7BC4", "stroke-width": 2.5, "stroke-dasharray": "1 8", "stroke-linecap": "round"}));
+    curve(range(0, 90, 3).map((h) => Q(90, h)).concat(range(90, 0, -3).map((h) => Q(-90, h))), {stroke: "#2C7BC4", "stroke-width": 2, "stroke-dasharray": "6 6"});
+    el("path", {d: `M${f(CX - r3)},${f(y0)} A${r3},${r3} 0 0 1 ${f(CX + r3)},${f(y0)}`, fill: "none", stroke: "#2C7BC4", "stroke-width": 3}, g);
+    const z = Q(0, 90);
+    el("circle", {cx: z[0], cy: z[1], r: 6, fill: "#2C7BC4", class: "zenith"}, g);
+    // the student, standing up in 3D; a Sun on the near side is drawn in front, one on the far side behind
+    const far = el("g", {}, g), fig = el("g", {stroke: "#111", "stroke-width": 3.5, fill: "none", "stroke-linecap": "round"}, g), near = el("g", {}, g);
+    const k = c / cE, F = (dx, dy) => `${f(CX + dx)},${f(y0 - dy * k)}`;
+    el("path", {d: `M${F(0, 53)} L${F(0, 22)} M${F(-15, 42)} L${F(15, 42)} M${F(0, 22)} L${F(-12, 0)} M${F(0, 22)} L${F(12, 0)}`}, fig);
+    el("circle", {cx: CX, cy: f(y0 - 64 * k), r: 11, fill: "#fff"}, fig);
+    const side = (q) => q.d > 0 ? far : near;
+    if (st.path) {
+      const pts = []; for (let m = 360; m <= 1080; m += 4) { const p = sunPos(m); pts.push(Q(thOf(p.az), Math.max(0, p.alt))); }
+      curve(pts, {stroke: "#E0A800", "stroke-width": 3, "stroke-dasharray": "9 8"}, far);
+    }
+    if (pinPos && pinPos.alt > 0) {
+      const q = Q(thOf(pinPos.az), pinPos.alt);
+      sunSymbol(side(q), q[0], q[1], 14, 0.45);
+      txt(g, q[0], q[1] + (Math.hypot(q[0] - z[0], q[1] - z[1]) < 90 ? 44 : -30), "📌 " + clockText(st.pin), Object.assign({"font-size": 16, "text-anchor": "middle", fill: "#7a6200"}, halo));
+    }
+    if (up) {
+      const th = thOf(pos.az), q = Q(th, pos.alt), o = at(0, 0, 0), layer = side(q);
+      curve([o, Q(th, 0)], {stroke: "#E0A800", "stroke-width": 4, "stroke-dasharray": "10 6"}, layer);
+      if (st.fists) {
+        curve(range(0, pos.alt, 1).concat([pos.alt]).map((h) => Q(th, h)), {stroke: "#9a7400", "stroke-width": 3, "stroke-dasharray": "2 6", "stroke-linecap": "round"}, layer);
+        for (let n = 10; n < pos.alt - 5; n += 10) { const p = Q(th, n);
+          el("circle", {cx: p[0], cy: p[1], r: 6, fill: "#fff", stroke: "#9a7400", "stroke-width": 2.5}, layer);
+          txt(layer, p[0] + 14, p[1] + 6, String(n / 10), Object.assign({"font-size": 17, "font-weight": 700, fill: "#9a7400"}, halo)); }
+      }
+      // the Sun's angle at the student's feet: the line to the Sun, and an arc up to it from the ground
+      const dx = o[0] - q[0], dy = o[1] - q[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      if (st.direct) [-16, 0, 16].forEach((w) => el("line", {x1: f(q[0] + ux * 34 - uy * w), y1: f(q[1] + uy * 34 + ux * w),
+        x2: f(o[0] - ux * 4 - uy * w), y2: f(o[1] - uy * 4 + ux * w), stroke: "#F28C28", "stroke-width": 4, "marker-end": "url(#arrD)"}, layer));
+      else el("line", {class: "toSun", x1: f(q[0]), y1: f(q[1]), x2: f(o[0]), y2: f(o[1]), stroke: "#F28C28", "stroke-width": 4}, layer);
+      curve(range(0, pos.alt, 1).concat([pos.alt]).map((h) => Q(th, h, 0.36)), {class: "sunAngle", stroke: "#222", "stroke-width": 3}, layer);
+      sunSymbol(layer, q[0], q[1], 18);
+      label(Q(th, pos.alt / 2, 0.5), st.answers ? Math.round(pos.alt) + "°" : "?", {class: "angleText", fill: "#222"});
+      if (st.fists && st.answers) txt(g, q[0], q[1] - 40, fistText(pos.alt), Object.assign({"font-size": 18, "font-weight": 700, "text-anchor": "middle", fill: "#9a7400"}, halo));
+    }
+    // labels last, so they stay readable: compass points, and degrees on whichever edge of the lines is farthest out
+    [["E", -90], ["SE", -45], ["S", 0], ["SW", 45], ["W", 90], ["N", 180]].forEach(([t, th]) => label(Q(th, 0, 1.1), t, {class: "compass", "data-k": t, fill: t === "N" ? "#D7263D" : "#222"}));
+    const xOf = (t) => Q(t, 0)[0] - CX, edge = Math.abs(xOf(0)) > Math.abs(xOf(90)) ? 0 : xOf(90) * xOf(0) > 0 ? -90 : 90;   // E or W: the one away from S
+    [10, 20, 30, 40, 50].forEach((h) => { const q = Q(edge, h); label([q[0] + (q[0] < CX ? -30 : 30), q[1]], h + "°", {"font-size": 16, "font-weight": 400, fill: "#333"}); });
+    label([z[0], z[1] - 26], "straight overhead (90°)", {"font-size": 17, "font-weight": 400, fill: "#1d5c93"});
+    if (!up) label([CX, 330], "The Sun is down (below the horizon).", {"font-size": 28});
+    txt(g, 24, 34, "Drag the dome to turn it.", {"font-size": 17, fill: "#555"});
+    txt(g, CX, 712, "The student is facing south.", {"font-size": 19, "text-anchor": "middle", fill: "#5a3d1e"});
+  }
+
   function renderDome(pos, pinPos) {
+    const t = turned();
+    homeG.style.display = t ? "none" : ""; turnG.style.display = t ? "" : "none"; $("viewBtn").hidden = !t;
+    if (t) { renderTurned(pos, pinPos); return; }
     dyn.replaceChildren(); dynTop.replaceChildren();
     const up = pos.alt > 0;
     const sky = up ? "#EAF3FB" : "#C9CED6", band = up ? "#D3E3F3" : "#B7BEC9";
@@ -367,6 +455,16 @@
   $("pathBtn").addEventListener("click", () => { st.path = !st.path; layout(); render(); });
   $("dirBtn").addEventListener("click", () => { st.direct = !st.direct; layout(); render(); });
   $("pinBtn").addEventListener("click", () => { st.pin = st.pin == null ? Math.round(st.min) : null; layout(); render(); });
+  $("viewBtn").addEventListener("click", () => { st.cam = Object.assign({}, HOME); render(); });
+  let drag = null;                              // mouse or touch: the near side follows the finger; dragging down looks from higher up
+  dome.addEventListener("pointerdown", (e) => { if (drag || e.button) return; drag = {id: e.pointerId, x: e.clientX, y: e.clientY, a: st.cam.a, e: st.cam.e}; try { dome.setPointerCapture(e.pointerId); } catch (x) {} });
+  dome.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on && Math.hypot(dx, dy) < 4) return;   // a tap isn't a turn
+    drag.on = true; st.cam = {a: drag.a + dx * 0.4, e: clampE(drag.e + dy * 0.3)}; render();
+  });
+  ["pointerup", "pointercancel"].forEach((n) => dome.addEventListener(n, (e) => { if (drag && e.pointerId === drag.id) drag = null; }));
   $("fsBtn").addEventListener("click", toggleFs);
   function toggleFs() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
 

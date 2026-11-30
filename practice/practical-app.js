@@ -2,8 +2,8 @@
 (function () {
   var d = document, l = d.createElement('link'), st = d.createElement('style');
   l.rel = 'stylesheet'; l.href = "https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap"; d.head.appendChild(l);
-  st.textContent = "\n  :root { --teal: #1F8A9E; --font: Lexend, \"Segoe UI\", Helvetica, Arial, sans-serif; }\n  html, body { margin: 0; background: #fff; font-family: var(--font); color: #222; }\n  header { padding: 10px 20px 0; }\n  h1 { font-size: 28px; margin: 0 0 8px; }\n  /* top bar on every view: Home \u00b7 Daily review \u00b7 Vocab, then where you are (Adam, 2026-11-29) */\n  #topnav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-bottom: 8px; border-bottom: 3px solid var(--teal); }\n  #topnav button, #topnav a { font-family: var(--font); font-size: 17px; font-weight: 600; padding: 7px 14px; border: 3px solid var(--teal);\n               border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; text-decoration: none; }\n  #topnav button.on { background: var(--teal); color: #fff; }\n  #topnav button:disabled { opacity: 0.4; cursor: default; }\n  #topnav a[hidden] { display: none; }\n  #where { font-size: 17px; margin-left: 6px; }\n  #where .step { color: #888; } #where .step.on { color: var(--teal); font-weight: 700; } #where .step.ok { color: #1e8449; }\n  #home { padding: 12px 20px 20px; max-width: 1100px; }\n  #home[hidden], body.view-home main, body.view-home #key { display: none; }\n  #home .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }\n  @media (max-width: 900px) { #home .cols { grid-template-columns: 1fr; } }\n  .homeHead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }\n  #introBtn { font-family: var(--font); font-size: 16px; font-weight: 600; padding: 6px 14px; border: 2px solid var(--teal); border-radius: 10px;\n              background: #fff; color: var(--teal); cursor: pointer; margin-bottom: 8px; }\n  /* the site intro (Adam, 2026-11-29): dims everything but one part of Home */\n  #introDim { position: fixed; inset: 0; background: rgba(20, 30, 40, 0.55); z-index: 50; }\n  #introDim[hidden], #introCard[hidden] { display: none; }\n  .spot { position: relative; z-index: 51; background: #fff; box-shadow: 0 0 0 5px #E0A800; border-radius: 12px; }\n  #introCard { position: fixed; right: 20px; bottom: 20px; width: min(440px, calc(100vw - 40px)); z-index: 52; background: #fff;\n               border: 3px solid var(--teal); border-radius: 14px; padding: 12px 16px; font-size: 18px; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,0.25); }\n  #introCount { color: var(--teal); font-weight: 600; font-size: 15px; }\n  #introTitle { font-size: 21px; font-weight: 700; flex: 1; }\n  #introBtns { display: flex; gap: 8px; align-items: center; }\n  #introBtns button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 7px 14px; border-radius: 10px; border: 3px solid var(--teal);\n                      background: var(--teal); color: #fff; cursor: pointer; }\n  #introBtns #introBack { background: #fff; color: var(--teal); }\n  #introBtns #introBack:disabled { opacity: 0.35; cursor: default; }\n  #introBtns #introSkip { margin-left: auto; background: none; border: none; color: #666; font-size: 15px; font-weight: 400; text-decoration: underline; padding: 4px; }\n  #introBtns #introSkip[hidden] { display: none; }\n  #home h2 { font-size: 21px; margin: 4px 0 8px; color: var(--teal); }\n  .lesson { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 2px solid #cfd8dc; border-radius: 12px; margin-bottom: 8px; font-size: 18px; }\n  .lesson small { display: block; font-size: 14px; color: #555; }\n  .lesson .lstate { margin-left: auto; font-size: 16px; text-align: right; }\n  .lesson.done { border-color: #1e8449; background: #f4f9f5; } .lesson.done .lstate { color: #1e8449; font-weight: 600; }\n  .lesson.open { border-color: var(--teal); border-width: 3px; } .lesson.open .lstate { color: var(--teal); font-weight: 700; }\n  .lesson.locked { color: #888; background: #f6f6f6; }\n  .lesson button { font-family: var(--font); font-size: 16px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);\n                   background: var(--teal); color: #fff; cursor: pointer; flex: none; }\n  .lesson.done button { background: #fff; color: var(--teal); }\n  main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 16px; padding: 12px 20px 20px; align-items: start; }\n  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }\n  #pic svg { width: 100%; height: auto; display: block; max-height: calc(100vh - 150px); }\n  #pic { position: relative; }\n  /* rating and done screens stand alone: no leftover picture beside them (Adam, 2026-11-29) */\n  body.rvscreen main { grid-template-columns: minmax(0, 820px); }\n  body.rvscreen #pic { display: none; }\n  #skylab { position: absolute; inset: 0; z-index: 5; background: #fff; border: 3px solid #E0A800; border-radius: 14px; padding: 10px 16px;\n            overflow: auto; font-size: 17px; }\n  #skylab[hidden] { display: none; }\n  #skylab .head { display: flex; align-items: center; gap: 12px; }\n  #skylab h2 { font-size: 21px; margin: 0; flex: 1; }\n  #skylab .body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr); gap: 16px; align-items: start; }\n  #skylab #labSky svg { width: 100%; height: auto; max-height: none; border: 1px solid #ddd; border-radius: 10px; cursor: grab; touch-action: none; }\n  #skylab label { display: block; font-weight: 700; margin: 8px 0 0; }\n  #skylab label span { font-weight: 400; color: #555; }\n  #skylab input[type=range] { width: 100%; accent-color: #E0A800; }\n  /* time slider: gray for night, gold for daylight (set from the latitude and time of year) */\n  #labTime { -webkit-appearance: none; appearance: none; background: transparent; height: 26px; }\n  #labTime::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--track, #E0A800); border: 1px solid #bbb; }\n  #labTime::-moz-range-track { height: 12px; border-radius: 6px; background: var(--track, #E0A800); border: 1px solid #bbb; }\n  #labTime::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -7px; border-radius: 50%; background: #fff; border: 4px solid #E0A800; }\n  #labTime::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid #E0A800; }\n  #labTimeKey { display: flex; justify-content: space-between; font-size: 13px; color: #666; margin-top: -2px; }\n  #skylab button { font-family: var(--font); font-size: 15px; padding: 5px 12px; border-radius: 8px; border: 2px solid #444; background: #fff; cursor: pointer; }\n  #labRead { background: #FFF6D6; border-left: 6px solid #E0A800; border-radius: 6px; padding: 8px 12px; margin: 10px 0; }\n  #labSide svg.sideview { max-width: 300px; }\n  svg.sideview { width: 100%; max-width: 320px; height: auto; display: block; max-height: none; }\n  #sky .nycbtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border-radius: 8px; border: 2px solid #E0A800; background: #fff; color: #7a5c00; cursor: pointer; font-weight: 600; margin: 4px 0 12px; }\n  svg text { font-family: var(--font); }\n  #picbar { display: flex; align-items: center; gap: 12px; font-size: 15px; color: #555; }\n  #draghint[hidden], #reset[hidden] { display: none; }\n  #reset { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #444; border-radius: 8px; background: #fff; cursor: pointer; }\n  #picinfo { color: #999; font-size: 12px; margin-left: auto; }\n  #compassBtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #d7263d; border-radius: 8px; background: #fff; color: #d7263d; cursor: pointer; font-weight: 600; }\n  #compassBtn.on { background: #d7263d; color: #fff; }\n  #compassBtn[hidden], #landBtn[hidden] { display: none; }\n  #landBtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #5f8a3a; border-radius: 8px; background: #fff; color: #4d7a2a; cursor: pointer; font-weight: 600; }\n  #landBtn.on { background: #5f8a3a; color: #fff; }\n  #svg.turn { cursor: grab; touch-action: none; }\n  #svg.turn:active { cursor: grabbing; }\n  #panel { font-size: 20px; line-height: 1.45; }\n  #intro { background: #EAF5F7; border-radius: 12px; padding: 10px 14px; font-size: 17px; margin: 0 0 12px; }\n  #qcount { color: var(--teal); font-weight: 600; font-size: 16px; }\n  #qtext { font-size: 22px; margin: 4px 0 12px; }\n  #choices { display: flex; flex-wrap: wrap; gap: 10px; }\n  #choices.scale { display: grid; grid-template-columns: repeat(3, 1fr); }\n  #choices.grid8 { display: grid; grid-template-columns: repeat(3, 104px); grid-template-rows: repeat(3, 58px); gap: 8px; }\n  #choices.grid8 button { min-width: 0; padding: 2px; }\n  #choices.grid8 button.mid { font-size: 14px; line-height: 1.15; }\n  #choices.times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n  #choices.times button { font-size: 16px; min-width: 0; padding: 6px 4px; line-height: 1.2; }\n  #choices.times button small { font-size: 13px; }\n  #choices button.sel { border-color: var(--teal); background: #DDF1F4; box-shadow: inset 0 0 0 2px var(--teal); }\n  #check { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 16px; margin-top: 10px; border-radius: 12px;\n           border: 3px solid var(--teal); background: #fff; color: var(--teal); cursor: pointer; }\n  #check:disabled { opacity: 0.4; cursor: default; }\n  #check[hidden] { display: none; }\n  body.touring #check { display: none; }\n  /* while an answer's sky diagram is showing, clear away what isn't needed (Adam, 2026-11-25) */\n  body.answering #introRow, body.answering #qcount, body.answering #score, body.answering #tourBtn { display: none; }\n  #choices button { font-family: var(--font); font-size: 22px; font-weight: 700; min-width: 64px; min-height: 52px; padding: 6px 14px;\n                    border: 3px solid #444; border-radius: 12px; background: #fff; color: #222; cursor: pointer; }\n  #choices button small { display: block; font-size: 14px; font-weight: 400; color: #555; }\n  #choices button:hover:not(:disabled) { background: #f2f2f2; }\n  #choices button.wrong { border-color: #c0392b; background: #fdecea; color: #c0392b; text-decoration: line-through; }\n  #choices button.right { border-color: #1e8449; background: #1e8449; color: #fff; }\n  #choices button.right small { color: #e8f8ee; }\n  #choices button:disabled { cursor: default; }\n  #feedback { min-height: 30px; margin: 14px 0 8px; font-size: 19px; }\n  #feedback.try { color: #a04000; }\n  #feedback.done { background: #f4f9f5; border-left: 6px solid #1e8449; padding: 8px 12px; border-radius: 6px; }\n  #feedback.done.missed { background: #fdf6ec; border-left-color: #e67e22; }\n  #sky svg { width: 100%; max-width: 380px; display: block; border-radius: 10px; border: 1px solid #ddd; cursor: grab; touch-action: none; }\n  #sky .skyhint { font-size: 14px; color: #555; margin: 4px 0 12px; }\n  #next { font-family: var(--font); font-size: 20px; font-weight: 700; padding: 10px 18px; border-radius: 12px;\n          border: 3px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }\n  #next[hidden] { display: none; }\n  #score { margin-top: 18px; color: #555; font-size: 16px; }\n  body.clean header, body.clean #panel, body.clean #picbar { display: none; }\n  body.clean main { display: block; padding: 0; }\n  body.clean #pic svg { max-height: none; }\n  #tourBtn { font-family: var(--font); font-size: 16px; font-weight: 600; padding: 6px 14px; margin: 0 0 10px; border: 2px solid var(--teal);\n             border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; }\n  #tourBtn[hidden], #tour[hidden] { display: none; }\n  #tour { border: 3px solid var(--teal); border-radius: 14px; padding: 12px 16px; background: #fff; font-size: 18px; line-height: 1.45; }\n  #tourCount { color: var(--teal); font-weight: 600; font-size: 15px; }\n  #tourTitle { font-size: 22px; margin: 2px 0 6px; }\n  #tourText { margin: 0 0 10px; }\n  #tourAsk { background: #FFF6D6; border-left: 6px solid #E0A800; border-radius: 6px; padding: 8px 12px; margin: 0 0 6px; font-weight: 600; }\n  #tourAsk:empty { display: none; }\n  #tourCtl { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; }\n  #tourCtl[hidden] { display: none; }\n  #tourPlay { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid #7B3FA0;\n              background: #7B3FA0; color: #fff; cursor: pointer; min-width: 112px; }\n  #tourTime { flex: 1; accent-color: #7B3FA0; }\n  #tourMsg { min-height: 26px; font-size: 17px; margin: 0 0 8px; }\n  #tourMsg.ok { color: #1e8449; font-weight: 700; }\n  #tourMsg.no { color: #a04000; }\n  #tourBtns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }\n  #tourBtns button { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 16px; border-radius: 10px; cursor: pointer;\n                     border: 3px solid var(--teal); background: var(--teal); color: #fff; }\n  #tourBtns button:disabled { opacity: 0.35; cursor: default; }\n  #tourBtns #tourBack { background: #fff; color: var(--teal); }\n  #tourBtns #tourSkip { margin-left: auto; background: none; border: none; color: #666; font-size: 15px; font-weight: 400; text-decoration: underline; padding: 4px; }\n  body.touring #intro, body.touring #qcount, body.touring #qtext, body.touring #choices, body.touring #feedback,\n  body.touring #sky, body.touring #next, body.touring #score, body.touring #tourBtn { display: none; }\n  .sayrow { display: flex; gap: 10px; align-items: flex-start; }\n  .sayrow > :first-child { flex: 1; min-width: 0; }\n  .say { flex: none; width: 40px; height: 40px; margin-top: 2px; border: 2px solid var(--teal); border-radius: 50%; background: #fff;\n         color: var(--teal); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }\n  .say svg { width: 22px; height: 22px; }\n  .say.on { background: var(--teal); color: #fff; }\n  .say[hidden], body.nospeech .say { display: none; }\n  body.touring #sayIntro, body.touring #sayQ, body.touring #sayFb { display: none; }\n  #key { font-size: 15px; padding: 0 20px 20px; }\n  #saved { margin-top: 6px; font-size: 15px; color: #1e8449; }\n  #saved.err { color: #a04000; } #saved.busy { color: #555; }\n  #targets { margin-top: 0; border: 2px solid var(--teal); border-radius: 12px; padding: 6px 12px; font-size: 16px; }\n  #targets summary { font-weight: 700; color: var(--teal); cursor: pointer; font-size: 18px; }\n  .tgt { padding: 8px 0; border-top: 1px solid #ddd; }\n  .tgt:first-child { border-top: none; }\n  .tgt.locked { color: #888; }\n  .tgtHead { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }\n  .steps { display: flex; gap: 8px; margin: 4px 0 2px; }\n  .step { flex: 1; border: 3px solid; border-radius: 10px; padding: 4px 8px; font-size: 15px; line-height: 1.35; }\n  .step.s1 { border-color: #1F8A9E; } .step.s2 { border-color: #7B4FA6; }\n  .step b { display: block; font-size: 14px; } .step.s1 b { color: #156675; } .step.s2 b { color: #5B3580; }\n  .step span { display: block; }\n  button.step { font-family: var(--font); text-align: left; background: #fff; color: #222; cursor: pointer; }\n  button.step:hover, button.step:focus-visible { background: #F2F9FA; }\n  .step .pt { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 8px; background: var(--teal); color: #fff; font-weight: 700; }\n  .nudge { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #F2F9FA; font-size: 16px; }\n  .bar { height: 12px; border-radius: 6px; background: #e6e6e6; margin: 3px 0 2px; overflow: hidden; }\n  .bar i { display: block; height: 100%; border-radius: 6px; } .step.s1 .bar i { background: #1F8A9E; } .step.s2 .bar i { background: #7B4FA6; }\n  .watch { margin-top: 4px; background: #FFF6D6; border-left: 5px solid #E0A800; border-radius: 6px; padding: 4px 8px; }\n  .ideafb { display: block; margin-top: 6px; }\n  body.touring #saved { display: none; }   /* My targets lives on Home now (2026-11-29), so lesson states never hide it */\n  .rub { font-weight: 700; color: #1a4f8b; }\n  .tgtHead .tname { flex: 1; min-width: 0; }\n  /* homework box: daily review (2026-11-29) */\n  #hw { border: 3px solid #E0A800; border-radius: 14px; background: #FFFBEA; padding: 10px 14px; margin: 0 0 12px; font-size: 17px; line-height: 1.4; }\n  #hw[hidden] { display: none; }\n  #hw .hwTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }\n  #hw h2 { font-size: 19px; margin: 0; }\n  #hw .week { display: flex; gap: 5px; }\n  #hw .week span { min-width: 30px; text-align: center; border: 2px solid #c9b46a; border-radius: 8px; padding: 1px 4px; font-size: 14px; background: #fff; }\n  #hw .week span.done { background: #1e8449; border-color: #1e8449; color: #fff; }\n  #hw .week span.today { outline: 3px solid #1a4f8b; outline-offset: 1px; }\n  #hw button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);\n               background: var(--teal); color: #fff; cursor: pointer; }\n  #hw .star { color: #8a6d00; font-weight: 600; }\n  /* two homework tracks (Adam, 2026-11-29): practice questions and vocab words, each with its own days and goal */\n  #hw .hwRow { padding: 6px 0; } #hw .hwRow + .hwRow { border-top: 2px dashed #e3cf86; margin-top: 4px; }\n  #hw h3 { font-size: 17px; margin: 0; }\n  #hw a.btn { font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);\n              background: var(--teal); color: #fff; text-decoration: none; }\n  #hw a.btn.soft, #hw button.soft { background: #fff; color: var(--teal); }\n  #hw .wbars { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-top: 6px; font-size: 15px; }\n  #hw .wbars > span { display: inline-flex; align-items: center; gap: 6px; }\n  #hw .wbar { width: 90px; height: 12px; border-radius: 6px; background: #e6e6e6; overflow: hidden; display: inline-block; }\n  #hw .wbar i { display: block; height: 100%; border-radius: 6px; background: var(--teal); }\n  #hw .tgts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 15px; }\n  #rv[hidden] { display: none; }\n  #rv h2 { font-size: 22px; margin: 0 0 6px; }\n  #rv .rate { border-top: 1px solid #ddd; padding: 8px 0; }\n  #rv .rateSay { font-size: 17px; color: #444; margin: 2px 0 0; }\n  #rv .rateBtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }\n  #rv .rateBtns button { font-family: var(--font); font-size: 15px; padding: 6px; border: 2px solid #888; border-radius: 10px; background: #fff; cursor: pointer; text-align: left; }\n  #rv .rateBtns button b { display: block; font-size: 16px; }\n  #rv .rateBtns button.sel { border-color: var(--teal); background: #E3F2F4; outline: 2px solid var(--teal); }\n  #rv .cmp { border-top: 1px solid #ddd; padding: 8px 0; }\n  #rv .msg { margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: #f1f4f8; }\n  #rv .msg.match { background: #DFF3E4; } #rv .msg.high { background: #FFF6D6; } #rv .msg.low { background: #E3F2F4; }\n  #rv .go { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 18px; margin-top: 10px; border-radius: 10px; border: 3px solid var(--teal);\n            background: var(--teal); color: #fff; cursor: pointer; }\n  #rv .go:disabled { opacity: 0.35; cursor: default; }\n  body.rvscreen #introRow, body.rvscreen #qcount, body.rvscreen #qrow, body.rvscreen #choices, body.rvscreen #check,\n  body.rvscreen #fbrow, body.rvscreen #sky, body.rvscreen #next, body.rvscreen #score, body.rvscreen #tourBtn, body.rvscreen #tour { display: none; }\n  pre#st { font-size: 13px; padding: 20px; }\n"; d.head.appendChild(st);
-  d.body.insertAdjacentHTML('afterbegin', "<header>\n  <nav id=\"topnav\"><button id=\"navHome\">\ud83c\udfe0 Home</button><button id=\"navReview\">Daily review</button><a id=\"navVocab\" hidden target=\"_top\">Vocab words \u2192</a><span id=\"where\"></span></nav>\n</header>\n<section id=\"home\" hidden>\n  <div class=\"homeHead\"><h1>Earth Science Practice</h1><button id=\"introBtn\">How this site works</button></div>\n  <div id=\"hw\" hidden></div>\n  <div class=\"cols\">\n    <div><h2>Unit 3 lessons</h2><div id=\"lessons\"></div></div>\n    <details id=\"targets\" open><summary>My targets (Unit 3)</summary><div id=\"tgtList\"></div></details>\n  </div>\n</section>\n<main>\n  <section id=\"pic\"><svg id=\"svg\" viewBox=\"0 0 900 580\" role=\"img\" aria-label=\"Practice picture\"></svg>\n    <div id=\"skylab\" hidden>\n      <div class=\"head\"><h2>The Sun's height in New York City <span style=\"font-weight:400;font-size:16px;color:#555\">(spring or fall equinox)</span></h2><button id=\"labClose\">\u2715 Close</button></div>\n      <div class=\"body\">\n        <div><div id=\"labSky\"></div><div class=\"skyhint\">Drag the sky to turn it. The small Suns mark 6, 8, 10, 12, 2, 4 and 6 o'clock.</div></div>\n        <div>\n          <label>Time of day: <span id=\"labTimeV\"></span><input type=\"range\" id=\"labTime\" min=\"0\" max=\"24\" step=\"0.25\"></label><div id=\"labTimeKey\"><span>midnight</span><span>noon</span><span>midnight</span></div>\n          <div id=\"labRead\"></div>\n          <div id=\"labSide\"></div>\n        </div>\n      </div>\n    </div>\n    <div id=\"picbar\"><span id=\"draghint\">Drag the globe to turn it.</span> <button id=\"reset\">Reset view</button> <button id=\"compassBtn\">Compasses: on</button> <button id=\"landBtn\">Continents: off</button><span id=\"picinfo\"></span></div></section>\n  <section id=\"panel\">\n    <button id=\"tourBtn\" hidden>How to read this picture</button>\n    <div id=\"tour\" hidden>\n      <div id=\"tourCount\"></div>\n      <div class=\"sayrow\"><div id=\"tourTitle\"></div><button class=\"say\" id=\"sayTour\"></button></div>\n      <p id=\"tourText\"></p>\n      <p id=\"tourAsk\"></p>\n      <div id=\"tourCtl\" hidden><button id=\"tourPlay\">\u25b6 Play</button><input type=\"range\" id=\"tourTime\" min=\"0\" max=\"24\" step=\"0.1\" value=\"0\" aria-label=\"Hours passed\"></div>\n      <div id=\"tourMsg\"></div>\n      <div id=\"tourBtns\"><button id=\"tourBack\">\u2190 Back</button><button id=\"tourNext\">Next \u2192</button><button id=\"tourSkip\">Skip the tour</button></div>\n    </div>\n    <div id=\"rv\" hidden><div class=\"sayrow\"><div id=\"rvBody\"></div><button class=\"say\" id=\"sayRv\"></button></div></div>\n    <div class=\"sayrow\" id=\"introRow\"><p id=\"intro\"></p><button class=\"say\" id=\"sayIntro\"></button></div>\n    <div id=\"qcount\"></div>\n    <div class=\"sayrow\" id=\"qrow\"><div id=\"qtext\"></div><button class=\"say\" id=\"sayQ\"></button></div>\n    <div id=\"choices\"></div>\n    <button id=\"check\" hidden disabled>Check my answer</button>\n    <div class=\"sayrow\" id=\"fbrow\"><div id=\"feedback\"></div><button class=\"say\" id=\"sayFb\" hidden></button></div>\n    <div id=\"sky\"></div>\n    <button id=\"next\" hidden>Next question \u2192</button>\n    <div id=\"score\"></div>\n    <div id=\"saved\" hidden></div>\n  </section>\n</main>\n<div id=\"key\"></div>\n<div id=\"introDim\" hidden></div>\n<div id=\"introCard\" hidden>\n  <div id=\"introCount\"></div>\n  <div class=\"sayrow\"><div id=\"introTitle\"></div><button class=\"say\" id=\"sayIntroTour\"></button></div>\n  <p id=\"introText\"></p>\n  <div id=\"introBtns\"><button id=\"introBack\">\u2190 Back</button><button id=\"introNext\">Next \u2192</button><button id=\"introSkip\">Skip</button></div>\n</div>");
+  st.textContent = "\n  :root { --teal: #1F8A9E; --font: Lexend, \"Segoe UI\", Helvetica, Arial, sans-serif; }\n  html, body { margin: 0; background: #fff; font-family: var(--font); color: #222; }\n  header { padding: 10px 20px 0; }\n  h1 { font-size: 28px; margin: 0 0 8px; }\n  /* top bar on every view: Home \u00b7 Daily review \u00b7 Vocab, then where you are (Adam, 2026-11-29) */\n  #topnav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-bottom: 8px; border-bottom: 3px solid var(--teal); }\n  #topnav button, #topnav a { font-family: var(--font); font-size: 17px; font-weight: 600; padding: 7px 14px; border: 3px solid var(--teal);\n               border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; text-decoration: none; }\n  #topnav button.on { background: var(--teal); color: #fff; }\n  #topnav button:disabled { opacity: 0.4; cursor: default; }\n  #topnav a[hidden] { display: none; }\n  #where { font-size: 17px; margin-left: 6px; }\n  #where .step { color: #888; } #where .step.on { color: var(--teal); font-weight: 700; } #where .step.ok { color: #1e8449; }\n  #home { padding: 12px 20px 20px; max-width: 1100px; }\n  #home[hidden], body.view-home main, body.view-home #key { display: none; }\n  #home .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }\n  @media (max-width: 900px) { #home .cols { grid-template-columns: 1fr; } }\n  .homeHead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }\n  #introBtn { font-family: var(--font); font-size: 16px; font-weight: 600; padding: 6px 14px; border: 2px solid var(--teal); border-radius: 10px;\n              background: #fff; color: var(--teal); cursor: pointer; margin-bottom: 8px; }\n  /* the site intro (Adam, 2026-11-29): dims everything but one part of Home */\n  #introDim { position: fixed; inset: 0; background: rgba(20, 30, 40, 0.55); z-index: 50; }\n  #introDim[hidden], #introCard[hidden] { display: none; }\n  .spot { position: relative; z-index: 51; background: #fff; box-shadow: 0 0 0 5px #E0A800; border-radius: 12px; }\n  #introCard { position: fixed; right: 20px; bottom: 20px; width: min(440px, calc(100vw - 40px)); z-index: 52; background: #fff;\n               border: 3px solid var(--teal); border-radius: 14px; padding: 12px 16px; font-size: 18px; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,0.25); }\n  #introCount { color: var(--teal); font-weight: 600; font-size: 15px; }\n  #introTitle { font-size: 21px; font-weight: 700; flex: 1; }\n  #introBtns { display: flex; gap: 8px; align-items: center; }\n  #introBtns button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 7px 14px; border-radius: 10px; border: 3px solid var(--teal);\n                      background: var(--teal); color: #fff; cursor: pointer; }\n  #introBtns #introBack { background: #fff; color: var(--teal); }\n  #introBtns #introBack:disabled { opacity: 0.35; cursor: default; }\n  #introBtns #introSkip { margin-left: auto; background: none; border: none; color: #666; font-size: 15px; font-weight: 400; text-decoration: underline; padding: 4px; }\n  #introBtns #introSkip[hidden] { display: none; }\n  #home h2 { font-size: 21px; margin: 4px 0 8px; color: var(--teal); }\n  .lesson { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 2px solid #cfd8dc; border-radius: 12px; margin-bottom: 8px; font-size: 18px; }\n  .lesson small { display: block; font-size: 14px; color: #555; }\n  .lesson .lstate { margin-left: auto; font-size: 16px; text-align: right; }\n  .lesson.done { border-color: #1e8449; background: #f4f9f5; } .lesson.done .lstate { color: #1e8449; font-weight: 600; }\n  .lesson.open { border-color: var(--teal); border-width: 3px; } .lesson.open .lstate { color: var(--teal); font-weight: 700; }\n  .lesson.locked { color: #888; background: #f6f6f6; }\n  .lesson button { font-family: var(--font); font-size: 16px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);\n                   background: var(--teal); color: #fff; cursor: pointer; flex: none; }\n  .lesson.done button { background: #fff; color: var(--teal); }\n  main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 16px; padding: 12px 20px 20px; align-items: start; }\n  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }\n  #pic svg { width: 100%; height: auto; display: block; max-height: calc(100vh - 150px); }\n  #pic { position: relative; }\n  /* rating and done screens stand alone: no leftover picture beside them (Adam, 2026-11-29) */\n  body.rvscreen main { grid-template-columns: minmax(0, 820px); }\n  body.rvscreen #pic { display: none; }\n  #skylab { position: absolute; inset: 0; z-index: 5; background: #fff; border: 3px solid #E0A800; border-radius: 14px; padding: 10px 16px;\n            overflow: auto; font-size: 17px; }\n  #skylab[hidden] { display: none; }\n  #skylab .head { display: flex; align-items: center; gap: 12px; }\n  #skylab h2 { font-size: 21px; margin: 0; flex: 1; }\n  #skylab .body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr); gap: 16px; align-items: start; }\n  #skylab #labSky svg { width: 100%; height: auto; max-height: none; border: 1px solid #ddd; border-radius: 10px; cursor: grab; touch-action: none; }\n  #skylab label { display: block; font-weight: 700; margin: 8px 0 0; }\n  #skylab label span { font-weight: 400; color: #555; }\n  #skylab input[type=range] { width: 100%; accent-color: #E0A800; }\n  /* time slider: gray for night, gold for daylight (set from the latitude and time of year) */\n  #labTime { -webkit-appearance: none; appearance: none; background: transparent; height: 26px; }\n  #labTime::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--track, #E0A800); border: 1px solid #bbb; }\n  #labTime::-moz-range-track { height: 12px; border-radius: 6px; background: var(--track, #E0A800); border: 1px solid #bbb; }\n  #labTime::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -7px; border-radius: 50%; background: #fff; border: 4px solid #E0A800; }\n  #labTime::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid #E0A800; }\n  #labTimeKey { display: flex; justify-content: space-between; font-size: 13px; color: #666; margin-top: -2px; }\n  #skylab button { font-family: var(--font); font-size: 15px; padding: 5px 12px; border-radius: 8px; border: 2px solid #444; background: #fff; cursor: pointer; }\n  #labRead { background: #FFF6D6; border-left: 6px solid #E0A800; border-radius: 6px; padding: 8px 12px; margin: 10px 0; }\n  #labSide svg.sideview { max-width: 300px; }\n  #labPatch { font-size: 16px; margin-top: 6px; } #labPatch div { min-height: 2.6em; }\n  svg.heatbar { width: 100%; max-width: 320px; height: auto; display: block; max-height: none; margin-top: 4px; }\n  #labReset[hidden] { display: none; }\n  svg.nycsky { cursor: grab; touch-action: none; }\n  #labSky svg, svg.nycsky { user-select: none; -webkit-user-select: none; }\n  svg.sideview { width: 100%; max-width: 320px; height: auto; display: block; max-height: none; }\n  #sky .nycbtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border-radius: 8px; border: 2px solid #E0A800; background: #fff; color: #7a5c00; cursor: pointer; font-weight: 600; margin: 4px 0 12px; }\n  svg text { font-family: var(--font); }\n  #picbar { display: flex; align-items: center; gap: 12px; font-size: 15px; color: #555; }\n  #draghint[hidden], #reset[hidden], #beamBtn[hidden] { display: none; }\n  #reset, #beamBtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #444; border-radius: 8px; background: #fff; cursor: pointer; }\n  #picinfo { color: #999; font-size: 12px; margin-left: auto; }\n  #compassBtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #d7263d; border-radius: 8px; background: #fff; color: #d7263d; cursor: pointer; font-weight: 600; }\n  #compassBtn.on { background: #d7263d; color: #fff; }\n  #compassBtn[hidden], #landBtn[hidden] { display: none; }\n  #landBtn { font-family: var(--font); font-size: 15px; padding: 4px 12px; border: 2px solid #5f8a3a; border-radius: 8px; background: #fff; color: #4d7a2a; cursor: pointer; font-weight: 600; }\n  #landBtn.on { background: #5f8a3a; color: #fff; }\n  #svg.turn { cursor: grab; touch-action: none; }\n  #svg.turn:active { cursor: grabbing; }\n  #panel { font-size: 20px; line-height: 1.45; }\n  #intro { background: #EAF5F7; border-radius: 12px; padding: 10px 14px; font-size: 17px; margin: 0 0 12px; }\n  #qcount { color: var(--teal); font-weight: 600; font-size: 16px; }\n  #qtext { font-size: 22px; margin: 4px 0 12px; }\n  #choices { display: flex; flex-wrap: wrap; gap: 10px; }\n  #choices.scale { display: grid; grid-template-columns: repeat(3, 1fr); }\n  #choices.grid8 { display: grid; grid-template-columns: repeat(3, 104px); grid-template-rows: repeat(3, 58px); gap: 8px; }\n  #choices.grid8 button { min-width: 0; padding: 2px; }\n  #choices.grid8 button.mid { font-size: 14px; line-height: 1.15; }\n  #choices.list { display: grid; grid-template-columns: 1fr; }\n  #choices.list button { text-align: left; font-size: 20px; }\n  #choices.times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n  #choices.times button { font-size: 16px; min-width: 0; padding: 6px 4px; line-height: 1.2; }\n  #choices.times button small { font-size: 13px; }\n  #choices button.sel { border-color: var(--teal); background: #DDF1F4; box-shadow: inset 0 0 0 2px var(--teal); }\n  #check { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 16px; margin-top: 10px; border-radius: 12px;\n           border: 3px solid var(--teal); background: #fff; color: var(--teal); cursor: pointer; }\n  #check:disabled { opacity: 0.4; cursor: default; }\n  #check[hidden] { display: none; }\n  body.touring #check { display: none; }\n  /* while an answer's sky diagram is showing, clear away what isn't needed (Adam, 2026-11-25) */\n  body.answering #introRow, body.answering #qcount, body.answering #score, body.answering #tourBtn { display: none; }\n  #choices button { font-family: var(--font); font-size: 22px; font-weight: 700; min-width: 64px; min-height: 52px; padding: 6px 14px;\n                    border: 3px solid #444; border-radius: 12px; background: #fff; color: #222; cursor: pointer; }\n  #choices button small { display: block; font-size: 14px; font-weight: 400; color: #555; }\n  #choices button:hover:not(:disabled) { background: #f2f2f2; }\n  #choices button.wrong { border-color: #c0392b; background: #fdecea; color: #c0392b; text-decoration: line-through; }\n  #choices button.right { border-color: #1e8449; background: #1e8449; color: #fff; }\n  #choices button.right small { color: #e8f8ee; }\n  #choices button:disabled { cursor: default; }\n  #feedback { min-height: 30px; margin: 14px 0 8px; font-size: 19px; }\n  #feedback.try { color: #a04000; }\n  #feedback.done { background: #f4f9f5; border-left: 6px solid #1e8449; padding: 8px 12px; border-radius: 6px; }\n  #feedback.done.missed { background: #fdf6ec; border-left-color: #e67e22; }\n  #sky svg { width: 100%; max-width: 380px; display: block; border-radius: 10px; border: 1px solid #ddd; cursor: grab; touch-action: none; }\n  #sky .skyhint { font-size: 14px; color: #555; margin: 4px 0 12px; }\n  #next { font-family: var(--font); font-size: 20px; font-weight: 700; padding: 10px 18px; border-radius: 12px;\n          border: 3px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }\n  #next[hidden] { display: none; }\n  #score { margin-top: 18px; color: #555; font-size: 16px; }\n  body.clean header, body.clean #panel, body.clean #picbar { display: none; }\n  body.clean main { display: block; padding: 0; }\n  body.clean #pic svg { max-height: none; }\n  #tourBtn { font-family: var(--font); font-size: 16px; font-weight: 600; padding: 6px 14px; margin: 0 0 10px; border: 2px solid var(--teal);\n             border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; }\n  #tourBtn[hidden], #tour[hidden] { display: none; }\n  #tour { border: 3px solid var(--teal); border-radius: 14px; padding: 12px 16px; background: #fff; font-size: 18px; line-height: 1.45; }\n  #tourCount { color: var(--teal); font-weight: 600; font-size: 15px; }\n  #tourTitle { font-size: 22px; margin: 2px 0 6px; }\n  #tourText { margin: 0 0 10px; }\n  #tourAsk { background: #FFF6D6; border-left: 6px solid #E0A800; border-radius: 6px; padding: 8px 12px; margin: 0 0 6px; font-weight: 600; }\n  #tourAsk:empty { display: none; }\n  #tourCtl { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; }\n  #tourCtl[hidden] { display: none; }\n  #tourPlay { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid #7B3FA0;\n              background: #7B3FA0; color: #fff; cursor: pointer; min-width: 112px; }\n  #tourTime { flex: 1; accent-color: #7B3FA0; }\n  #tourMsg { min-height: 26px; font-size: 17px; margin: 0 0 8px; }\n  #tourMsg.ok { color: #1e8449; font-weight: 700; }\n  #tourMsg.no { color: #a04000; }\n  #tourBtns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }\n  #tourBtns button { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 16px; border-radius: 10px; cursor: pointer;\n                     border: 3px solid var(--teal); background: var(--teal); color: #fff; }\n  #tourBtns button:disabled { opacity: 0.35; cursor: default; }\n  #tourBtns #tourBack { background: #fff; color: var(--teal); }\n  #tourBtns #tourSkip { margin-left: auto; background: none; border: none; color: #666; font-size: 15px; font-weight: 400; text-decoration: underline; padding: 4px; }\n  body.touring #intro, body.touring #qcount, body.touring #qtext, body.touring #choices, body.touring #feedback,\n  body.touring #sky, body.touring #next, body.touring #score, body.touring #tourBtn { display: none; }\n  .sayrow { display: flex; gap: 10px; align-items: flex-start; }\n  .sayrow > :first-child { flex: 1; min-width: 0; }\n  .say { flex: none; width: 40px; height: 40px; margin-top: 2px; border: 2px solid var(--teal); border-radius: 50%; background: #fff;\n         color: var(--teal); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }\n  .say svg { width: 22px; height: 22px; }\n  .say.on { background: var(--teal); color: #fff; }\n  .say[hidden], body.nospeech .say { display: none; }\n  body.touring #sayIntro, body.touring #sayQ, body.touring #sayFb { display: none; }\n  #key { font-size: 15px; padding: 0 20px 20px; }\n  #saved { margin-top: 6px; font-size: 15px; color: #1e8449; }\n  #saved.err { color: #a04000; } #saved.busy { color: #555; }\n  #targets { margin-top: 0; border: 2px solid var(--teal); border-radius: 12px; padding: 6px 12px; font-size: 16px; }\n  #targets summary { font-weight: 700; color: var(--teal); cursor: pointer; font-size: 18px; }\n  .tgt { padding: 8px 0; border-top: 1px solid #ddd; }\n  .tgt:first-child { border-top: none; }\n  .tgt.locked { color: #888; }\n  .tgtHead { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }\n  .steps { display: flex; gap: 8px; margin: 4px 0 2px; }\n  .step { flex: 1; border: 3px solid; border-radius: 10px; padding: 4px 8px; font-size: 15px; line-height: 1.35; }\n  .step.s1 { border-color: #1F8A9E; } .step.s2 { border-color: #7B4FA6; }\n  .step b { display: block; font-size: 14px; } .step.s1 b { color: #156675; } .step.s2 b { color: #5B3580; }\n  .step span { display: block; }\n  button.step { font-family: var(--font); text-align: left; background: #fff; color: #222; cursor: pointer; }\n  button.step:hover, button.step:focus-visible { background: #F2F9FA; }\n  .step .pt { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 8px; background: var(--teal); color: #fff; font-weight: 700; }\n  .nudge { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #F2F9FA; font-size: 16px; }\n  .bar { height: 12px; border-radius: 6px; background: #e6e6e6; margin: 3px 0 2px; overflow: hidden; }\n  .bar i { display: block; height: 100%; border-radius: 6px; } .step.s1 .bar i { background: #1F8A9E; } .step.s2 .bar i { background: #7B4FA6; }\n  .watch { margin-top: 4px; background: #FFF6D6; border-left: 5px solid #E0A800; border-radius: 6px; padding: 4px 8px; }\n  .ideafb { display: block; margin-top: 6px; }\n  body.touring #saved { display: none; }   /* My targets lives on Home now (2026-11-29), so lesson states never hide it */\n  .rub { font-weight: 700; color: #1a4f8b; }\n  .tgtHead .tname { flex: 1; min-width: 0; }\n  /* homework box: daily review (2026-11-29) */\n  #hw { border: 3px solid #E0A800; border-radius: 14px; background: #FFFBEA; padding: 10px 14px; margin: 0 0 12px; font-size: 17px; line-height: 1.4; }\n  #hw[hidden] { display: none; }\n  #hw .hwTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }\n  #hw h2 { font-size: 19px; margin: 0; }\n  #hw .week { display: flex; gap: 5px; }\n  #hw .week span { min-width: 30px; text-align: center; border: 2px solid #c9b46a; border-radius: 8px; padding: 1px 4px; font-size: 14px; background: #fff; }\n  #hw .week span.done { background: #1e8449; border-color: #1e8449; color: #fff; }\n  #hw .week span.today { outline: 3px solid #1a4f8b; outline-offset: 1px; }\n  #hw button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);\n               background: var(--teal); color: #fff; cursor: pointer; }\n  #hw .star { color: #8a6d00; font-weight: 600; }\n  /* two homework tracks (Adam, 2026-11-29): practice questions and vocab words, each with its own days and goal */\n  #hw .hwRow { padding: 6px 0; } #hw .hwRow + .hwRow { border-top: 2px dashed #e3cf86; margin-top: 4px; }\n  #hw h3 { font-size: 17px; margin: 0; }\n  #hw a.btn { font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);\n              background: var(--teal); color: #fff; text-decoration: none; }\n  #hw a.btn.soft, #hw button.soft { background: #fff; color: var(--teal); }\n  #hw .wbars { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-top: 6px; font-size: 15px; }\n  #hw .wbars > span { display: inline-flex; align-items: center; gap: 6px; }\n  #hw .wbar { width: 90px; height: 12px; border-radius: 6px; background: #e6e6e6; overflow: hidden; display: inline-block; }\n  #hw .wbar i { display: block; height: 100%; border-radius: 6px; background: var(--teal); }\n  #hw .tgts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 15px; }\n  #rv[hidden] { display: none; }\n  #rv h2 { font-size: 22px; margin: 0 0 6px; }\n  #rv .rate { border-top: 1px solid #ddd; padding: 8px 0; }\n  #rv .rateSay { font-size: 17px; color: #444; margin: 2px 0 0; }\n  #rv .rateBtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }\n  #rv .rateBtns button { font-family: var(--font); font-size: 15px; padding: 6px; border: 2px solid #888; border-radius: 10px; background: #fff; cursor: pointer; text-align: left; }\n  #rv .rateBtns button b { display: block; font-size: 16px; }\n  #rv .rateBtns button.sel { border-color: var(--teal); background: #E3F2F4; outline: 2px solid var(--teal); }\n  #rv .cmp { border-top: 1px solid #ddd; padding: 8px 0; }\n  #rv .msg { margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: #f1f4f8; }\n  #rv .msg.match { background: #DFF3E4; } #rv .msg.high { background: #FFF6D6; } #rv .msg.low { background: #E3F2F4; }\n  #rv .go { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 18px; margin-top: 10px; border-radius: 10px; border: 3px solid var(--teal);\n            background: var(--teal); color: #fff; cursor: pointer; }\n  #rv .go:disabled { opacity: 0.35; cursor: default; }\n  body.rvscreen #introRow, body.rvscreen #qcount, body.rvscreen #qrow, body.rvscreen #choices, body.rvscreen #check,\n  body.rvscreen #fbrow, body.rvscreen #sky, body.rvscreen #next, body.rvscreen #score, body.rvscreen #tourBtn, body.rvscreen #tour { display: none; }\n  pre#st { font-size: 13px; padding: 20px; }\n"; d.head.appendChild(st);
+  d.body.insertAdjacentHTML('afterbegin', "<header>\n  <nav id=\"topnav\"><button id=\"navHome\">\ud83c\udfe0 Home</button><button id=\"navReview\">Daily review</button><a id=\"navVocab\" hidden target=\"_top\">Vocab words \u2192</a><span id=\"where\"></span></nav>\n</header>\n<section id=\"home\" hidden>\n  <div class=\"homeHead\"><h1>Earth Science Practice</h1><button id=\"introBtn\">How this site works</button></div>\n  <div id=\"hw\" hidden></div>\n  <div class=\"cols\">\n    <div><h2>Unit 3 lessons</h2><div id=\"lessons\"></div></div>\n    <details id=\"targets\" open><summary>My targets (Unit 3)</summary><div id=\"tgtList\"></div></details>\n  </div>\n</section>\n<main>\n  <section id=\"pic\"><svg id=\"svg\" viewBox=\"0 0 900 580\" role=\"img\" aria-label=\"Practice picture\"></svg>\n    <div id=\"skylab\" hidden>\n      <div class=\"head\"><h2>The Sun's height in New York City <span style=\"font-weight:400;font-size:16px;color:#555\">(spring or fall equinox)</span></h2><button id=\"labClose\">\u2715 Close</button></div>\n      <div class=\"body\">\n        <div><div id=\"labSky\"></div><div class=\"skyhint\">Drag the sky to turn it. <button id=\"labReset\" hidden>Reset view</button><br>The small Suns mark 6, 8, 10, 12, 2, 4 and 6 o'clock.</div><div id=\"labPatch\"></div></div>\n        <div>\n          <label>Time of day: <span id=\"labTimeV\"></span><input type=\"range\" id=\"labTime\" min=\"0\" max=\"24\" step=\"0.25\"></label><div id=\"labTimeKey\"><span>midnight</span><span>noon</span><span>midnight</span></div>\n          <div id=\"labRead\"></div>\n          <div id=\"labSide\"></div>\n        </div>\n      </div>\n    </div>\n    <div id=\"picbar\"><span id=\"draghint\">Drag the globe to turn it.</span> <button id=\"reset\">Reset view</button> <button id=\"beamBtn\" hidden>Show the afternoon beam</button> <button id=\"compassBtn\">Compasses: on</button> <button id=\"landBtn\">Continents: off</button><span id=\"picinfo\"></span></div></section>\n  <section id=\"panel\">\n    <button id=\"tourBtn\" hidden>How to read this picture</button>\n    <div id=\"tour\" hidden>\n      <div id=\"tourCount\"></div>\n      <div class=\"sayrow\"><div id=\"tourTitle\"></div><button class=\"say\" id=\"sayTour\"></button></div>\n      <p id=\"tourText\"></p>\n      <p id=\"tourAsk\"></p>\n      <div id=\"tourCtl\" hidden><button id=\"tourPlay\">\u25b6 Play</button><input type=\"range\" id=\"tourTime\" min=\"0\" max=\"24\" step=\"0.1\" value=\"0\" aria-label=\"Hours passed\"></div>\n      <div id=\"tourMsg\"></div>\n      <div id=\"tourBtns\"><button id=\"tourBack\">\u2190 Back</button><button id=\"tourNext\">Next \u2192</button><button id=\"tourSkip\">Skip the tour</button></div>\n    </div>\n    <div id=\"rv\" hidden><div class=\"sayrow\"><div id=\"rvBody\"></div><button class=\"say\" id=\"sayRv\"></button></div></div>\n    <div class=\"sayrow\" id=\"introRow\"><p id=\"intro\"></p><button class=\"say\" id=\"sayIntro\"></button></div>\n    <div id=\"qcount\"></div>\n    <div class=\"sayrow\" id=\"qrow\"><div id=\"qtext\"></div><button class=\"say\" id=\"sayQ\"></button></div>\n    <div id=\"choices\"></div>\n    <button id=\"check\" hidden disabled>Check my answer</button>\n    <div class=\"sayrow\" id=\"fbrow\"><div id=\"feedback\"></div><button class=\"say\" id=\"sayFb\" hidden></button></div>\n    <div id=\"sky\"></div>\n    <button id=\"next\" hidden>Next question \u2192</button>\n    <div id=\"score\"></div>\n    <div id=\"saved\" hidden></div>\n  </section>\n</main>\n<div id=\"key\"></div>\n<div id=\"introDim\" hidden></div>\n<div id=\"introCard\" hidden>\n  <div id=\"introCount\"></div>\n  <div class=\"sayrow\"><div id=\"introTitle\"></div><button class=\"say\" id=\"sayIntroTour\"></button></div>\n  <p id=\"introText\"></p>\n  <div id=\"introBtns\"><button id=\"introBack\">\u2190 Back</button><button id=\"introNext\">Next \u2192</button><button id=\"introSkip\">Skip</button></div>\n</div>");
 })();
 
 (function () {
@@ -468,7 +468,14 @@ function drawFlash(svg, angles, focus, only) {   // only: a question about one f
   el("rect", { x: gx, y: gy, width: cols * cell, height: rows * cell, fill: "none", stroke: "#567", "stroke-width": 2 }, svg);
   (one !== null ? [one] : only ? [only - 1] : [0, 1]).forEach((i, slot) => {
     const a = angles[i], s = Math.sin(a * rad), ycen = gy + (one === null ? (i === 0 ? 3.5 : 10.5) : 3.5) * cell, xcen = gx + 7.6 * cell;
-    el("ellipse", { cx: xcen, cy: ycen, rx: cell / s, ry: cell, fill: "#F28C28", "fill-opacity": (0.22 + 0.7 * s).toFixed(2), stroke: "#C46A12", "stroke-width": 3, "stroke-dasharray": "7 4" }, svg);
+    const patch = el("ellipse", { cx: xcen, cy: ycen, rx: cell / s, ry: cell, fill: "#F28C28", "fill-opacity": (a < LOW ? 0.12 : 0.22 + 0.7 * s).toFixed(2), stroke: "#C46A12", "stroke-width": 3, "stroke-dasharray": "7 4" }, svg);
+    if (a < LOW) {   // 1 degree: the real ellipse (57 times as long as it is wide), cut off where the paper ends, with arrows: it keeps going
+      el("rect", { x: gx, y: gy, width: cols * cell, height: rows * cell }, el("clipPath", { id: "paperClip" }, svg));
+      patch.setAttribute("clip-path", "url(#paperClip)");
+      for (const [x1, x2] of [[gx - 4, gx - 30], [gx + cols * cell + 4, gx + cols * cell + 30]])
+        el("line", { class: "more", x1, y1: ycen, x2, y2: ycen, stroke: "#E07B10", "stroke-width": 5, "marker-end": "url(#ahSun)" }, svg);
+      text(svg, xcen + 14, ycen + 6, "The light keeps going.", { class: "more", "text-anchor": "middle", "font-size": 17, "font-weight": 600, fill: "#8A4B0F" });
+    }
     el("circle", { cx: gx + 1.1 * cell, cy: ycen, r: 17, fill: "#fff", stroke: "#222", "stroke-width": 2.5 }, svg);
     text(svg, gx + 1.1 * cell, ycen + 7, String(i + 1), { "text-anchor": "middle", "font-size": 21, "font-weight": 700 });
     flashSide(svg, a, i, (one === null ? i : slot) === 0 ? 20 : 305);   // a lone flashlight keeps its usual place
@@ -476,13 +483,22 @@ function drawFlash(svg, angles, focus, only) {   // only: a question about one f
   if (one !== null) {   // NYC's sky under the grid, and NYC's sunlight from the side under the flashlight
     const A = nycSun(angles[one]);
     const mini = el("svg", { x: 24, y: 268, width: 420, height: 286, viewBox: "0 0 440 300" }, svg);
-    paintSky(mini, { lat: 40.7, al: (A.hour - 12) * 15 }, { basis: camBasis(0, 24), decl: 0, marks: [6, 8, 10, 12, 14, 16, 18], twin: A.twin,
-      title: "New York City's sky", sub: A.sub, label: "NYC" });
+    mini.setAttribute("class", "nycsky");
+    ANS.twin = A.twin !== undefined;   // two times: both Suns show, with one beam at a time (button: ANS.pm; Adam, 2026-11-30)
+    const pm = () => ANS.twin && ANS.pm;
+    ANS.paint = () => paintSky(mini, { lat: 40.7, al: ((pm() ? A.twin : A.hour) - 12) * 15 }, { basis: camBasis(ANS.a, ANS.e), decl: 0, marks: [6, 8, 10, 12, 14, 16, 18],
+      twin: pm() ? A.hour : A.twin, oneBeam: true, title: "New York City's sky", sub: A.sub, label: "NYC", patch: true, angle: true });
+    dragSky(mini, ANS, () => { ANS.paint(); $("reset").hidden = false; });
+    ANS.paint();
     el("rect", { x: 24, y: 268, width: 420, height: 286, rx: 10, fill: "none", stroke: "#ddd", "stroke-width": 1.5 }, svg);
     sunSide(svg, A.deg, 305, A.caption, A.when);
   }
 }
+// Below LOW degrees (only 1) the patch runs off the paper, and the side views are drawn another way: see lowSide.
+const LOW = 5;
+const angleAt = (a, top) => a < LOW ? [674, top + 258] : [770 - 74 * Math.cos(a * rad / 2), top + 232 - 66 * Math.sin(a * rad / 2)];   // the middle of a side view's angle label
 function flashSide(svg, a, i, top) {   // one flashlight seen from the side
+  if (a < LOW) return lowSide(svg, a, i, top);
   const s = Math.sin(a * rad);
   const paperY = top + 232, Px = 770, w = 20, Lb = 112;
   text(svg, 675, top + 22, `Flashlight ${i + 1}, from the side`, { "text-anchor": "middle", "font-size": 18, "font-weight": 700 });
@@ -504,8 +520,41 @@ function flashSide(svg, a, i, top) {   // one flashlight seen from the side
   const ar = 48, a0 = Math.PI, a1 = Math.PI + a * rad;   // screen angles: left along the paper, then up toward the flashlight
   const p0 = [Px + ar * Math.cos(a0), paperY + ar * Math.sin(a0)], p1 = [Px - ar * Math.cos(a * rad), paperY - ar * Math.sin(a * rad)];
   el("path", { d: `M${p0[0]},${p0[1]} A${ar},${ar} 0 0 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)}`, fill: "none", stroke: "#222", "stroke-width": 2.5 }, svg);
-  const mid = (a * rad) / 2;
-  text(svg, Px - (ar + 26) * Math.cos(mid), paperY - (ar + 18) * Math.sin(mid) + 6, a + "°", Object.assign({ "text-anchor": "middle", "font-size": 20, "font-weight": 700 }, HALO));
+  const [tx, ty] = angleAt(a, top);
+  text(svg, tx, ty + 6, a + "°", Object.assign({ "text-anchor": "middle", "font-size": 20, "font-weight": 700 }, HALO));
+}
+// The 1-degree flashlight from the side. The same beam (same width), really tilted 1 degree. Its middle would not reach the
+// paper for 24 more beam widths, so the flashlight lies just above the paper and the beam's bottom edge is what lands first.
+// The lit paper starts there and runs off the right edge. The front rim is no wider than the beam, so it clears the paper.
+function lowSide(svg, a, i, top) {
+  const paperY = top + 232, paperTop = paperY - 2.5, w = 20, right = 880, lx = 566, t = Math.tan(a * rad);
+  const ly = paperTop - 1.5 - w * Math.cos(a * rad), dx = w * Math.sin(a * rad), hit = lx - dx + 1.5 / t;
+  text(svg, 675, top + 22, `Flashlight ${i + 1}, from the side`, { "text-anchor": "middle", "font-size": 18, "font-weight": 700 });
+  el("polygon", { class: "beam", points: [[lx + dx, ly - w * Math.cos(a * rad)], [right, ly - w * Math.cos(a * rad) + (right - lx - dx) * t], [right, paperTop], [hit, paperTop], [lx - dx, paperTop - 1.5]]
+    .map(p => p.map(v => v.toFixed(2)).join(",")).join(" "), fill: "#FFD27A", "fill-opacity": 0.75 }, svg);
+  el("line", { x1: 480, y1: paperY, x2: right, y2: paperY, stroke: "#567", "stroke-width": 5 }, svg);
+  for (let x = 480; x <= right; x += 20) el("line", { x1: x, y1: paperY, x2: x, y2: paperY + 8, stroke: "#567", "stroke-width": 1.5 }, svg);
+  el("rect", { class: "lit", x: hit, y: paperTop, width: right - hit, height: 7, fill: "#FDE3C8", stroke: "#E07B10", "stroke-width": 1 }, svg);   // very pale: spread out
+  el("line", { class: "more", x1: 800, y1: paperY - 22, x2: 892, y2: paperY - 22, stroke: "#E07B10", "stroke-width": 5, "marker-end": "url(#ahSun)" }, svg);
+  text(svg, right, paperY - 56, "The light keeps going.", { class: "more", "text-anchor": "end", "font-size": 16, "font-weight": 600, fill: "#8A4B0F" });
+  text(svg, 500, paperY + 30, "grid paper", { "font-size": 15, fill: "#567" });
+  const fg = el("g", { class: "flashlight", transform: `translate(${lx},${ly.toFixed(2)}) rotate(${a})` }, svg);
+  el("rect", { x: -78, y: -17, width: 64, height: 34, rx: 6, fill: "#555" }, fg);
+  el("polygon", { points: `-16,-17 0,${-w} 0,${w} -16,17`, fill: "#888" }, fg);
+  el("circle", { cx: 520, cy: ly - 46, r: 16, fill: "#fff", stroke: "#222", "stroke-width": 2.5 }, svg);
+  text(svg, 520, ly - 39, String(i + 1), { "text-anchor": "middle", "font-size": 20, "font-weight": 700 });
+  lowAngle(svg, hit, paperY + 5, angleAt(a, top), a + "°");
+}
+function lowAngle(svg, x, y, [tx, ty], label) {   // too thin for an arc: the angle goes under the ground, with a pointer to where a flashlight's light lands
+  if (x !== null) el("line", { x1: x, y1: y + 14, x2: x, y2: y, stroke: "#222", "stroke-width": 2.5 }, svg);
+  text(svg, tx, ty + 6, label, Object.assign({ "text-anchor": "middle", "font-size": 20, "font-weight": 700 }, HALO));
+  text(svg, tx + 20, ty + 5, label === "0°" ? "flat" : "almost flat", { "font-size": 15, fill: "#555" });
+}
+// A low Sun (under LOW degrees) from the side: the Sun sits on the ground line, and its light comes in at its real angle.
+function lowSun(svg, deg, x0, x1, gy, r) {
+  const y1 = gy - 13, y0 = y1 - (x1 - x0) * Math.tan(deg * rad);
+  el("line", { class: "ray", x1: x0, y1: y0, x2: x1, y2: y1, stroke: "#F28C28", "stroke-width": 5, "marker-end": "url(#ahSun)" }, svg);
+  el("circle", { cx: x0, cy: gy - r - 4, r, fill: "#FFD23F", stroke: "#E0A800", "stroke-width": 3 }, svg);
 }
 // NYC's sunlight from the side, drawn like a flashlight side view (same ground line, arc and label), so the two compare directly.
 function sunSide(svg, deg, top, caption, when) {
@@ -514,6 +563,7 @@ function sunSide(svg, deg, top, caption, when) {
   if (when) text(svg, 675, top + 44, when, { "text-anchor": "middle", "font-size": 16, "font-weight": 600, fill: "#9a7400" });
   el("line", { x1: 480, y1: paperY, x2: 880, y2: paperY, stroke: "#7A5230", "stroke-width": 5 }, svg);
   text(svg, 500, paperY + 30, "the ground in NYC", { "font-size": 15, fill: "#7A5230" });
+  if (deg < LOW) { lowSun(svg, deg, 530, 820, paperY, 18); lowAngle(svg, null, 0, [694, top + 258], Math.round(deg) + "°"); return; }
   const sx = Px - d[0] * L, sy = paperY - d[1] * L;
   el("line", { x1: sx, y1: sy, x2: Px - d[0] * 8, y2: paperY - d[1] * 8, stroke: "#F28C28", "stroke-width": 6, "marker-end": "url(#ahSun)" }, svg);
   el("circle", { cx: sx, cy: sy, r: 18, fill: "#FFD23F", stroke: "#E0A800", "stroke-width": 3 }, svg);
@@ -525,10 +575,11 @@ function sunSide(svg, deg, top, caption, when) {
 function nycSun(a) {
   const top = sunHeight(40.7, 0, 12), never = a > top + 2;   // 50 counts as noon's 49
   const hour = a < top ? 12 - Math.acos(Math.sin(a * rad) / Math.cos(40.7 * rad)) / rad / 15 : 12, twin = !never && hour < 11.9 ? 24 - hour : undefined;
-  return { a, top, never, hour, twin, deg: a < top ? a : top,
-    sub: twin ? `${clockAt(hour)} and ${clockAt(twin)}` : "Noon",
+  const at = h => clockAt(h).replace(":00", "");   // 1 degree is about 5 minutes after sunrise and before sunset: shown as 6 AM and 6 PM (Adam, 2026-11-30: "close enough")
+  return { a, top, never, hour, twin, deg: a < top ? a : top, edge: a < LOW,
+    sub: twin ? `${at(hour)} and ${at(twin)}` : "Noon",
     caption: never ? "NYC's highest Sun, from the side" : "NYC's Sun, from the side",
-    when: never ? "at noon: the highest it gets" : twin ? `at ${clockAt(hour)} and ${clockAt(twin)}` : "at noon" };
+    when: never ? "at noon: the highest it gets" : twin ? `${a < LOW ? "around" : "at"} ${at(hour)} and ${at(twin)}` : "at noon" };
 }
 
 // The Sun's path seen from one city: a sky dome over a ground circle (kit sky-dome colors), shown with the answer to
@@ -556,9 +607,11 @@ function drawSky(box, c) {
   paintSky(svg, c);
 }
 // o (all optional): basis (camera; default = match the globe), title, sub, label (the city's letter; "" = none),
-// decl (the Sun's declination in degrees: 0 = equinox), marks (clock hours to mark on the path), angle (draw the Sun's height in degrees)
+// decl (the Sun's declination in degrees: 0 = equinox), marks (clock hours to mark on the path), angle (draw the Sun's height in degrees),
+// patch (NYC's skies only: a ground grid, the beam of sunlight and its patch; the arrow then runs down the middle of the beam)
 function paintSky(svg, c, o) {
   o = o || {};
+  const opt = o, lettersAt = o.patch ? 1.24 : 1.14, onTop = [], taken = [];   // lettersAt: how far out the compass letters are; onTop: text NYC's skies draw last; taken: [x, y, half width] of labels the angle label has to stay off
   while (svg.firstChild) svg.removeChild(svg.firstChild);
   const w = 440, Dc = 3.2;   // perspective: the camera stands Dc dome-radii away
   // local frame: x = east, y = north, z = up. C points from the dome toward the camera (same as the globe camera's).
@@ -569,7 +622,7 @@ function paintSky(svg, c, o) {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   const grow = v => { const q = raw(v); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); };
   for (let al = 0; al <= 90; al += 15) for (let az = 0; az < 360; az += 15) {
-    const k = al ? 1 : 1.14, A = az * rad, L = al * rad; grow([Math.sin(A) * Math.cos(L) * k, Math.cos(A) * Math.cos(L) * k, Math.sin(L)]); }
+    const k = al ? 1 : lettersAt, A = az * rad, L = al * rad; grow([Math.sin(A) * Math.cos(L) * k, Math.cos(A) * Math.cos(L) * k, Math.sin(L)]); }
   const f = Math.min(390, (w - 50) / (x1 - x0), 236 / (y1 - y0));
   const cx = w / 2 - f * (x0 + x1) / 2, cy = 168 - f * (y0 + y1) / 2;   // box below the title strip: y 40 to 296
   const P = v => { const q = raw(v);
@@ -591,13 +644,18 @@ function paintSky(svg, c, o) {
   el("polyline", { points: pl(vert(Math.PI / 2)), fill: "none", stroke: "#8fb3cf", "stroke-width": 1.5 }, svg);   // E - overhead - W
   el("polyline", { points: pl(vert(0)), fill: "none", stroke: "#8fb3cf", "stroke-width": 1.5 }, svg);             // N - overhead - S
   for (const alt of [30, 60]) el("polyline", { points: pl(ring(alt * rad, 90)), fill: "none", stroke: "#8fb3cf", "stroke-width": 1, "stroke-dasharray": "3 4" }, svg);
+  const suns = [c.al].concat(o.twin === undefined || o.oneBeam ? [] : [(o.twin - 12) * 15]).map(al => sunV(al * rad)[0]);
+  if (o.patch) skyLight(svg, P, suns);
   if (!up) el("rect", { x: 0, y: 0, width: w, height: 300, fill: "#2b3a55", "fill-opacity": 0.12 }, svg);
   el("polyline", { points: pl(hz), fill: "none", stroke: "#7A5230", "stroke-width": 4 }, svg);
   // compass points on the ground
   ["N", "NE", "E", "SE", "S", "SW", "W", "NW"].forEach((k, i) => {
-    const q = P(azalt(i * Math.PI / 4, 0)), o = P([Math.sin(i * Math.PI / 4) * 1.14, Math.cos(i * Math.PI / 4) * 1.14, 0]);
+    const q = P(azalt(i * Math.PI / 4, 0)), o = P([Math.sin(i * Math.PI / 4) * lettersAt, Math.cos(i * Math.PI / 4) * lettersAt, 0]);
     el("circle", { cx: q.x, cy: q.y, r: 3, fill: "#7A5230" }, svg);
-    text(svg, o.x, o.y + 6, k, Object.assign({ "text-anchor": "middle", "font-size": k.length > 1 ? 14 : 18, "font-weight": 700, fill: k === "N" ? "#d7263d" : "#5a3d20" }, HALO));
+    if (opt.patch) {   // NYC's skies: next to the stick figure, not behind it
+      if (Math.abs(o.x - cx) < 24 && o.y > cy - 75 && o.y < cy + 10) o.x = cx + (P(nowV).x < cx - 1 ? 30 : -30);
+      taken.push([o.x, o.y, 14]); }
+    onTop.push(text(svg, o.x, o.y + 6, k, Object.assign({ "text-anchor": "middle", "font-size": k.length > 1 ? 14 : 18, "font-weight": 700, fill: k === "N" ? "#d7263d" : "#5a3d20" }, HALO)));
   });
   // the Sun's path: a little bolder on the near side of the dome than on the far side
   const path = []; for (let H = -180; H <= 180; H += 2) { const [v, a] = sunV(H * rad); path.push(Object.assign(P(v), { a })); }
@@ -605,6 +663,7 @@ function paintSky(svg, c, o) {
   far.forEach(([p0, p1]) => el("line", { x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y, stroke: "#E0A800", "stroke-width": 3.5, "stroke-opacity": 0.85, "stroke-dasharray": "8 6" }, svg));
   near.forEach(([p0, p1]) => el("line", { x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y, stroke: "#E0A800", "stroke-width": 4.5, "stroke-dasharray": "10 6" }, svg));
   // the city in the middle, with a stick figure standing there, facing south (Adam, 2026-11-24)
+  const back = o.patch ? el("g", {}, svg) : null, layer = v => back && dot(v, C) < 0 ? back : svg;   // NYC's skies: a Sun on the far side goes behind the figure
   el("circle", { cx, cy, r: 7, fill: "#d7263d", stroke: "#fff", "stroke-width": 2.5 }, svg);
   { const h = 0.5, fig = (a, b) => { const p0 = P(a), p1 = P(b); el("line", { x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y, stroke: "#222", "stroke-width": 3, "stroke-linecap": "round" }, svg); };
     fig([-0.08, 0, 0], [0, 0, h * 0.45]); fig([0.08, 0, 0], [0, 0, h * 0.45]);          // legs
@@ -613,42 +672,182 @@ function paintSky(svg, c, o) {
     const hd = P([0, 0, h * 0.92]), hd2 = P([0, 0, h * 0.8]);
     el("circle", { cx: hd.x, cy: hd.y, r: Math.max(5, Math.abs(hd.y - hd2.y)), fill: "#fff", stroke: "#222", "stroke-width": 3 }, svg); }
   const label = o.label === undefined ? c.letter : o.label;
-  if (label) { const wd = Math.max(26, label.length * 12 + 8);
-    el("rect", { x: cx - 22 - wd / 2, y: cy + 5, width: wd, height: 26, rx: 13, fill: "#fff", stroke: "#222", "stroke-width": 2.5 }, svg);
-    text(svg, cx - 22, cy + 24, label, { "text-anchor": "middle", "font-size": 17, "font-weight": 700 }); }
+  if (label) { const wd = Math.max(26, label.length * 12 + 8), [lx, ly] = o.patch ? [cx - 40, cy + 20] : [cx - 22, cy + 5];   // off the patch
+    el("rect", { x: lx - wd / 2, y: ly, width: wd, height: 26, rx: 13, fill: "#fff", stroke: "#222", "stroke-width": 2.5 }, svg);
+    taken.push([lx, ly + 19, wd / 2]);
+    text(svg, lx, ly + 19, label, { "text-anchor": "middle", "font-size": 17, "font-weight": 700 }); }
   for (const h of o.marks || []) {   // small Suns at chosen clock times (solar time), with the time
     const [v, a] = sunV((h - 12) * 15 * rad); if (a < 0.003 || Math.abs((h - 12) * 15 - c.al) < 0.5) continue;
-    const q = P(v); el("circle", { cx: q.x, cy: q.y, r: 7, fill: "#FFE58A", stroke: "#E0A800", "stroke-width": 2 }, svg);
-    text(svg, q.x, q.y - 12, `${h % 12 || 12}`, Object.assign({ "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#9a7400" }, HALO));
+    const q = P(v); el("circle", { cx: q.x, cy: q.y, r: 7, fill: "#FFE58A", stroke: "#E0A800", "stroke-width": 2 }, layer(v));
+    const my = opt.patch && taken.some(([x, y, hw]) => Math.abs(q.x - x) < hw + 8 && Math.abs(q.y - 12 - y) < 18) ? q.y + 22 : q.y - 12;   // under its dot if a letter is in the way
+    text(layer(v), q.x, my, `${h % 12 || 12}`, Object.assign({ "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#9a7400" }, HALO));
+    taken.push([q.x, my, 10], [q.x, q.y + 5, 9]);
   }
-  if (o.angle && up && nowAlt > 1 * rad) {   // the Sun's height: an arc from the ground up to the sunlight, with its degrees
+  if (o.angle && nowAlt > HORIZON * rad) {   // the Sun's height: an arc from the ground up to the sunlight, with its degrees
     const az = Math.atan2(nowV[0], nowV[1]), g0 = P([0, 0, 0]), gr = P(azalt(az, 0));
     el("line", { x1: g0.x, y1: g0.y, x2: gr.x, y2: gr.y, stroke: "#5a3d20", "stroke-width": 2.5, "stroke-dasharray": "6 5" }, svg);
     const arcPts = []; for (let i = 0; i <= 24; i++) { const v = azalt(az, nowAlt * i / 24); arcPts.push(P([v[0] * 0.42, v[1] * 0.42, v[2] * 0.42])); }
-    el("polyline", { points: pl(arcPts), fill: "none", stroke: "#222", "stroke-width": 3 }, svg);
-    const lv = azalt(az, nowAlt / 2), lq = P([lv[0] * 0.62, lv[1] * 0.62, lv[2] * 0.62]);
-    text(svg, lq.x, lq.y + 7, Math.round(nowAlt / rad) + "°", Object.assign({ "text-anchor": "middle", "font-size": 22, "font-weight": 700, fill: "#222" }, HALO));
+    el("polyline", { class: "angleArc", points: pl(arcPts), fill: "none", stroke: "#222", "stroke-width": 3 }, svg);
+    const sq = P(nowV); taken.push([cx, cy - 10, 12], [cx, cy - 32, 14], [cx, cy - 54, 14], [sq.x, sq.y + 5, 18], [sq.x, sq.y - 10, 18]);
+    const spots = [];   // beside the arc if it fits there; otherwise the nearest clear place (a low Sun's goes above the beam)
+    for (const up2 of nowAlt < 10 * rad ? [20 * rad, 30 * rad] : [nowAlt / 2, nowAlt / 4]) for (const r of [0.62, 0.5, 0.75])
+      for (const dx of [0, 38, -38]) { const v = azalt(az, up2), p = P([v[0] * r, v[1] * r, v[2] * r]); spots.push({ x: p.x + dx, y: p.y }); }
+    const lq = spots.find(p => taken.every(([x, y, hw]) => Math.abs(p.x - x) > hw + 20 || Math.abs(p.y + 7 - y) > 20)) || spots[1];
+    onTop.push(text(svg, lq.x, lq.y + 7, Math.round(nowAlt / rad) + "°", Object.assign({ "text-anchor": "middle", "font-size": 22, "font-weight": 700, fill: "#222" }, HALO)));
   }
   if (up) {
     const q = P(nowV);
     // sunlight arrow from the Sun to the figure: shows the angle the light comes in at (Adam, 2026-11-24)
     defs(svg);
-    const t = P([nowV[0] * 0.12, nowV[1] * 0.12, nowV[2] * 0.12 + 0.12]);
-    el("line", { x1: q.x, y1: q.y, x2: t.x, y2: t.y, stroke: "#fff", "stroke-width": 8, "stroke-opacity": 0.8 }, svg);
-    el("line", { x1: q.x, y1: q.y, x2: t.x, y2: t.y, stroke: "#F28C28", "stroke-width": 4.5, "marker-end": "url(#ahSun)" }, svg);
-    el("circle", { cx: q.x, cy: q.y, r: 15, fill: "#FFD23F", stroke: "#E0A800", "stroke-width": 3 }, svg);
+    const tip = v => o.patch ? P([v[0] * 0.14, v[1] * 0.14, v[2] * 0.14]) : P([v[0] * 0.12, v[1] * 0.12, v[2] * 0.12 + 0.12]), t = tip(nowV);
+    el("line", { x1: q.x, y1: q.y, x2: t.x, y2: t.y, stroke: "#fff", "stroke-width": 8, "stroke-opacity": 0.8 }, layer(nowV));
+    el("line", { x1: q.x, y1: q.y, x2: t.x, y2: t.y, stroke: "#F28C28", "stroke-width": 4.5, "marker-end": "url(#ahSun)" }, layer(nowV));
+    el("circle", { cx: q.x, cy: q.y, r: 15, fill: "#FFD23F", stroke: "#E0A800", "stroke-width": 3 }, layer(nowV));
     if (o.twin !== undefined) {   // the same height later in the day
       const [tv, ta] = sunV((o.twin - 12) * 15 * rad);
-      if (ta > 0) { const q2 = P(tv), t2 = P([tv[0] * 0.12, tv[1] * 0.12, tv[2] * 0.12 + 0.12]);
-        el("line", { x1: q2.x, y1: q2.y, x2: t2.x, y2: t2.y, stroke: "#fff", "stroke-width": 8, "stroke-opacity": 0.8 }, svg);
-        el("line", { x1: q2.x, y1: q2.y, x2: t2.x, y2: t2.y, stroke: "#F28C28", "stroke-width": 4.5, "marker-end": "url(#ahSun)" }, svg);
-        el("circle", { cx: q2.x, cy: q2.y, r: 15, fill: "#FFD23F", stroke: "#E0A800", "stroke-width": 3 }, svg); }
+      if (ta > 0 && o.oneBeam) { const q2 = P(tv);   // the other time's Sun: no beam, patch or arrow
+        el("circle", { class: "otherSun", cx: q2.x, cy: q2.y, r: 15, fill: "#FFF0B3", stroke: "#E0A800", "stroke-width": 3, "stroke-dasharray": "5 4" }, layer(tv)); }
+      else if (ta > 0) { const q2 = P(tv), t2 = tip(tv);
+        el("line", { x1: q2.x, y1: q2.y, x2: t2.x, y2: t2.y, stroke: "#fff", "stroke-width": 8, "stroke-opacity": 0.8 }, layer(tv));
+        el("line", { x1: q2.x, y1: q2.y, x2: t2.x, y2: t2.y, stroke: "#F28C28", "stroke-width": 4.5, "marker-end": "url(#ahSun)" }, layer(tv));
+        el("circle", { cx: q2.x, cy: q2.y, r: 15, fill: "#FFD23F", stroke: "#E0A800", "stroke-width": 3 }, layer(tv)); }
     }
   }
-  else text(svg, cx, 60, "The Sun is below the horizon", Object.assign({ "text-anchor": "middle", "font-size": 18, "font-weight": 700, fill: "#2b3a55" }, HALO));
+  else text(svg, cx, o.patch ? 44 : 60, "The Sun is below the horizon", Object.assign({ "text-anchor": "middle", "font-size": 18, "font-weight": 700, fill: "#2b3a55" }, HALO));
+  if (o.patch) onTop.forEach(e => svg.appendChild(e));
   const title = o.title === undefined ? `The sky from city ${c.letter}` : o.title, sub = o.sub === undefined ? CAT_PHRASE[c.cat].replace(/^./, m => m.toUpperCase()) : o.sub;
   if (title) text(svg, 8, 22, title, { "font-size": 16, "font-weight": 700, fill: "#333" });
   if (sub) text(svg, w - 8, 22, sub, { "text-anchor": "end", "font-size": 16, "font-weight": 600, fill: "#9a7400" });
+}
+// ---------- the beam of sunlight and its patch on the ground (2026-11-30) ----------
+// The same beam as "How direct? (3D)" in U3-One-Day-Animation.html: round, as wide as 2 grid squares (its area), with the
+// same colors for how concentrated the light is. Nothing caps the patch's length: it is only cut where the drawing ends.
+const HORIZON = 0.25;   // degrees. Nearer the horizon than this = "right at the horizon" everywhere (6 AM and 6 PM): light skims the ground, no beam or patch
+const SKY_CELL = 0.2, beamR = cell => cell * Math.sqrt(2 / Math.PI);
+const HEAT = [[0, "#FFF3C4"], [0.3, "#FFC20E"], [0.6, "#F28C28"], [1, "#D7263D"]];   // by sin(the light's angle): spread out to concentrated
+function heat(k) {
+  let i = 1; while (i < HEAT.length - 1 && k > HEAT[i][0]) i++;
+  const [k0, c0] = HEAT[i - 1], [k1, c1] = HEAT[i], t = Math.min(1, Math.max(0, (k - k0) / (k1 - k0))), ch = (c, j) => parseInt(c.slice(1 + 2 * j, 3 + 2 * j), 16);
+  return "rgb(" + [0, 1, 2].map(j => Math.round(ch(c0, j) + (ch(c1, j) - ch(c0, j)) * t)).join(",") + ")";
+}
+function hull(pts) {   // the outline around a set of points
+  const s = pts.slice().sort((p, q) => p[0] - q[0] || p[1] - q[1]), turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = list => { const h = []; list.forEach(p => { while (h.length > 1 && turn(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); }); return h.slice(0, -1); };
+  return half(s).concat(half(s.slice().reverse()));
+}
+// Where a round beam (radius R) lands on flat ground when its angle's sine is s: an ellipse R / s long and R wide (half
+// sizes), as points [u, w]: u = along the light, centered on c, w = across. Points past lo(w)..hi(w) are moved to that
+// edge and marked on: false, so the cut is never drawn as if it were the patch's own edge.
+function lightPatch(R, s, c, lo, hi) {
+  const at = t => ({ u: c + R / s * Math.cos(t), w: R * Math.sin(t) }), inside = q => q.u >= lo(q.w) && q.u <= hi(q.w), out = [];
+  const N = 180, T = k => 2 * Math.PI * k / N;
+  for (let k = 0; k < N; k++) {
+    const q = at(T(k)), on = inside(q);
+    out.push({ u: Math.max(lo(q.w), Math.min(hi(q.w), q.u)), w: q.w, on });
+    if (on !== inside(at(T(k + 1)))) {   // the exact point where the ellipse meets the edge
+      let a = T(k), b = T(k + 1); for (let j = 0; j < 40; j++) { const m = (a + b) / 2; if (inside(at(m)) === on) a = m; else b = m; }
+      out.push(Object.assign(at(on ? a : b), { on: true }));
+    }
+  }
+  return out;
+}
+// Draw a patch's fill and its own edge (p2 = [u, w] to a point on the screen)
+const pathOf = (pts, p2) => "M" + pts.map(q => { const r = p2(q); return r.x.toFixed(3) + "," + r.y.toFixed(3); }).join("L") + "Z";
+function patchEdge(svg, pts, p2) {
+  let d = ""; pts.forEach((q, i) => { const n = pts[(i + 1) % pts.length]; if (q.on && n.on) { const a = p2(q), b = p2(n); d += `M${a.x.toFixed(2)},${a.y.toFixed(2)}L${b.x.toFixed(2)},${b.y.toFixed(2)}`; } });
+  el("path", { class: "patchEdge", d, fill: "none", stroke: "#8A4B0F", "stroke-opacity": 0.8, "stroke-width": 2 }, svg);
+}
+function keepsGoing(svg, u, dir, p2, cell = SKY_CELL) {   // an arrowhead on the ground: the patch goes on past here
+  el("path", { class: "more", d: "M" + [[-0.6, -0.75], [0.15, 0], [-0.6, 0.75]].map(([a, b]) => { const r = p2({ u: u + dir * a * cell, w: b * cell }); return r.x.toFixed(2) + "," + r.y.toFixed(2); }).join("L"),
+    fill: "none", stroke: "#8A4B0F", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+}
+// The sky's ground grid, then each Sun's patch and beam. Drawn under the Sun's path, the labels and the stick figure.
+function skyLight(svg, P, suns) {
+  const G = 0.97, R = beamR(SKY_CELL), E = w => Math.sqrt(Math.max(0, G * G - w * w)), disc = [];
+  for (let i = 0; i < 90; i++) disc.push(P([G * Math.cos(i * 4 * rad), G * Math.sin(i * 4 * rad), 0]));
+  el("polygon", { points: disc.map(q => q.x.toFixed(1) + "," + q.y.toFixed(1)).join(" "), fill: "#fff", "fill-opacity": 0.6 }, svg);
+  const lights = suns.filter(v => v[2] > Math.sin(HORIZON * rad)).map(v => {
+    const ch = Math.hypot(v[0], v[1]), ax = ch > 1e-9 ? [v[0] / ch, v[1] / ch] : [0, 1];   // along the ground, toward the Sun
+    const at = (u, w, z) => P([ax[0] * u - ax[1] * w, ax[1] * u + ax[0] * w, z]);
+    return { s: v[2], ch, at, p2: q => at(q.u, q.w, 0), pts: lightPatch(R, v[2], 0, w => -E(w), E) };
+  });
+  lights.forEach(L => {
+    const pts = L.pts.map(L.p2);   // the beam: its patch, its round end at the Sun, and (low Sun) where its top edge leaves the drawing
+    for (let i = 0; i < 72; i++) {
+      const f = i * 5 * rad, w = R * Math.cos(f), b = R * Math.sin(f), u0 = -b * L.s, z0 = b * L.ch;   // this ray: [u0 + t * ch, w, z0 + t * s]
+      if (z0 + L.s >= 0) pts.push(L.at(u0 + L.ch, w, z0 + L.s));
+      if (-b / L.s < -E(w)) pts.push(L.at(-E(w), w, z0 + (-E(w) - u0) / L.ch * L.s));
+    }
+    el("polygon", { class: "beam", points: hull(pts.map(q => [q.x, q.y])).map(q => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" "),
+      fill: "#FFC20E", "fill-opacity": 0.28, stroke: "#E0A800", "stroke-opacity": 0.7, "stroke-width": 1.5 }, svg);
+  });
+  lights.forEach(L => el("path", { class: "patch", d: pathOf(L.pts, L.p2), fill: heat(L.s) }, svg));   // over the beam, so its color matches the color bar
+  for (let k = -4; k <= 4; k++) { const g = k * SKY_CELL, e = E(g);
+    for (const [a, b] of [[[g, -e, 0], [g, e, 0]], [[-e, g, 0], [e, g, 0]]]) { const p = P(a), q = P(b);
+      el("line", { x1: p.x, y1: p.y, x2: q.x, y2: q.y, stroke: "#7A5230", "stroke-opacity": 0.3, "stroke-width": 1 }, svg); } }
+  lights.forEach(L => {
+    patchEdge(svg, L.pts, L.p2);
+    if (L.pts.some(q => !q.on)) [1, -1].forEach(dir => keepsGoing(svg, dir * 0.7, dir, L.p2));
+  });
+}
+// ---------- the tutorial's one flashlight in 3D (Adam, 2026-11-30) ----------
+// Same beam, patch and colors as NYC's sky, in grid squares (1 = one square). TILT = the angle showing, or null (every other step).
+let TILT = null;
+const TILTS = [90, 45, 30, 15, 1], TILT_BTN = i => ({ x: 175 + i * 112, y: 522, w: 100, h: 48 });
+const TX = 8, TY = 3, TILT_BACK = 2.7;   // the grid reaches 8 squares left and right and 3 front and back; the flashlight is 2.7 squares long
+// Where the flashlight is: lens = the middle of its front, v = from the paper back up the beam, c = where the beam's middle
+// lands. Below LOW degrees it lies just above the grid, so the beam's middle lands far past the edge (nothing is shortened).
+function tiltShape(a) {
+  const R = beamR(1), v = [-Math.cos(a * rad), 0, Math.sin(a * rad)];
+  const lens = a < LOW ? [-4.6, 0, R * Math.cos(a * rad) + 0.02] : [1 + 4.2 * v[0], 0, 4.2 * v[2]];
+  return { R, v, lens, c: a < LOW ? lens[0] + lens[2] / Math.tan(a * rad) : 1 };
+}
+function drawTilt(svg, a) {
+  const { R, v, lens, c } = tiltShape(a), B = camBasis(180, 24), P = q => { const k = 1120 / (24 - dot(q, B.C)); return { x: 450 + k * dot(q, B.Rv), y: 412 - k * dot(q, B.Uv) }; };   // looking straight at the side, so flat looks flat; perspective keeps it 3D
+  const p2 = q => P([q.u, q.w, 0]), poly = (pts, at) => el("polygon", Object.assign({ points: pts.map(q => q.x.toFixed(2) + "," + q.y.toFixed(2)).join(" ") }, at), svg);
+  const round = (d, r) => Array.from({ length: 48 }, (_, i) => { const t = i * 7.5 * rad, w = r * Math.cos(t), b = r * Math.sin(t);   // a circle d squares behind the lens
+    return [lens[0] + v[0] * d + b * v[2], w, lens[2] + v[2] * d - b * v[0]]; });
+  const shell = (pts, at) => poly(hull(pts.map(q => { const p = P(q); return [p.x, p.y]; })).map(([x, y]) => ({ x, y })), at);
+  const n = timesLong(a), pts = lightPatch(R, v[2], c, () => -TX, () => TX), cut = pts.some(q => !q.on);
+  text(svg, 24, 36, a === 90 ? "90°: straight down. This patch is the smallest." : `${a}°: the patch is ${n} times as long as at 90°.`, { "font-size": 21, "font-weight": 700 });
+  if (cut) text(svg, 24, 64, "It runs off the grid and keeps going.", { class: "more", "font-size": 19, "font-weight": 600, fill: "#8A4B0F" });
+  const bar = heatBar(v[2], "tiltGrad"); bar.removeAttribute("class"); for (const [key, val] of [["x", 590], ["y", 14], ["width", 290], ["height", 46]]) bar.setAttribute(key, val); svg.appendChild(bar);
+  poly([[-TX, -TY], [TX, -TY], [TX, TY], [-TX, TY]].map(([u, w]) => p2({ u, w })), { class: "tiltGrid", fill: "#fff", stroke: "#567", "stroke-width": 2.5 });
+  const beam = round(0, R).map(q => P(q)).concat(pts.map(p2));
+  round(0, R).forEach(([x, y, z]) => { const end = z - (TX - x) * Math.tan(a * rad); if (a < 90 && end > 0) beam.push(P([TX, y, end])); });   // light that leaves the drawing still above the grid
+  poly(hull(beam.map(q => [q.x, q.y])).map(([x, y]) => ({ x, y })), { class: "beam", fill: "#FFC20E", "fill-opacity": a < LOW ? 0.12 : 0.3, stroke: "#E0A800", "stroke-opacity": 0.7, "stroke-width": 1.5 });
+  el("path", { class: "patch", d: pathOf(pts, p2), fill: heat(v[2]) }, svg);
+  for (let i = -TX; i <= TX; i++) for (const [q, r] of [[{ u: i, w: -TY }, { u: i, w: TY }]].concat(Math.abs(i) <= TY ? [[{ u: -TX, w: i }, { u: TX, w: i }]] : [])) {
+    const p = p2(q), t = p2(r); el("line", { x1: p.x, y1: p.y, x2: t.x, y2: t.y, stroke: "#567", "stroke-opacity": 0.45, "stroke-width": 1 }, svg); }
+  patchEdge(svg, pts, p2);
+  if (cut) keepsGoing(svg, TX - 0.5, 1, p2, 0.9);
+  shell(round(0, R).concat(round(0.6, 0.62)), { fill: "#888" });
+  shell(round(0.6, 0.62).concat(round(TILT_BACK, 0.62)), { fill: "#555" });
+  if (dot(v, B.C) > 0) shell(round(TILT_BACK, 0.62), { fill: "#777" });
+  if (a < LOW) { const q = P([-1.8, 0, 2.2]); text(svg, q.x, q.y, a + "°", Object.assign({ "text-anchor": "middle", "font-size": 26, "font-weight": 700 }, HALO)); text(svg, q.x + 26, q.y, "almost flat", { "font-size": 17, fill: "#555" }); }
+  else {
+    const arc = []; for (let i = 0; i <= 24; i++) { const t = a * i / 24 * rad; arc.push(P([c - 2.2 * Math.cos(t), 0, 2.2 * Math.sin(t)])); }
+    el("polyline", { class: "angleArc", points: arc.map(q => q.x.toFixed(2) + "," + q.y.toFixed(2)).join(" "), fill: "none", stroke: "#222", "stroke-width": 3 }, svg);
+    const g = P([c, 0, 0]), e = P([c - 3.2, 0, 0]), h = a * rad / 2, q = P([c - 2.9 * Math.cos(h), 0, 2.9 * Math.sin(h)]);
+    el("line", { x1: g.x, y1: g.y, x2: e.x, y2: e.y, stroke: "#222", "stroke-width": 2, "stroke-dasharray": "6 5" }, svg);
+    text(svg, q.x, q.y + 8, a + "°", Object.assign({ "text-anchor": "middle", "font-size": 26, "font-weight": 700 }, HALO));
+  }
+  TILTS.forEach((t, i) => { const b = TILT_BTN(i), g = el("g", { style: "cursor:pointer", role: "button", "aria-label": t + " degrees" }, svg);
+    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 12, fill: t === a ? "#1F8A9E" : "#fff", stroke: "#1F8A9E", "stroke-width": 3 }, g);
+    text(g, b.x + b.w / 2, b.y + 32, t + "°", { "text-anchor": "middle", "font-size": 23, "font-weight": 700, fill: t === a ? "#fff" : "#1F8A9E" });
+    g.addEventListener("click", () => { TILT = t; render(); }); });
+}
+// NYC's skies (the slider sky, and the one after an answer) have their own camera that students can drag (Adam, 2026-11-30):
+// a = around the dome, e = how high, 5 degrees (nearly from the side, never below the horizon) to 85. Starts looking south.
+const SKY_VIEW = { a: 0, e: 24 };
+const turnSky = (cam, dx, dy) => ({ a: cam.a + dx * 0.5, e: Math.max(5, Math.min(85, cam.e + dy * 0.4)) });   // dx, dy = how far the finger moved
+const ANS = { a: 0, e: 24, paint: null, pm: false, twin: false };   // the sky shown after an answer: its camera, and which beam shows (pm = afternoon)
+function dragSky(svg, cam, paint) {   // mouse or touch
+  let dr = null;
+  svg.addEventListener("pointerdown", ev => { dr = { x: ev.clientX, y: ev.clientY, a: cam.a, e: cam.e }; try { svg.setPointerCapture(ev.pointerId); } catch (e) { } });
+  // dragging right turns the near side of the dome to the right, with the finger (was backwards; Adam, 2026-11-25)
+  svg.addEventListener("pointermove", ev => { if (!dr) return; Object.assign(cam, turnSky(dr, ev.clientX - dr.x, ev.clientY - dr.y)); paint(); });
+  ["pointerup", "pointercancel"].forEach(n => svg.addEventListener(n, () => { dr = null; }));
 }
 function camBasis(aDeg, eDeg) {   // a sky camera of its own: a = walk around the dome (0 = north side, looking south), e = how high
   const A = aDeg * rad, E = eDeg * rad, C = [Math.sin(A) * Math.cos(E), Math.cos(A) * Math.cos(E), Math.sin(E)];
@@ -668,9 +867,10 @@ const bold = L => `<b>city ${L}</b>`;
 // Every question counts toward one U3 p. 3 target, at level 1 (the easier cases) or 2 (the trickier ones). The site only
 // shows levels 1-2 (picking the answer); levels 3-4 (explaining it) come from CERs and tests (Adam, 2026-11-27).
 // A wrong choice is tagged with an idea only when the picture shows which idea it is; other wrong choices are just wrong.
-const TARGETS = { 4: "Day and night", 5: "Directions on a globe", 8: "Where the Sun is", 9: "Direct sunlight" };
+const TARGETS = { 1: "The three causes", 4: "Day and night", 5: "Directions on a globe", 8: "Where the Sun is", 9: "Direct sunlight" };
 // each target's "I can" sentence, word for word from the U3 p. 3 Doc (shown on the self-rating screen; Adam, 2026-11-29)
 const TARGET_SAY = {
+  1: "I can name the three things that set the temperature at a place and time: Is the Sun up? How direct is the sunlight? How long is the Sun up?",
   4: "I can use Earth's rotation to explain day and night, and why it is warmer during the day.",
   5: "I can use north, south, east, and west on a globe, not just on a flat map.",
   8: "I can use directions to tell where the Sun is in the sky from a model globe and flashlight Sun.",
@@ -702,7 +902,7 @@ function tg(q, target, level, kind, ideas) {
 const letterIdx = (q, L) => L ? q.choices.findIndex(c => c[0] === L) : -1;
 const timeIdeas = cat => MIRROR[cat] ? [[CATS.indexOf(MIRROR[cat]), "spin"]] : [];
 
-// ---------- tab 1: directions between cities ----------
+// ---------- lesson id 0: directions between cities ----------
 function genDirections() {
   const polar = rng() < 0.45;
   for (let t = 0; t < 8000; t++) {
@@ -771,7 +971,7 @@ function sunCam(kind) {
   return makeCam(side * rnd(70, 90), rnd(12, 35));
 }
 
-// ---------- tab 2: one city under the Sun ----------
+// ---------- lesson id 1: one city under the Sun ----------
 function genOneCity() {
   const cat = pick(CATS);   // all six times of day equally often
   for (let t = 0; t < 400; t++) {
@@ -789,7 +989,7 @@ function genOneCity() {
   return null;
 }
 
-// ---------- tab 3: who's next? ----------
+// ---------- lesson id 2: who's next? ----------
 function genNext() {
   for (let t = 0; t < 600; t++) {
     const sc = mkScene(sunCam(pick(["above", "above", "high"])), true);
@@ -829,27 +1029,31 @@ function genNext() {
   return null;
 }
 
-// ---------- tab 4: two flashlights on grid paper ----------
+// ---------- lesson id 3: two flashlights on grid paper ----------
 function genFlash() {
   let angles;   // never 15 with 30: both are "morning", so the time-of-day question can't tell them apart (Adam, 2026-11-24)
-  do angles = shuffle([90, 45, 30, 15]).slice(0, 2); while (angles.includes(15) && angles.includes(30));   // back to 45, answered "Midday" (Adam, 2026-11-29; 50 from 11-25 to 11-29)
+  do angles = shuffle([90, 45, 30, 15, 1]).slice(0, 2); while (angles.includes(15) && angles.includes(30));   // back to 45, answered "Midday" (Adam, 2026-11-29; 50 from 11-25 to 11-29)
   const [a1, a2] = angles, more = a1 > a2 ? 1 : 2, less = 3 - more;
   const kind = pick(["more direct", "less direct", "more energy", "less energy"]);
   const ans = kind.startsWith("more") ? more : less;
   const text = { "more direct": "Which flashlight's light is <b>more direct</b>?", "less direct": "Which flashlight's light is <b>less direct</b>?",
     "more energy": "Which flashlight puts <b>more energy</b> on each square?", "less energy": "Which flashlight puts <b>less energy</b> on each square?" }[kind];
   const hi = angles[more - 1], lo = angles[less - 1];
-  const reason = `Flashlight ${more} shines at ${hi}°, closer to straight down (90°). Its light lands on fewer squares, so each square gets more energy: it's more direct. Flashlight ${less}'s light (${lo}°) is spread over more squares.`;
+  const reason = `Flashlight ${more} shines at ${hi}°, closer to straight down (90°). Its light lands on fewer squares, so each square gets more energy: it's more direct. Flashlight ${less}'s light (${lo}°) is spread over more squares${lo < LOW ? ", so many that it runs off the paper" : ""}.`;
   // Target 9, level 1. On an energy question the only wrong choice is the one a "bigger patch = more energy" reader picks.
   const qs = [tg({ text, choices: [["Flashlight 1"], ["Flashlight 2"]], answer: ans - 1,
-    hint: "Count the squares each patch of light covers. The same light on fewer squares means more energy on each one.", reason },
+    hint: lo < LOW ? "One patch of light runs off the paper, so it covers even more squares than you can see. The same light on fewer squares means more energy on each one."   // never count squares that aren't there
+      : "Count the squares each patch of light covers. The same light on fewer squares means more energy on each one.", reason },
     9, 1, "two flashlights: " + kind, kind.endsWith("energy") ? [[2 - ans, "bigger"]] : [])];
   // Answer with descriptive times, one or two of them, so students see the morning and afternoon match (Adam, 2026-11-25).
   // Equinox heights in NYC: 7 AM 11°, 9 AM 32°, 10:35 AM and 1:25 PM 45°, noon 49°. 45° is answered "Midday" (about 10:30 AM–1:30 PM),
   // a range rather than exactly noon (Adam, 2026-11-29: "the answer should emphasize mid-day").
-  const nycAns = { 15: [1, 5], 30: [2, 4], 45: [3], 90: [7] };
+  // 1° (Adam, 2026-11-30, "so that sunrise/sunset are valid answers"): the Sun is 1° up about 5 minutes after sunrise and before
+  // sunset, shown as 6 AM and 6 PM ("close enough"). The words say "around" and "right at the horizon", never "1° at 6:00".
+  const nycAns = { 1: [0, 6], 15: [1, 5], 30: [2, 4], 45: [3], 90: [7] };
   const nycWhy = (a, n) => a === 90 ? "90° is straight down. The Sun is never straight overhead in NYC." :
     a === 45 ? `Flashlight ${n}'s light is at 45°. In NYC the Sun is that high only in the <b>middle of the day</b>: about 10:30 AM on the way up and 1:30 PM on the way down. In between, around noon, it gets a little higher (about 49°), as high as it ever gets on the equinox. Midday sunlight is the most direct NYC gets.` :
+    a === 1 ? `Flashlight ${n}'s light is almost flat, at 1°. In NYC, sunlight is almost flat <b>around sunrise</b> (6 AM), and again <b>around sunset</b> (6 PM), when the Sun is right at the horizon. Morning and afternoon mirror each other: the Sun climbs until noon, then comes back down the same way.` :
     a === 15 ? `Flashlight ${n}'s light comes in low, at 15°. In NYC the Sun is that low <b>early in the morning</b> (about 7 AM), and again <b>late in the afternoon</b> (about 5 PM). Morning and afternoon mirror each other: the Sun climbs until noon, then comes back down the same way.` :
     `Flashlight ${n}'s light is at 30°. In NYC the Sun is that high <b>in the middle of the morning</b> (about 9 AM), and again <b>in the middle of the afternoon</b> (about 3 PM). Morning and afternoon mirror each other: the Sun climbs until noon, then comes back down the same way.`;
   for (const i of shuffle([0, 1]).slice(0, rng() < 0.5 ? 1 : 2))
@@ -860,7 +1064,7 @@ function genFlash() {
       hint2: "One of those is right. The Sun is just as high at one more time of day. Find it.", reason: nycWhy(angles[i], i + 1) },
       9, 2, "NYC time for a " + angles[i] + "° flashlight", angles[i] === 90 ? [0, 1, 2, 3, 4, 5, 6].map(k => [k, "overhead"]) : []));
   const prob = { questions: qs, angles, flashFocus: null, flashOnly: null };
-  prob.draw = svg => drawFlash(svg, angles, prob.flashFocus, prob.flashOnly);
+  prob.draw = svg => TILT ? drawTilt(svg, TILT) : drawFlash(svg, angles, prob.flashFocus, prob.flashOnly);
   return prob;
 }
 
@@ -869,7 +1073,7 @@ const NYC_TIMES = [["Sunrise", "6 AM"], ["Early morning", "7 AM"], ["Mid-morning
   ["Mid-afternoon", "3 PM"], ["Late afternoon", "5 PM"], ["Sunset", "6 PM"], ["Impossible in NYC"]];
 const TIME_POS = [[1, 1], [1, 2], [1, 3], ["1 / span 2", 4], [2, 3], [2, 2], [2, 1], [3, "1 / -1"]];
 
-// ---------- tab 5: same latitude ----------
+// ---------- lesson id 4: same latitude ----------
 function genSameLat() {
   for (let t = 0; t < 600; t++) {
     const sc = mkScene(sunCam(pick(["above", "above", "high"])), true);
@@ -930,7 +1134,7 @@ function genSameLat() {
   return null;
 }
 
-// ---------- tab 6: same longitude ----------
+// ---------- lesson id 5: same longitude ----------
 function genSameLon() {
   const templates = [[0, 20, 40, 60], [5, 25, 45, 60], [0, 18, 38, 58], [10, 30, 50, 60]];
   const variant = rng() < 0.5;   // Adam, 2026-11-24: sometimes a time other than noon
@@ -980,19 +1184,135 @@ function genSameLon() {
   return null;
 }
 
+// ---------- the three causes (Target 1; Adam, 2026-11-30) ----------
+// Drawn to the Act II symbol kit (ACT2-VISUAL-KEY; frame = slide u3p2wex). One picture = a Step 1 and a Step 2 question;
+// the drawing follows the question. Cause names are word for word from U3 p. 3.
+const KIT = { sun: "#FFC20E", light: "#F28C28", pale: "#FDE3C8", earth: "#3B82C4", night: "#2F3640", ground: "#7A5230", day: "#FFD95A" };
+const CAUSES = [
+  { name: "Is the Sun up?", sub: "Rotation: day and night", col: "#1F8A9E", why: "Earth's rotation makes day and night." },
+  { name: "How direct is the sunlight?", sub: "Angle of sunlight: direct or spread out", col: "#F28C28", why: "The angle of the sunlight makes it direct or spread out." },
+  { name: "How long is the Sun up?", sub: "Hours of daylight (Unit 4)", col: "#3949AB", why: "This is the hours of daylight. You'll learn more about it in Unit 4." }
+];
+const NOT_CAUSES = ["How close is the Sun?", "How big is the Sun?", "How fast does Earth spin?", "Is the Moon up?"];
+const SKIES = ["direct", "left", "right", "night"];   // Sun straight up; slanted from the left or right; Sun not up
+const skyUp = k => k !== "night", skyDirect = k => k === "direct";
+// Which of causes 1 and 2 differ. Cause 2 can only be compared when the Sun is up in both.
+const skyDiff = (a, b) => skyUp(a) !== skyUp(b) ? [0] : skyUp(a) && skyDirect(a) !== skyDirect(b) ? [1] : [];
+function genCauses() {
+  const m = Math.floor(rng() * 3), choices = shuffle([CAUSES[m].name].concat(shuffle(NOT_CAUSES).slice(0, 3)));
+  const qs = [tg({ text: "Which cause is <b>missing</b> from the frame?", choices: choices.map(c => [c]), list: true, answer: choices.indexOf(CAUSES[m].name),
+    hint: "Look at the small picture in the empty box. What does it show?",
+    reason: `It's cause ${m + 1}. ${CAUSES[m].why}`, show: { frame: m } }, 1, 1, "missing cause " + (m + 1))];
+  const d = rng() < 0.5 ? 0 : 1, slant = pick(["left", "right"]);
+  const pair = shuffle(d === 0 ? [pick(["direct", slant]), "night"] : ["direct", slant]), L = i => "AB"[i];
+  const on = skyDirect(pair[0]) ? 0 : 1, up = skyUp(pair[0]) ? 0 : 1;
+  qs.push(tg({ text: "Which cause is <b>different</b> in these two pictures?", choices: [["1. " + CAUSES[0].name], ["2. " + CAUSES[1].name]], list: true, answer: d,
+    hint: "Check cause 1 first. Is the Sun up in both pictures? If it is, check cause 2.",
+    reason: d === 0 ? `The Sun is up in picture ${L(up)}, but not in picture ${L(1 - up)}. At night there is no sunlight to be direct or spread out.`
+      : `The Sun is up in both pictures. In picture ${L(on)} the sunlight is direct. In picture ${L(1 - on)} it is spread out over more squares.`,
+    show: { pair } }, 1, 2, "different cause " + (d + 1)));
+  const prob = { questions: qs, causes: true, shown: null };   // shown: { q, done }, set by showFocus
+  prob.draw = svg => {
+    const now = prob.shown && prob.questions.includes(prob.shown.q) ? prob.shown : { q: prob.questions[0], done: false };
+    const v = CAUSE_SHOW || Object.assign({ done: now.done }, now.q.show);
+    if (v.pair) drawPair(svg, v.pair, v.done); else drawFrame(svg, v.frame, v.done);
+  };
+  return prob;
+}
+let CAUSE_SHOW = null;   // the tutorial's own picture: { frame: null } (nothing missing) or { pair }
+const FBOX = i => ({ x: 20, y: 24 + i * 184, w: 500, h: 164 }), TBOX = { x: 620, y: 170, w: 260, h: 386 }, PCARD = i => ({ x: 15 + i * 445, y: 20, w: 425, h: 400 });
+function kitArrow(svg, x1, y1, x2, y2, col, w, head) {   // a straight arrow with its tip exactly at (x2, y2)
+  const a = Math.atan2(y2 - y1, x2 - x1), p = (r, t) => (x2 + r * Math.cos(t)).toFixed(1) + "," + (y2 + r * Math.sin(t)).toFixed(1);
+  el("line", { x1, y1, x2: x2 - head * 0.8 * Math.cos(a), y2: y2 - head * 0.8 * Math.sin(a), stroke: col, "stroke-width": w }, svg);
+  el("polygon", { points: [x2 + "," + y2, p(head, a + Math.PI - 0.42), p(head, a + Math.PI + 0.42)].join(" "), fill: col }, svg);
+}
+function kitSun(svg, x, y, r) {
+  const p = (q, t) => (x + q * Math.cos(t)).toFixed(1) + "," + (y + q * Math.sin(t)).toFixed(1);
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; el("polygon", { points: [p(r * 1.6, a), p(r * 1.12, a - 0.26), p(r * 1.12, a + 0.26)].join(" "), fill: KIT.sun, stroke: "#C99700", "stroke-width": 1 }, svg); }
+  el("circle", { cx: x, cy: y, r, fill: KIT.sun, stroke: "#C99700", "stroke-width": 2 }, svg);
+}
+function causeIcon(svg, i, cx, cy) {
+  if (i === 0) {
+    kitArrow(svg, cx - 78, cy, cx - 34, cy, KIT.light, 5, 18);
+    el("circle", { cx, cy, r: 28, fill: KIT.earth }, svg);
+    el("path", { d: `M${cx},${cy - 28} A28,28 0 0 1 ${cx},${cy + 28} Z`, fill: KIT.night }, svg);
+    el("circle", { cx, cy, r: 28, fill: "none", stroke: "#222", "stroke-width": 2.5 }, svg);
+  } else if (i === 1) {
+    for (let k = 0; k < 4; k++) el("rect", { x: cx - 88 + k * 28, y: cy + 14, width: 28, height: 24, fill: k === 1 || k === 2 ? KIT.light : "#fff", stroke: "#888", "stroke-width": 2 }, svg);
+    [-52, -32, -12].forEach(dx => kitArrow(svg, cx + dx, cy - 38, cx + dx, cy + 11, KIT.light, 4, 14));
+  } else [[0, 34, KIT.night], [34, 68, KIT.day], [102, 34, KIT.night]].forEach(([dx, w, fill]) => el("rect", { x: cx - 96 + dx, y: cy - 16, width: w, height: 32, fill }, svg));
+}
+function drawFrame(svg, missing, done) {   // missing: 0-2, or null for the whole frame
+  CAUSES.forEach((c, i) => {
+    const b = FBOX(i), gone = missing === i && !done, cy = b.y + b.h / 2, tx = b.x + 72;
+    kitArrow(svg, b.x + b.w, cy, TBOX.x - 3, i === 0 ? Math.max(cy, TBOX.y + 22) : cy, "#444", 5, 20);
+    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 24, fill: missing === i ? (done ? "#E8F5EC" : "#FFF6D6") : "#fff", stroke: c.col, "stroke-width": 6, "stroke-dasharray": gone ? "14 9" : "none" }, svg);
+    el("circle", { cx: b.x + 38, cy: b.y + 40, r: 22, fill: c.col }, svg);
+    text(svg, b.x + 38, b.y + 49, String(i + 1), { "text-anchor": "middle", "font-size": 25, "font-weight": 700, fill: "#fff" });
+    if (gone) text(svg, tx, b.y + 50, "____________?", { "font-size": 26, "font-weight": 700, fill: "#222" });
+    else { text(svg, tx, b.y + 49, c.name, { "font-size": 26, "font-weight": 700, fill: "#222" });
+      const at = c.sub.indexOf(": "), lines = i === 1 ? [c.sub.slice(0, at + 1), c.sub.slice(at + 2)] : [c.sub];
+      lines.forEach((t, k) => text(svg, tx, b.y + 90 + k * 26, t, { "font-size": 19, fill: "#444" })); }
+    causeIcon(svg, i, b.x + b.w - (i === 1 ? 46 : i === 0 ? 62 : 58), b.y + 108);
+  });
+  el("rect", { x: TBOX.x, y: TBOX.y, width: TBOX.w, height: TBOX.h, fill: "#fff", stroke: "#222", "stroke-width": 6 }, svg);
+  ["Temperature", "on Earth"].forEach((t, k) => text(svg, TBOX.x + TBOX.w / 2, TBOX.y + 185 + k * 38, t, { "text-anchor": "middle", "font-size": 31, "font-weight": 700, fill: "#222" }));
+  el("path", { d: "M682,118 C640,122 634,78 668,72 C664,36 712,24 734,44 C756,16 806,24 812,50 C850,46 868,88 838,102 C836,130 792,136 776,120 C752,140 702,138 682,118 Z", fill: "#fff", stroke: "#555", "stroke-width": 3.5 }, svg);
+  [[716, 142, 8], [706, 157, 5]].forEach(([cx, cy, r]) => el("circle", { cx, cy, r, fill: "#fff", stroke: "#555", "stroke-width": 3 }, svg));
+  text(svg, 750, 90, "WHY?", { "text-anchor": "middle", "font-size": 28, "font-weight": 700, fill: "#222" });
+}
+// One picture of a Step 2 pair. Squares are S wide; the beam is 2 squares wide, so it covers 2 squares straight down and
+// 2 / sin 30 = 4 squares at 30 degrees. The arrows are the same distance apart in the beam either way.
+const PS = 36, SUN_D = 225;
+const SKY_PLACE = "Near the equator";   // on both pictures, so the place never differs; the Sun can be straight overhead there, never in NYC (Adam, 2026-11-30)
+function skyGeom(kind) {   // in squares and pixels, from the middle of the card's ground line
+  const ang = kind === "direct" ? 90 : 30, side = kind === "left" ? -1 : 1, s = Math.sin(ang * rad);
+  const mid = kind === "direct" ? 0 : -side * PS, n = Math.round(2 / s);   // a slanted patch sits one square away from the Sun
+  return { n, mid, dir: kind === "direct" ? [0, -1] : [side * Math.cos(ang * rad), -s], feet: [-1, 0, 1].map(k => mid + k * 0.8 * PS / s) };
+}
+function drawSkyCard(svg, i, kind, done) {
+  const c = PCARD(i), gy = c.y + 320, cx = c.x + c.w / 2, g = el("g", { "data-sky": kind }, svg);
+  el("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 18, fill: skyUp(kind) ? "#F3F9FD" : KIT.night }, g);
+  if (skyUp(kind)) {
+    const G = skyGeom(kind);
+    kitSun(g, cx + G.mid + G.dir[0] * SUN_D, gy + G.dir[1] * SUN_D, 24);
+    for (let k = 0; k < 8; k++) { const x = (k - 4) * PS, lit = Math.abs(x + PS / 2 - G.mid) < G.n * PS / 2;
+      el("rect", { x: cx + x, y: gy, width: PS, height: PS, fill: lit ? (kind === "direct" ? KIT.light : KIT.pale) : "#fff", stroke: "#777", "stroke-width": 2, "data-lit": lit ? 1 : 0 }, g); }
+    G.feet.forEach(x => { const len = 165 - (x - G.mid) * G.dir[0];   // the three arrows start side by side, so none touches the Sun
+      kitArrow(g, cx + x + G.dir[0] * len, gy + G.dir[1] * len, cx + x + G.dir[0] * 2, gy + G.dir[1] * 2, KIT.light, 5, 18); });
+  } else [[60, 70], [130, 120], [215, 60], [290, 130], [360, 80], [90, 190], [330, 210], [200, 170]].forEach(([x, y]) => el("circle", { cx: c.x + x, cy: c.y + y, r: 2.5, fill: "#fff" }, g));
+  const top = gy + (skyUp(kind) ? PS : 0), bot = c.y + c.h;   // the ground fills the bottom of the card
+  el("path", { d: `M${c.x},${top} H${c.x + c.w} V${bot - 18} a18,18 0 0 1 -18,18 H${c.x + 18} a18,18 0 0 1 -18,-18 Z`, fill: KIT.ground }, g);
+  el("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 18, fill: "none", stroke: "#444", "stroke-width": 4 }, g);
+  el("circle", { cx: c.x + 34, cy: c.y + 34, r: 22, fill: "#fff", stroke: "#222", "stroke-width": 3 }, g);
+  text(g, c.x + 34, c.y + 43, "AB"[i], { "text-anchor": "middle", "font-size": 26, "font-weight": 700, fill: "#222" });
+  text(g, c.x + c.w / 2, c.y + 41, SKY_PLACE, { "text-anchor": "middle", "font-size": 20, "font-weight": 600, fill: skyUp(kind) ? "#222" : "#fff", "data-place": 1 });
+  if (done) [[0, skyUp(kind) ? "The Sun is up" : "The Sun is not up"], [1, !skyUp(kind) ? "No sunlight to compare" : skyDirect(kind) ? "Direct" : "Spread out"]].forEach(([k, t]) => {
+    const y = c.y + c.h + 36 + k * 46;
+    el("circle", { cx: c.x + 24, cy: y - 8, r: 18, fill: CAUSES[k].col }, g);
+    text(g, c.x + 24, y, String(k + 1), { "text-anchor": "middle", "font-size": 21, "font-weight": 700, fill: "#fff" });
+    text(g, c.x + 54, y, t, { "font-size": 22, "font-weight": 600, fill: "#222" });
+  });
+}
+function drawPair(svg, pair, done) { pair.forEach((k, i) => drawSkyCard(svg, i, k, done)); }
+
 // ---------- tabs ----------
+// id = the lesson's permanent number (see the notes at the top). The order of this list is the order of the lessons.
 const TABS = [
-  { label: "Directions", st: "Stations 1–3", gen: genDirections,
+  { id: 6, label: "The three causes", st: "U3 p. 2", gen: genCauses,
+    intro: "Three causes set the temperature at a place and time. When you compare two pictures, check cause 1 first, then cause 2." },
+  { id: 7, label: "Rotation vs. revolution", soon: 3 },   // coming soon (Adam, 2026-11-30); soon = its target. To turn it on: remove soon, add st, gen, intro and TOURS[7]
+  { id: 0, label: "Directions", st: "Stations 1–3", gen: genDirections,
     intro: "Every city has a compass drawn on it. Use the city's compass, not the top of the screen. North always points toward the North Pole." },
-  { label: "One city", st: "Stations 4–6", gen: genOneCity,
+  { id: 1, label: "One city", st: "Stations 4–6", gen: genOneCity,
     intro: "The Sun shines from one side. The dark side is night. The arrow shows which way Earth spins." },
-  { label: "Who's next?", st: "Stations 7–8", gen: genNext,
+  { id: 2, label: "Who's next?", st: "Stations 7–8", gen: genNext,
     intro: "The arrow shows which way Earth spins. Which city gets there first?" },
-  { label: "Two flashlights", st: "Stations 9–10", gen: genFlash,
+  { id: 3, label: "Two flashlights", st: "Stations 9–10", gen: genFlash,
     intro: "Two flashlights shine on the same grid paper. The colored shapes are where the light lands." },
-  { label: "Same latitude", st: "Stations 11–12", gen: genSameLat,
+  { id: 4, label: "Same latitude", st: "Stations 11–12", gen: genSameLat,
     intro: "All five cities are on the same latitude line (the dark line). Each city the Sun reaches gets its own beam of sunlight." },
-  { label: "Same longitude", st: "Stations 13–14", gen: genSameLon,
+  { id: 5, label: "Same longitude", st: "Stations 13–14", gen: genSameLon,
     intro: "All four cities are on the same longitude line (the dark line). Each city has its own beam. The boxes show the light on a small grid at each city." }
 ];
 
@@ -1009,7 +1329,8 @@ function spunPic(pic) {
     lonLine: pic.lonLine === undefined ? undefined : pic.lonLine + d, landShift: (pic.landShift || 0) + d });
 }
 function generate(tab, seed) {
-  for (let s = seed; s < seed + 50; s++) { rng = mulberry32(s * 7919 + tab * 1000003); const p = finalize(TABS[tab].gen()); if (p) { p.seed = s; if (p.view) p.view.pic.landShift = mod(s * 137.508, 360); return p; } }
+  if (!TABS[tab] || !TABS[tab].gen) return null;   // a coming-soon lesson has no pictures
+  for (let s = seed; s < seed + 50; s++) { rng = mulberry32(s * 7919 + TABS[tab].id * 1000003); const p = finalize(TABS[tab].gen()); if (p) { p.seed = s; if (p.view) p.view.pic.landShift = mod(s * 137.508, 360); return p; } }
   return null;
 }
 
@@ -1063,7 +1384,7 @@ function tWatch(log) { const n = tIdeaCounts(log); let best = null; Object.keys(
 // (the site only asks pick-the-answer questions). Adam sets it per target once level 3-4 practice is built.
 const RUBRIC = [null, "Beginning", "Developing", "Proficient", "Mastery"];
 const rubricOf = lv => RUBRIC[Math.max(1, Math.min(4, Math.floor(lv)))];
-const SITE_MAX = { 4: 2, 5: 2, 8: 2, 9: 2 };
+const SITE_MAX = { 1: 2, 4: 2, 5: 2, 8: 2, 9: 2 };
 // Self-rating choices, in the students' words. ~Claude's draft wording, for Adam to edit.
 const RATE_SAY = [null, "I'm not sure yet.", "I can pick the right answer.", "I can explain why.", "I could teach this to someone."];   // Adam, 2026-11-29
 // After a review: the student's rating r (1-4) next to what the site sees now (lv).
@@ -1072,7 +1393,7 @@ function rateMsg(r, lv, siteMax) {
   if (r === s) return { cls: "match", text: "✓ Matches!" };
   if (r < s) return { cls: "low", text: "You're doing better than you think." };
   if (r > siteMax && s >= siteMax) return { cls: "cer", text: `The site can check up to ${RUBRIC[siteMax]} on this target, and you're there. ${RUBRIC[r]} shows in your CER.` };
-  return { cls: "high", text: s < 2 ? "The site isn't seeing Developing yet. Next: Step 2 questions, 4 of 5 right, on 2 different days."
+  return { cls: "high", text: s < 2 ? "The site isn't seeing Developing yet. Next: get your Step 2 questions right, especially a streak, on 2 different days."
     : `The site isn't seeing ${RUBRIC[s + 1]} yet. Keep practicing.` };
 }
 
@@ -1109,24 +1430,37 @@ function reviewGoal(Tt, met, day) {
 // ---------- lessons: each tab is a lesson (Adam, 2026-11-29) ----------
 // A lesson = the tab's picture tour (the tutorial), then LESSON_PICS practice pictures; right or wrong, that finishes it.
 // Finishing lesson i unlocks lesson i+1 and adds its questions to the daily review. Lessons can be redone any time, and
-// their answers count toward the targets. met: { tab: day first finished } (a 1 from before 2026-11-29 counts as finished).
+// their answers count toward the targets. met: { lesson id: day first finished } (a 1 from before 2026-11-29 counts as finished).
+// Everywhere else in the code a lesson is its place in TABS (0 = Lesson 1); only what's saved uses the id.
 const LESSON_PICS = 3;
-const lessonDone = (met, i) => !!(met && met[i]);
-const lessonOpen = (met, i, key) => !!key || i === 0 || lessonDone(met, i - 1);
-const REVIEW_AFTER = 4;   // the daily review opens once Lesson 4 is finished (Adam, 2026-11-29)
+const idAt = i => TABS[i].id, placeOf = id => TABS.findIndex(t => t.id === id);
+const live = i => !!TABS[i] && !TABS[i].soon;   // a real lesson, not a coming-soon placeholder
+function stepLive(i, d) { for (i += d; i >= 0 && i < TABS.length; i += d) if (live(i)) return i; return null; }   // the next (d = 1) or previous (-1) real lesson
+const lessonDone = (met, i) => !!(met && live(i) && met[idAt(i)]);
+// Open: the first lesson, the one after a finished lesson (skipping coming-soon ones), and any lesson already finished,
+// started (ls) or open at an earlier save (op: lesson ids), so adding a lesson never locks a student out (2026-11-30).
+const lessonOpen = (met, i, key, ls, op) => live(i) && (!!key || stepLive(i, -1) === null || lessonDone(met, stepLive(i, -1)) ||
+  lessonDone(met, i) || !!(ls && ls[idAt(i)]) || (Array.isArray(op) && op.includes(idAt(i))));
+const openIds = (met, ls, op) => [...new Set((Array.isArray(op) ? op : []).concat(TABS.filter((t, i) => lessonOpen(met, i, false, ls, op)).map(t => t.id)))];
+const metPlaces = met => TABS.map((t, i) => i).filter(i => lessonDone(met, i));
+// The daily review opens once this lesson is finished: Two flashlights (Adam, 2026-11-29, when it was Lesson 4). It stayed
+// with that lesson when lessons were added before it, so it's now Lesson 6, with 5 open lessons to do (Adam, 2026-11-30).
+const REVIEW_OPENS_AFTER_ID = 3;
+const REVIEW_AFTER = placeOf(REVIEW_OPENS_AFTER_ID) + 1;   // that lesson's number, for what students read
+const REVIEW_NEEDS = TABS.filter((t, i) => live(i) && i < REVIEW_AFTER).length;   // open lessons up to and including it
 const reviewOpen = (met, key) => !!key || lessonDone(met, REVIEW_AFTER - 1);
 // The site intro: a Home tour on a student's first visit (Adam, 2026-11-29). el = the part of Home it points at.
 const INTRO = [
   { el: "topnav", title: "Welcome!", text: "This is your Earth Science practice site. The buttons at the top take you anywhere: 🏠 Home, your Daily review, and Vocab words." },
-  { el: "lessons", title: "Lessons", text: `Do Lessons 1 to ${REVIEW_AFTER} in order. Each one is a short tutorial, then ${LESSON_PICS} practice pictures. Finishing a lesson unlocks the next one. You can redo any lesson, any time.` },
-  { el: "hw", title: "Your homework", text: `Your homework has two parts. Vocab words: 10 questions a day, ${VOCAB_GOAL} days a week. The daily review: 10 questions a day, ${RV_GOAL_HI} days a week, and it opens after Lesson ${REVIEW_AFTER}. This box shows the days you've done each one.` },
+  { el: "lessons", title: "Lessons", text: `Do the lessons in order. Skip any that say "Coming soon." Each one is a short tutorial, then ${LESSON_PICS} practice pictures. Finishing a lesson unlocks the next one. You can redo any lesson, any time.` },
+  { el: "hw", title: "Your homework", text: `Your homework has two parts. Vocab words: 10 questions a day, ${VOCAB_GOAL} days a week. The daily review: 10 questions a day, ${RV_GOAL_HI} days a week, and it opens after Lesson ${REVIEW_AFTER}: ${TABS[REVIEW_AFTER - 1].label}. This box shows the days you've done each one.` },
   { el: "targets", title: "My targets", text: `These are the targets from U3 p. 3. The Step 1 and Step 2 boxes show how many of your last 10 you got right on the first try, and your streak (how many in a row). Getting questions right, especially a streak, levels you up on a target, and a target with a higher level comes up less often in your review. Level up all your targets and you only need to practice ${RV_GOAL_LO} days a week.` },
   { el: null, title: "Ready?", text: "That's it. Lessons first, then the daily review." }
 ];
 const unlocksIn = k => tabTargets().findIndex(a => a.includes(String(k)));   // the first lesson that asks about target k
 let TAB_TARGETS = null;   // which targets each tab asks about, from a few sample pictures
 function tabTargets() {
-  if (!TAB_TARGETS) TAB_TARGETS = TABS.map((t, i) => { const s = new Set();
+  if (!TAB_TARGETS) TAB_TARGETS = TABS.map((t, i) => { const s = new Set(); if (t.soon) return [];
     for (let k = 1; k <= 12; k++) { const p = generate(i, k); if (p) p.questions.forEach(q => s.add(String(q.target))); } return [...s]; });
   return TAB_TARGETS;
 }
@@ -1156,11 +1490,97 @@ if (params.get("selftest")) {
   const near8 = v => { const m = Math.hypot(v[0], v[1]) || 1; let best = null, bd = -2;
     ["E", "NE", "N", "NW", "W", "SW", "S", "SE"].forEach((k, i) => { const a = i * 45 * rad, d = (v[0] * Math.cos(a) - v[1] * Math.sin(a)) / m; if (d > bd) { bd = d; best = k; } }); return best; };
   const swapEW = d => d.replace(/[EW]/g, x => x === "E" ? "W" : "E");
+  // The three causes: read the answer off the finished drawing, not off the code that made it.
+  const sunSum = (g, f) => [...g.querySelectorAll(f)], num = (e, k) => +e.getAttribute(k);
+  function readCard(g) {
+    const sun = sunSum(g, "circle").find(e => num(e, "r") === 24), sq = sunSum(g, "rect[data-lit]"), lit = sq.filter(e => e.getAttribute("data-lit") === "1");
+    const rays = sunSum(g, "line").map(e => { const dx = num(e, "x2") - num(e, "x1"), dy = num(e, "y2") - num(e, "y1"), m = Math.hypot(dx, dy); return { x: num(e, "x2"), y: num(e, "y2"), u: [dx / m, dy / m] }; });
+    return { sun, sq, lit, rays, fills: [...new Set(lit.map(e => e.getAttribute("fill")))] };
+  }
+  function causeCheck(p, q, done, no) {
+    const svg = document.createElementNS(SVGNS, "svg"); p.shown = { q, done }; p.draw(svg); p.shown = null;
+    if (/NaN|Infinity|undefined/.test(svg.innerHTML)) no("a broken drawing");
+    const words = [...svg.querySelectorAll("text")].map(t => t.textContent), ch = q.choices.map(c => c[0]);
+    const real = ["Is the Sun up?", "How direct is the sunlight?", "How long is the Sun up?"];   // word for word from U3 p. 3
+    if (new Set(ch).size !== ch.length) no("the same choice twice");
+    if (Object.keys(q.ideas).length) no("a wrong-idea tag (Code.gs doesn't know any for target 1)");
+    if (("T1 L" + q.level + " " + q.kind).length > 60) no("too long for the Sheet");
+    if (q.level === 1) {
+      const gone = real.filter(r => !words.includes(r));
+      if (done ? gone.length : gone.length !== 1 || gone[0] !== ch[q.answer]) no("the missing cause isn't the answer, or isn't filled in after");
+      if (ch.length !== 4 || ch.filter(c => real.includes(c)).length !== 1) no("Step 1 needs exactly one real cause in the choices");
+      const subs = ["Rotation: day and night", "Angle of sunlight:", "Hours of daylight (Unit 4)"];
+      if (!done && words.includes(subs[real.indexOf(ch[q.answer])])) no("the caption gives the answer away");
+    } else {
+      if (ch.length !== 2 || ch.some(c => /How long/.test(c))) no("Step 2 asks about causes 1 and 2 only");
+      const place = [...svg.querySelectorAll("g[data-sky]")].map(g => sunSum(g, "text[data-place]").map(t => t.textContent).join("|"));
+      if (place.length !== 2 || place.some(t => t !== "Near the equator")) no("both pictures need the same place label");
+      const [a, b] = [...svg.querySelectorAll("g[data-sky]")].map(readCard);
+      const d1 = !!a.sun !== !!b.sun, d2 = !!a.sun && !!b.sun && a.lit.length !== b.lit.length;
+      if (d1 === d2 || (d1 ? 0 : 1) !== q.answer) no("not exactly one cause different, or the wrong answer");
+      for (const c of [a, b]) {
+        if (!c.sun) { if (c.sq.length || c.rays.length) no("a night picture shows sunlight or squares"); continue; }
+        const n = c.lit.length, want = n === 2 ? "#F28C28" : n === 4 ? "#FDE3C8" : null;
+        if (!want || c.fills.length !== 1 || c.fills[0] !== want) no("not 2 bright or 4 pale squares");
+        const u = c.rays[0].u, off = c.rays.map(r => -r.x * u[1] + r.y * u[0]).sort((x, y) => x - y);
+        if (c.rays.length !== 3 || c.rays.some(r => Math.abs(r.u[0] - u[0]) + Math.abs(r.u[1] - u[1]) > 1e-6)) no("the beams aren't 3 parallel arrows");
+        if (Math.abs(36 * 2 / Math.abs(u[1]) - 36 * n) > 0.5) no("the squares don't match the angle");
+        const mid = c.lit.reduce((t, e) => t + num(e, "x") + 18, 0) / n;
+        c.dist = Math.hypot(num(c.sun, "cx") - mid, num(c.sun, "cy") - num(c.lit[0], "y")); c.gap = off[1] - off[0];
+      }
+      if (d2 && (Math.abs(a.dist - b.dist) > 0.5 || Math.abs(a.gap - b.gap) > 0.5)) no("the Suns aren't equally far, or the beams aren't equally wide");
+      if (!done && words.join("|") !== "A|Near the equator|B|Near the equator") no("words on the pictures before the answer");
+    }
+  }
+  // Two flashlights: the NYC answers come from solving for the time; everything else is read off the finished drawing.
+  const CLOCK = [6, 7, 9, null, 15, 17, 18], PAIRS = {}, near2 = (a, b, tol) => Math.abs(a - b) <= tol;
+  function nycTimes(a) {   // the choices closest to the two times NYC's equinox Sun (40.7 N) is a degrees up
+    const c = Math.sin(a * rad) / Math.cos(40.7 * rad); if (c > 1) return [7];
+    const off = Math.acos(c) * 12 / Math.PI;
+    if (a === 1 && (!near2(12 - off, 6, 10 / 60) || !near2(12 + off, 18, 10 / 60))) return null;   // "6 AM" and "6 PM" have to be within 10 minutes
+    return [...new Set([12 - off, 12 + off].map(h => h >= 10.5 && h <= 13.5 ? 3 : CLOCK.map((t, i) => [t === null ? 99 : Math.abs(t - h), i]).sort((x, y) => x[0] - y[0])[0][1]))];
+  }
+  function flashCheck(p, no) {
+    const key = p.angles.slice().sort((a, b) => a - b).join("+"); PAIRS[key] = (PAIRS[key] || 0) + 1;
+    const paint = (f, only) => { const svg = document.createElementNS(SVGNS, "svg"); drawFlash(svg, p.angles, f, only); if (/NaN|Infinity|undefined/.test(svg.innerHTML)) no("a broken flashlight drawing"); return svg; };
+    const svg = paint(null, null), pat = [...svg.querySelectorAll("ellipse")], off = [];
+    if (pat.length !== 2) no("not two patches");
+    p.angles.forEach((a, i) => { const e = pat[i], rx = num(e, "rx"), ry = num(e, "ry"), cx = num(e, "cx");
+      if (!near2(rx / ry * Math.sin(a * rad), 1, 0.001) || ry !== 28) no("a patch isn't 1/sin(angle) times as long as it is wide");
+      off[i] = cx - rx < 40 || cx + rx > 432;
+      const arrows = [...svg.querySelectorAll("line.more")].filter(l => near2(num(l, "y1"), num(e, "cy"), 1) && num(l, "x1") < 470);
+      if (off[i] !== !!e.getAttribute("clip-path") || arrows.length !== (off[i] ? 2 : 0)) no("a patch that runs off the paper isn't cut there with an arrow at each end, or one that fits is");
+      if (off[i] && (num(e, "fill-opacity") > 0.15 || !arrows.some(l => num(l, "x2") < 40) || !arrows.some(l => num(l, "x2") > 432))) no("the 1° patch isn't very pale, or its arrows don't point off the paper"); });
+    p.angles.forEach((a, i) => { if (a !== 1) return;   // the 1-degree side view
+      const g = svg.querySelector("g.flashlight"), py = (i ? 305 : 20) + 232 - 2.5, m = /translate\(([\d.]+),([\d.]+)\) rotate\(([\d.]+)\)/.exec(g ? g.getAttribute("transform") : "");
+      const bm = svg.querySelector("polygon.beam"), lit = svg.querySelector("rect.lit");
+      if (!m || !bm || !lit) { no("no 1° side view"); return; }
+      const q = bm.getAttribute("points").split(" ").map(t => t.split(",").map(Number)), slope = (q[1][1] - q[0][1]) / (q[1][0] - q[0][0]), t = +m[3] * rad;
+      const corners = [[-78, -17], [-78, 17], [-14, 17]].concat(g.querySelector("polygon").getAttribute("points").split(" ").map(c => c.split(",").map(Number)));
+      if (corners.some(([x, y]) => +m[2] + x * Math.sin(t) + y * Math.cos(t) > py)) no("the 1° flashlight goes through the paper");
+      if (+m[3] !== 1 || !near2(slope, Math.tan(rad), 1e-3) || !near2(Math.hypot(q[0][0] - q[4][0], q[0][1] - q[4][1]), 40, 0.1) || q.some(c => c[1] > py + 0.01)) no("the 1° beam isn't tilted 1°, isn't as wide as the others, or goes under the paper");
+      if (!near2((py - q[4][1]) / Math.tan(rad), q[3][0] - q[4][0], 1.5) || !near2(num(lit, "x"), q[3][0], 0.1) || num(lit, "x") + num(lit, "width") < 879) no("the lit paper doesn't start where the beam lands and run to the edge");
+      if (![...svg.querySelectorAll("line.more")].some(l => num(l, "x2") > 880)) no("no arrow where the side view's light keeps going");
+      const lab = [...svg.querySelectorAll("text")].find(e => e.textContent === "1°"); if (!lab || num(lab, "y") - 16 < py + 10 || num(lab, "y") > 578) no("the 1° label is on the paper or off the picture"); });
+    for (const q of p.questions) {
+      const words = [q.text, q.hint, q.hint2, q.reason].join(" ");
+      if (/6:05|5:55/.test(words)) no("6:05 or 5:55 in the words");
+      if (/count|how many squares/i.test(words) && off.some(x => x) && q.nycAngle === undefined) no("asks students to count squares that are off the paper");
+      if (q.nycAngle === undefined) { const w = /more/.test(q.text) ? Math.max(...p.angles) : Math.min(...p.angles);
+        if (p.angles[q.answer] !== w) no("the wrong flashlight is the answer"); continue; }
+      const want = nycTimes(q.nycAngle);
+      if (!want || want.join() !== q.multi.join() || q.nycAngle !== p.angles[q.flash - 1]) no("the NYC times don't match the formula");
+      const all = paint(q.flash, q.flash), said = [...all.querySelectorAll("text")].map(e => e.textContent).join(" | "), n = all.querySelectorAll("path.patch").length;
+      if (/6:05|5:55|6:00/.test(said) || (q.nycAngle === 1) !== /6 AM and 6 PM/.test(said)) no("the answer's sky doesn't say 6 AM and 6 PM for 1° (and only for 1°)");
+      if (n !== 1 || all.querySelectorAll("svg.nycsky polygon.beam").length !== 1 || all.querySelectorAll("svg.nycsky .otherSun").length !== (q.nycAngle === 90 ? 0 : 1)) no("the answer's sky needs one beam and patch, and the other Sun when there are two times");
+    }
+  }
   TABS.forEach((T, tab) => {
+    if (T.soon) { out += `\n== ${tab + 1} ${T.label}: coming soon (no pictures)\n`; return; }
     let fail = 0, bad = 0; const ans = {}, per = {}, tags = {}, why = {};
     const no = (q, m) => { bad++; tbad++; why[m] = (why[m] || 0) + 1; };
     for (let s = 1; s <= 400; s++) {
-      rng = mulberry32(s * 7919 + tab * 1000003); const p = finalize(T.gen());
+      rng = mulberry32(s * 7919 + T.id * 1000003); const p = finalize(T.gen());
       if (!p) { fail++; continue; }
       const cities = p.view ? p.view.pic.cities : [], byL = L => cities.find(c => c.letter === L);
       for (const q of p.questions) {
@@ -1191,6 +1611,8 @@ if (params.get("selftest")) {
         }
         if (q.nycAngle === 90 && Object.keys(q.ideas).length !== 7) no(q, "90° flashlight: not every time tagged overhead");
       }
+      if (p.angles) flashCheck(p, m => no(null, m));
+      if (p.causes) for (const q of p.questions) for (const done of [false, true]) causeCheck(p, q, done, m => no(q, m));
       const svg = document.createElementNS(SVGNS, "svg"); p.draw(svg);
       if (/NaN|Infinity/.test(svg.innerHTML.replace(/data:[^"]*/g, ""))) bad++;
     }
@@ -1231,25 +1653,86 @@ if (params.get("selftest")) {
   ex(rateMsg(2, 2, 2).cls === "match" && rateMsg(1, 1, 2).cls === "match" && rateMsg(1, 0, 2).cls === "match", "rating = what the site sees");
   ex(rateMsg(1, 2, 2).cls === "low", "rating below the site");
   ex(rateMsg(3, 2, 2).cls === "cer" && rateMsg(4, 2, 2).cls === "cer", "rating above what the site can check, site at its top");
+  ex(/especially a streak, on 2 different days/.test(rateMsg(2, 1, 2).text) && !/of 5/.test(rateMsg(2, 1, 2).text), "the review's goal message gives no number that can be wrong");
+  // the sky after an answer: both Suns, and one beam at a time, on the side of the Sun it belongs to
+  [1, 15, 30, 45].forEach(a => { const A = nycSun(a), at = (h, twin) => { const v = document.createElementNS(SVGNS, "svg");
+      paintSky(v, { lat: 40.7, al: (h - 12) * 15 }, { basis: camBasis(0, 24), decl: 0, twin, oneBeam: true, patch: true, angle: true, label: "NYC", title: "", sub: "" }); return v; };
+    [[A.hour, A.twin, -1], [A.twin, A.hour, 1]].forEach(([h, twin, side]) => { const v = at(h, twin), n = c => v.querySelectorAll(c).length, o = v.querySelector(".otherSun");
+      const xs = (v.querySelector(".beam") || { getAttribute: () => "" }).getAttribute("points").split(" ").map(p => +p.split(",")[0]), mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+      ex(n(".beam") === 1 && n(".patch") === 1 && n(".otherSun") === 1 && n('line[marker-end="url(#ahSun)"]') === 1 && n(".angleArc") === 1, a + "\u00b0: one beam, patch, arrow and angle, and both Suns");
+      ex(o && (mid - 220) * side > 0 && (+o.getAttribute("cx") - 220) * side < 0, a + "\u00b0: the beam is on the wrong side"); }); });
+  ex(labClock(nycSun(1).hour) === "6:05 AM" && labClock(6) === "6:00 AM" && labClock(9.25) === "9:15 AM" && sunHeight(41, 0, nycSun(1).hour) > HORIZON, "a 1\u00b0 answer opens the sky at 6:05 AM, with a patch");
   ex(rateMsg(2, 1, 2).cls === "high" && rateMsg(4, 1.5, 2).cls === "high", "rating above the site, more to practice here");
   // review length, week days, planning
-  // review goal: 3 days only when every unlocked target is at the site's top level (lesson 1 = target 5; 1+2 = targets 4, 5, 8)
+  // review goal: 3 days only when every unlocked target is at the site's top level (Directions = target 5; + One city = targets 4, 5, 8)
+  const DIR = placeOf(0), ONE = placeOf(1), FLASH = placeOf(3)
   const lv2 = { log: [R(10, 2), R(10, 2), R(12, 2), R(12, 2)] }, lv1 = { log: two1 };
   ex(RV_N === 10, "every review is 10 questions");
-  ex(reviewGoal({}, [], 13) === 5 && reviewGoal({}, [0], 13) === 5, "nothing at the top yet = 5 days");
-  ex(reviewGoal({ 5: lv2 }, [0], 13) === 3, "lesson 1's only target at Developing = 3 days");
-  ex(reviewGoal({ 5: lv2, 4: lv2 }, [0, 1], 13) === 5, "one unlocked target (8) not tried = 5 days");
-  ex(reviewGoal({ 5: lv2, 4: lv2, 8: lv2 }, [0, 1], 13) === 3, "every unlocked target at Developing = 3 days");
-  ex(reviewGoal({ 5: lv2, 4: lv2, 8: lv1 }, [0, 1], 13) === 5, "one unlocked target below = 5 days");
-  ex(reviewGoal({ 5: lv2 }, [0], 40) === 5, "a stale top level = 5 days");
-  ex(reviewGoal({ 5: { log: lv2.log.concat([W(13, 2), W(13, 2), W(13, 2)]) } }, [0], 13) === 5, "a slipped top level = 5 days");
-  ex(reviewGoal({ 5: lv2, 9: lv1 }, [0], 13) === 3, "a target from a lesson not finished yet doesn't count");
+  ex(reviewGoal({}, [], 13) === 5 && reviewGoal({}, [DIR], 13) === 5, "nothing at the top yet = 5 days");
+  ex(reviewGoal({ 5: lv2 }, [DIR], 13) === 3, "Directions' only target at Developing = 3 days");
+  ex(reviewGoal({ 5: lv2, 4: lv2 }, [DIR, ONE], 13) === 5, "one unlocked target (8) not tried = 5 days");
+  ex(reviewGoal({ 5: lv2, 4: lv2, 8: lv2 }, [DIR, ONE], 13) === 3, "every unlocked target at Developing = 3 days");
+  ex(reviewGoal({ 5: lv2, 4: lv2, 8: lv1 }, [DIR, ONE], 13) === 5, "one unlocked target below = 5 days");
+  ex(reviewGoal({ 5: lv2 }, [DIR], 40) === 5, "a stale top level = 5 days");
+  ex(reviewGoal({ 5: { log: lv2.log.concat([W(13, 2), W(13, 2), W(13, 2)]) } }, [DIR], 13) === 5, "a slipped top level = 5 days");
+  ex(reviewGoal({ 5: lv2, 9: lv1 }, [DIR], 13) === 3, "a target from a lesson not finished yet doesn't count");
   // lessons unlock in order
-  ex(lessonOpen({}, 0) && !lessonOpen({}, 1) && !lessonOpen({}, 5), "only lesson 1 is open at the start");
-  ex(lessonOpen({ 0: 20000 }, 1) && !lessonOpen({ 0: 20000 }, 2), "finishing lesson 1 opens lesson 2 only");
-  ex(lessonOpen({ 0: 1 }, 1), "a tab met before 2026-11-29 counts as finished");
+  ex(TABS.every((t, i) => lessonOpen({}, i) === (i === 0)), "only lesson 1 is open at the start");
+  ex(TABS.every((t, i) => lessonOpen({ 6: 20000 }, i) === (i === 0 || i === DIR)), "finishing Lesson 1 opens Lesson 3 (Directions) and nothing else");
+  ex(lessonOpen({ 0: 1 }, ONE) && lessonDone({ 0: 1 }, DIR), "a tab met before 2026-11-29 counts as finished");
   ex(lessonOpen({}, 4, true), "the teacher's ?key=1 opens every lesson");
-  ex(!reviewOpen({}) && !reviewOpen({ 0: 1, 1: 1, 2: 1 }) && reviewOpen({ 0: 1, 1: 1, 2: 1, 3: 1 }), "the daily review opens after Lesson 4, not before");
+  ex(!reviewOpen({}) && !reviewOpen({ 6: 1, 0: 1, 1: 1, 2: 1 }) && reviewOpen({ 6: 1, 0: 1, 1: 1, 2: 1, 3: 1 }), "the daily review opens after Two flashlights, not before");
+  ex(REVIEW_AFTER === 6 && REVIEW_NEEDS === 5 && TABS[REVIEW_AFTER - 1].label === "Two flashlights", "the review's lesson is Two flashlights, now Lesson 6, with 5 lessons to do");
+  // saved progress from before The three causes was added (2026-11-30): the saved numbers still mean the same lessons
+  const OLD = ["Directions", "One city", "Who's next?", "Two flashlights", "Same latitude", "Same longitude"];
+  ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5" && new Set(TABS.map(t => t.id)).size === TABS.length, "the lesson ids, in lesson order, each used once");
+  ex(OLD.every((name, id) => TABS[placeOf(id)].label === name), "each old saved number is still its own lesson");
+  ex(OLD.every((name, id) => metPlaces({ [id]: 20000 }).map(i => TABS[i].label).join() === name), "a finished lesson still counts as the same lesson");
+  for (let n = 0; n <= 6; n++) {   // every old student: lessons 1..n finished; the old page had n + 1 of them open
+    const met = {}; for (let k = 0; k < n; k++) met[k] = 20000;
+    if (n) ex(OLD.slice(0, n + 1).every((name, id) => lessonOpen(met, placeOf(id))), `old lessons 1-${n} finished: nothing that was open is locked`);
+    ex(reviewOpen(met) === n >= 4, `old lessons 1-${n} finished: the review is ${n >= 4 ? "still open" : "not open yet"}`);
+    ex(!lessonDone(met, 0), "The three causes isn't marked done for them");
+  }
+  ex(lessonOpen({}, DIR, false, { 0: { tour: 1, pics: 2 } }) && !lessonOpen({}, ONE, false, { 0: { tour: 1, pics: 2 } }), "a lesson already started stays open, and only that one");
+  { // the coming-soon placeholder (Lesson 2)
+    const P = placeOf(7), all = { 6: 1, 7: 1, 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 };
+    ex(P === 1 && TABS[P].soon === 3 && !TABS[P].gen, "Lesson 2 is the Rotation vs. revolution placeholder");
+    ex(!lessonOpen(all, P, true, { 7: { tour: 1, pics: 1 } }, [7]), "it never opens, not even with ?key=1 or if it were somehow saved");
+    ex(!lessonDone(all, P) && !metPlaces(all).includes(P) && metPlaces(all).length === 7, "it's never finished and never in the review");
+    ex(!openIds(all, {}, []).includes(7), "it's never saved as open");
+    ex(generate(P, 5) === null && !tabTargets()[P].length && unlocksIn(3) === -1, "no pictures, no targets, and target 3 doesn't start in it yet");
+    ex(stepLive(0, 1) === DIR && stepLive(DIR, -1) === 0 && stepLive(TABS.length - 1, 1) === null && stepLive(0, -1) === null, "next and previous lessons skip over it");
+    ex(unlockedTargets([0]).join() === "1" && reviewGoal({ 1: lv2 }, metPlaces({ 6: 1 }), 13) === 3, "it doesn't affect the unlocked targets or the review goal");
+    const soonPlan = planReview(metPlaces(all), {}, 20000, 10, mulberry32(3), null);
+    ex(soonPlan.length && soonPlan.every(p => live(p.tab)), "the review never picks it");
+    // Later changes, tried on every way of being partway through: turn Lesson 2 on; put a new lesson in the middle; add one at
+    // the end. Nothing saved changes, every lesson that was open stays open, and the review stays open if it was.
+    const ORDER = [6, 0, 1, 2, 3, 4, 5], cases = [];
+    for (let n = 0; n <= 7; n++) { const met = {}; ORDER.slice(0, n).forEach(id => met[id] = 20000);
+      cases.push({ met, ls: {} });   // finished n; the next one is open but not started
+      if (n < 7) cases.push({ met, ls: { [ORDER[n]]: { tour: 1, pics: 1 } } }); }   // ...or started
+    for (let n = 1; n <= 6; n++) { const met = {}; for (let k = 0; k < n; k++) met[k] = 20000; cases.push({ met, ls: {} }); }   // from the old page
+    const snap = cases.map(c => { const op = openIds(c.met, c.ls, []); return { c: Object.assign(c, { op }), json: JSON.stringify(c), names: metPlaces(c.met).map(i => TABS[i].label).join(), rv: reviewOpen(c.met) }; });
+    const keep = TABS.slice(), ph = Object.assign({}, TABS[P]), NEW = { id: 8, label: "A later lesson", gen: genCauses };
+    const tryIt = (name, change) => {
+      change();
+      snap.forEach(S => { const c = S.c;
+        ex(JSON.stringify(c) === S.json && metPlaces(c.met).map(i => TABS[i].label).join() === S.names, `${name}: saved progress is the same`);
+        ex(c.op.every(id => lessonOpen(c.met, placeOf(id), false, c.ls, c.op)), `${name}: nothing that was open is locked (met ${Object.keys(c.met)}, ls ${Object.keys(c.ls)})`);
+        ex(reviewOpen(c.met) === S.rv, `${name}: the review didn't open or close`); });
+    };
+    tryIt("Lesson 2 turned on", () => { delete TABS[P].soon; TABS[P].gen = genCauses; });
+    ex(lessonOpen({ 6: 1 }, P) && !lessonOpen({ 6: 1 }, DIR) && lessonOpen({ 6: 1, 7: 1 }, DIR), "Lesson 2 turned on: a new student does it before Directions");
+    tryIt("and a lesson added in the middle", () => TABS.splice(placeOf(3) + 1, 0, NEW));
+    TABS.splice(0, TABS.length, ...keep); delete TABS[P].gen; Object.assign(TABS[P], ph);
+    tryIt("a lesson added at the end", () => TABS.push(NEW));
+    TABS.splice(0, TABS.length, ...keep);
+    ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5" && TABS[P].soon === 3 && !TABS[P].gen, "the list is back as it was"); }
+  { let same = true;   // a picture's number must give the picture it gave before (seeded by the old number: Two flashlights = 3)
+    for (let k = 1; k <= 12; k++) { rng = mulberry32(k * 7919 + 3 * 1000003); const was = genFlash(), now = generate(FLASH, k);
+      if (was.angles.join() !== now.angles.join() || was.questions.map(q => q.text).join() !== now.questions.map(q => q.text).join()) same = false; }
+    ex(same, "a picture number still gives the same picture"); }
   ex(reviewOpen({}, true), "the teacher's ?key=1 opens the daily review");
   { const LL = (ok, lv) => ({ d: 10, lv, ok });
     const lg = [LL(true, 1), LL(false, 1), LL(true, 1), LL(true, 1), LL(true, 2), LL(false, 2), LL(true, 1)];
@@ -1260,10 +1743,10 @@ if (params.get("selftest")) {
     ex(stepStats(many, 1).right === 10 && stepStats(many, 1).of === 10 && stepStats(many, 1).streak === 11, "only the last 10 counted; the streak can run past 10");
     ex(stepStats([], 2).of === 0 && stepStats([], 2).streak === 0, "nothing tried"); }
   ex(INTRO.every(S => !S.el || document.getElementById(S.el)), "every intro step points at a part of the page that exists");
-  ex(unlocksIn(5) === 0 && unlocksIn(4) === 1 && unlocksIn(8) === 1 && unlocksIn(9) === 3, "targets unlock in lessons 1, 2, 2 and 4");
+  ex(unlocksIn(1) === 0 && unlocksIn(5) === 2 && unlocksIn(4) === 3 && unlocksIn(8) === 3 && unlocksIn(9) === 5, "targets 1, 5, 4, 8 and 9 unlock in lessons 1, 3, 4, 4 and 6");
   { // targeted practice: every site target has Step 1 and Step 2 questions to drill, and a drill picture keeps only those
     let r = 7; const rand = () => (r = (r * 16807) % 2147483647) / 2147483647;
-    Object.keys(TARGETS).forEach(k => [1, 2].forEach(n => { const p = drillPicture(k, n, rand, [0, 1, 2, 3, 4, 5]);
+    Object.keys(TARGETS).forEach(k => [1, 2].forEach(n => { const p = drillPicture(k, n, rand, TABS.map((t, i) => i).filter(live));
       ex(p && p.questions.length && p.questions.every(q => String(q.target) === k && q.level === n), `a Target ${k} Step ${n} drill picture`); })); }
   ex(stepWeak([1, 2, 3].map(d => ({ d, lv: 2, ok: false })), 2) && !stepWeak([1, 2, 3].map(d => ({ d, lv: 2, ok: false })), 1), "weak: under 6 of 10 at that step only");
   ex(!stepWeak([{ d: 1, lv: 1, ok: false }, { d: 1, lv: 1, ok: false }], 1), "weak needs at least 3 tried");
@@ -1272,16 +1755,97 @@ if (params.get("selftest")) {
   ex(weekStart(mon) === mon && weekStart(mon + 6) === mon && weekStart(mon + 7) === mon + 7, "weeks run Monday to Sunday");
   ex(weekDays([mon - 1, mon, mon + 2, mon + 2], mon + 3).join() === "true,false,true,false,false,false,false", "this week's review days only, each once");
   let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const plan = planReview([1, 3], {}, mon, 10, rand, null), nq = plan.reduce((s, p) => s + p.questions.length, 0);
-  ex(plan.length && plan.every(p => p.tab === 1 || p.tab === 3), "the review only uses tabs the student has met");
+  const plan = planReview([ONE, FLASH], {}, mon, 10, rand, null), nq = plan.reduce((s, p) => s + p.questions.length, 0);
+  ex(plan.length && plan.every(p => p.tab === ONE || p.tab === FLASH), "the review only uses tabs the student has met");
   ex(nq >= 10 && nq < 10 + 4, "the review holds at least its questions, and not much more");
-  ex(planReview([2], {}, mon, 5, rand, null).every(p => p.tab === 2), "one met tab: all from it");
+  ex(planReview([DIR], {}, mon, 5, rand, null).every(p => p.tab === DIR), "one met tab: all from it");
   const tt = tabTargets();
-  ex(tt[3].join() === "9" && tt.every(a => a.length), "each tab's targets known (two flashlights = target 9)");
+  ex(tt[FLASH].join() === "9" && tt[0].join() === "1" && tt.every((a, i) => live(i) ? a.length : !a.length), "each tab's targets known (two flashlights = target 9)");
   ex(tWatch([L(1, 1, false, "spin")]) === null, "one pick of an idea: no watch-out");
   ex(tWatch([L(1, 1, false, "spin"), L(2, 2, false, "spin")]) === "spin", "two picks of an idea: watch out");
   ex(tWatch([L(1, 1, false, "spin"), L(1, 1, false, "screen")]) === null, "two different ideas once each: no watch-out");
   ex(tWatch([L(1, 1, false, "spin"), L(2, 1, false, "spin")].concat(Array.from({ length: 9 }, (_, i) => L(3 + i, 1, true)))) === null, "clears once out of the last 10");
+  ex(Object.keys(PAIRS).sort().join(" ") === "1+15 1+30 1+45 1+90 15+45 15+90 30+45 30+90 45+90", "two flashlights: every pair of the five angles comes up except 15° with 30°");
+  ex(near2(timesLong(1), 57, 0.5) && near2(2 / Math.sin(rad), 115, 0.5) && timesLong(90) === 1 && timesLong(30) === 2, "1° is 57 times as long as 90° (2 squares would be about 115)");
+  ex([[1, "1 degree"], [21, "21 degrees"], [15, "15 degrees"], [90, "90 degrees"]].every(([a, w]) => spoken(`at ${a}°.`) === `at ${w}.`) && spoken("1° light") === "1 degree light", "the voice says 1 degree, and degrees for the rest");
+  { // NYC's sky, from many cameras: undo the perspective using the 8 compass dots, and measure the drawn patch on the ground itself
+    const solve = (A, b) => { const n = b.length, M = A.map((r, i) => r.concat(b[i]));
+      for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; [M[c], M[p]] = [M[p], M[c]];
+        for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; } }
+      return M.map((r, i) => r[n] / r[i]); };
+    const area = h => Math.abs(h.reduce((t, p, i) => { const q = h[(i + 1) % h.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+    const nums = t => (t.match(/-?[\d.]+,-?[\d.]+/g) || []).map(c => c.split(",").map(Number));
+    const R = 0.2 * Math.sqrt(2 / Math.PI), LAT = 40.7, lens = {}, greens = [], tiltG = [];   // the beam's area is 2 squares of 0.2 x 0.2
+    const draw = (hour, a, e, more) => { const svg = document.createElementNS(SVGNS, "svg");
+      paintSky(svg, { lat: LAT, al: (hour - 12) * 15 }, Object.assign({ basis: camBasis(a, e), decl: 0, marks: [6, 8, 10, 12, 14, 16, 18], title: "", sub: "", label: "NYC", patch: true, angle: true }, more)); return svg; };
+    const VIEWS = [[0, 24], [90, 5], [0, 5], [-90, 5], [37, 85], [180, 45], [-130, 12], [250, 60]];
+    for (const hour of [6 + 5.3 / 60, 6.25, 7, 9, 10.5, 12, 15, 17, 17.5, 17.75]) for (const [a, e] of VIEWS) {
+      const svg = draw(hour, a, e), name = `NYC's sky at ${hour.toFixed(2)} from ${a}, ${e}: `, H = (hour - 12) * 15 * rad;
+      // the equinox Sun goes around a circle through due west and the noon point
+      const v = [-Math.sin(H), -Math.sin(LAT * rad) * Math.cos(H), Math.cos(LAT * rad) * Math.cos(H)], s = v[2], ch = Math.sqrt(1 - s * s), ax = [v[0] / ch, v[1] / ch];
+      const paths = svg.querySelectorAll("path.patch"), beam = svg.querySelector("polygon.beam");
+      if (/NaN|Infinity/.test(svg.innerHTML) || paths.length !== 1 || !beam) { ex(false, name + "no patch or beam, or a broken drawing"); continue; }
+      const dots = [...svg.querySelectorAll("circle")].filter(c => num(c, "r") === 3).map(c => [num(c, "cx"), num(c, "cy")]);   // N, NE, E ... NW
+      const gnd = dots.map((d, i) => [Math.sin(i * 45 * rad), Math.cos(i * 45 * rad)]), A = [], b = [];
+      [0, 2, 4, 6].forEach(i => { const [X, Y] = dots[i], [x, y] = gnd[i]; A.push([X, Y, 1, 0, 0, 0, -x * X, -x * Y], [0, 0, 0, X, Y, 1, -y * X, -y * Y]); b.push(x, y); });
+      const k = solve(A, b), back = ([X, Y]) => { const d = k[6] * X + k[7] * Y + 1; return [(k[0] * X + k[1] * Y + k[2]) / d, (k[3] * X + k[4] * Y + k[5]) / d]; };
+      const pts = nums(paths[0].getAttribute("d")).map(back).map(([x, y]) => ({ u: x * ax[0] + y * ax[1], w: -x * ax[1] + y * ax[0], r: Math.hypot(x, y) }));
+      const on = pts.filter(q => near2(q.u * q.u * s * s / R / R + q.w * q.w / R / R, 1, 0.01)), cut = R / s > 0.97;
+      ex(pts.every(q => on.includes(q) || (cut && near2(q.r, 0.97, 0.004) && q.u * q.u * s * s + q.w * q.w < R * R * 1.01)), name + "the patch's edge isn't the real ellipse (or the cut isn't at the edge of the ground)");
+      const ls = on.filter(q => Math.abs(q.u) > 0.5 * Math.min(0.97, R / s)).map(q => Math.abs(q.u) / Math.sqrt(Math.max(1e-9, 1 - q.w * q.w / R / R))).sort((x, y) => x - y);
+      const len = cut ? ls[ls.length >> 1] : Math.max(...pts.map(q => Math.abs(q.u)));
+      ex(near2(len * s / R, 1, cut ? 0.05 : 0.005) && near2(Math.max(...pts.map(q => Math.abs(q.w))), R, 0.002), name + `the patch isn't 1/sin(height) times as long as it is wide (${(len / R).toFixed(2)})`);
+      (lens[hour] = lens[hour] || []).push(len);
+      ex((svg.querySelectorAll("path.more").length > 0) === cut, name + "keeps-going arrows exactly when the patch is cut");
+      // a separate pinhole camera, 3.2 dome-widths from the middle: the beam, angle arc, letters, small Suns and head all have to fit it
+      const ca = Math.cos(a * rad), sa = Math.sin(a * rad), ce = Math.cos(e * rad), se = Math.sin(e * rad), red = [...svg.querySelectorAll("circle")].find(c => num(c, "r") === 7 && c.getAttribute("fill") === "#d7263d");
+      const raw = ([x, y, z]) => { const d = 3.2 - (x * sa * ce + y * ca * ce + z * se); return [(-x * ca + y * sa) / d, (x * sa * se + y * ca * se - z * ce) / d]; };
+      const far = [0, 2, 4, 6].map(i => [dots[i], raw([gnd[i][0], gnd[i][1], 0])]).sort((p, q) => Math.abs(q[1][0]) - Math.abs(p[1][0]))[0], f = (far[0][0] - num(red, "cx")) / far[1][0];
+      const at = p => { const q = raw(p); return [num(red, "cx") + f * q[0], num(red, "cy") + f * q[1]]; }, hit = (p, q, t) => Math.hypot(p[0] - q[0], p[1] - q[1]) < (t || 0.2);
+      ex(f > 0 && dots.every((d, i) => hit(d, at([gnd[i][0], gnd[i][1], 0]))), name + "the compass doesn't fit the camera");
+      const want = [];   // points all over the beam: above the ground, inside the drawing, up to the Sun
+      for (let i = 0; i < 120; i++) { const p = i * 3 * rad, w = R * Math.cos(p), h = R * Math.sin(p), E = Math.sqrt(0.97 * 0.97 - w * w);
+        for (let j = 0; j <= 400; j++) { const t = -1.2 + 2.2 * j / 400, u = -h * s + t * ch, z = h * ch + t * s;
+          if (z >= 0 && u >= -E) want.push(at([ax[0] * u - ax[1] * w, ax[1] * u + ax[0] * w, z])); } }
+      const A1 = area(hull(want)), A2 = area(nums(beam.getAttribute("points"))), both = area(hull(want.concat(nums(beam.getAttribute("points")))));
+      ex(near2(A2 / A1, 1, 0.03) && near2(both / A1, 1, 0.03), name + "the beam isn't the real round beam");
+      const arc = nums(svg.querySelector("polyline.angleArc").getAttribute("points"));
+      ex(hit(arc[0], at([ax[0] * 0.42, ax[1] * 0.42, 0])) && hit(arc[arc.length - 1], at(v.map(x => x * 0.42))), name + "the angle arc doesn't go from the ground to the sunlight");
+      const letters = ["N", "E", "S", "W"].map(L => [...svg.querySelectorAll("text")].find(t => t.textContent === L));
+      ex(letters.every((t, i) => { const q = at([Math.sin(i * 90 * rad) * 1.24, Math.cos(i * 90 * rad) * 1.24, 0]), x = num(t, "x"), y = num(t, "y") - 6;
+        return near2(y, q[1], 0.2) && (near2(x, q[0], 0.2) || (near2(x, num(red, "cx"), 30.5) && near2(q[0], num(red, "cx"), 24.5))) && x > 5 && x < 435 && y > 12 && y < 298; }), name + "N, E, S or W is in the wrong place or off the picture");
+      ex([...svg.querySelectorAll("circle")].some(c => num(c, "r") === 15 && hit([num(c, "cx"), num(c, "cy")], at(v))), name + "the Sun is in the wrong place");
+      const ray = [...svg.querySelectorAll("line")].find(l => l.getAttribute("marker-end")), tip = at(v.map(x => x * 0.14));
+      ex(hit([num(ray, "x1"), num(ray, "y1")], at(v)) && hit([num(ray, "x2"), num(ray, "y2")], tip), name + "the sunlight arrow doesn't run down the middle of the beam");
+      if (a === 0 && e === 24 && hour <= 12) greens.push(+/,(\d+),/.exec(paths[0].getAttribute("fill"))[1]);
+      ex([...svg.querySelectorAll("circle")].some(c => c.getAttribute("stroke") === "#222" && hit([num(c, "cx"), num(c, "cy")], at([0, 0, 0.46]))), name + "the stick figure is in the wrong place");
+      ex(hour === 9 ? [...svg.querySelectorAll("circle")].some(c => num(c, "r") === 7 && hit([num(c, "cx"), num(c, "cy")], at([0, -Math.sin(LAT * rad), Math.cos(LAT * rad)]))) : true, name + "the noon mark is off the Sun's path");
+    }
+    for (const a of [90, 45, 30, 15, 1]) {   // the tutorial's 3D flashlight, measured on its own grid
+      const svg = document.createElementNS(SVGNS, "svg"), name = `the 3D flashlight at ${a}°: `, s = Math.sin(a * rad), r = Math.sqrt(2 / Math.PI), A = [], b = []; drawTilt(svg, a);
+      const box = nums(svg.querySelector("polygon.tiltGrid").getAttribute("points"));
+      [[-8, -3], [8, -3], [8, 3], [-8, 3]].forEach(([x, y], i) => { const [X, Y] = box[i]; A.push([X, Y, 1, 0, 0, 0, -x * X, -x * Y], [0, 0, 0, X, Y, 1, -y * X, -y * Y]); b.push(x, y); });
+      const k = solve(A, b), pts = nums(svg.querySelector("path.patch").getAttribute("d")).map(([X, Y]) => { const d = k[6] * X + k[7] * Y + 1; return [(k[0] * X + k[1] * Y + k[2]) / d, (k[3] * X + k[4] * Y + k[5]) / d]; });
+      const lo = Math.min(...pts.map(q => q[0])), mid = lo + r / s, on = pts.filter(([x, y]) => near2((x - mid) ** 2 * s * s / r / r + y * y / r / r, 1, 0.01)), T = tiltShape(a), tan = Math.tan(a * rad);
+      ex(!/NaN|Infinity/.test(svg.innerHTML) && on.length > 20 && pts.every(q => on.includes(q) || (a === 1 && near2(q[0], 8, 0.01))), name + "the patch isn't 1/sin(angle) times as long as it is wide");
+      ex((svg.querySelectorAll("path.more").length === 1) === (a === 1) && /keeps going/.test(svg.textContent) === (a === 1), name + "marked as running off the grid only at 1°");
+      ex(near2(T.lens[0] + (a === 90 ? 0 : T.lens[2] / tan), mid, 0.05), name + "the patch isn't where the beam points");
+      ex(T.lens[2] - r * Math.cos(a * rad) > 0 && [0.6, TILT_BACK].every(d => T.lens[2] + d * s - 0.62 * Math.cos(a * rad) > 0), name + "the flashlight goes through the grid");
+      tiltG.push(+/,(\d+),/.exec(svg.querySelector("path.patch").getAttribute("fill"))[1]);
+    }
+    ex(tiltG.every((g, i) => !i || g > tiltG[i - 1]), "the 3D flashlight's patch gets paler at each smaller angle");
+    ex(greens.length === 6 && greens.every((g, i) => !i || g < greens[i - 1]) && greens[0] > 230, "the patch is palest near sunrise and strongest at noon");
+    ex(Object.values(lens).every(l => l.length === VIEWS.length && Math.max(...l) / Math.min(...l) < 1.06), "the patch's real length doesn't change with the camera");
+    for (const hour of [0, 3, 5.75, 18.25, 22]) ex(!draw(hour, 0, 24).querySelector(".patch, .beam, .more, .angleArc"), `no beam or patch at night (${hour})`);
+    for (const hour of [6, 18, 6 - 1e-9, 6 + 1e-9, 18 - 1e-9, 18 + 1e-9]) { const g = draw(hour, 0, 24);
+      ex(!g.querySelector(".patch, .beam, .more, .angleArc") && !/NaN|Infinity/.test(g.innerHTML) && [...g.querySelectorAll("circle")].some(c => num(c, "r") === 15), "at 6:00 the Sun is on the horizon, with no beam and no flicker");
+      const sv = sideView(sunHeight(41, 0, hour), "x"); ex(/0°/.test(sv.textContent) && !/below/.test(sv.textContent) && !/NaN/.test(sv.innerHTML), "the side view at 6:00 says 0°, not below the horizon"); }
+    { const g = document.createElementNS(SVGNS, "svg"); paintSky(g, { lat: LAT, al: -30 }, { basis: camBasis(0, 24), decl: 0, title: "", sub: "", label: "" });
+      ex(!g.querySelector(".patch, .beam, .more, .angleArc"), "the beam and patch are off unless a sky asks for them"); }
+    let cam = { a: 0, e: 24 }, low = 99, high = -99; const moves = [[0, -500], [300, 9], [-900, 2000], [5, -3], [0, -1000]];
+    for (const [x, y] of moves) { cam = turnSky(cam, x, y); low = Math.min(low, cam.e); high = Math.max(high, cam.e); }
+    ex(low === 5 && high === 85 && camBasis(0, low).C[2] > 0 && near2(turnSky({ a: 10, e: 30 }, 20, 10).a, 20, 1e-9) && near2(turnSky({ a: 10, e: 30 }, 20, 10).e, 34, 1e-9), "the sky camera stays between 5° and 85° up, never below the horizon");
+    ex(SKY_VIEW.a === 0 && SKY_VIEW.e === 24, "the starting view is the same as before"); }
   out = `targets checks: ${tbad} broken · level rules: ${lb.length} broken${lb.length ? "\n   ✗ " + lb.join("\n   ✗ ") : ""}\n` + out;
   document.body.innerHTML = "<pre id='st'></pre>"; document.getElementById("st").textContent = out; document.title = "selftest done";
   return;
@@ -1289,7 +1853,7 @@ if (params.get("selftest")) {
 
 // ---------- page ----------
 const $ = id => document.getElementById(id);
-const st = { tab: 0, prob: null, qi: 0, tries: 0, done: false, wrong: [], shown: null, fb: null, right: 0, total: 0, firstIdea: null };
+const st = { tab: placeOf(0), prob: null, qi: 0, tries: 0, done: false, wrong: [], shown: null, fb: null, right: 0, total: 0, firstIdea: null };
 
 // ---------- results: the student's targets, and the queue for the teacher's Sheet ----------
 let T = store.get(TKEY, { updated: 0, t: {}, cur: { n: 0, right: 0 } });
@@ -1374,7 +1938,7 @@ function drawTargets() {
   box.innerHTML = Object.keys(P3_TARGETS).map(k => {
     const name = `<b>Target ${k}</b> ${P3_TARGETS[k]}`;
     if (!TARGETS[k]) return `<div class="tgt locked"><div class="tgtHead"><span class="tname">${name}</span></div>` +
-      `<div>${BONUS[k] ? "⭐ Bonus (not on the practical): practice coming soon." : "Practice coming soon."}</div></div>`;
+      `<div>${BONUS[k] ? "⭐ Bonus (not on the practical): practice coming soon." : `Practice coming soon${TABS.some(t => t.soon === +k) ? ` (Lesson ${TABS.findIndex(t => t.soon === +k) + 1})` : ""}.`}</div></div>`;
     const log = T.t[k] ? T.t[k].log : [], lv = tLevel(log, day), w = tWatch(log), ul = unlocksIn(k), locked = !log.length && !open.includes(k);
     if (locked) return `<div class="tgt locked"><div class="tgtHead"><span class="tname">${name}</span></div>` +
       `<div>🔒 Starts in Lesson ${ul + 1}: ${TABS[ul].label}.</div></div>`;
@@ -1396,7 +1960,8 @@ function drawTargets() {
 // ---------- the homework box and the daily review (Adam, 2026-11-29) ----------
 const HW_ON = ONLINE || !!params.get("hw");   // the school page; ?hw=1 shows it on a copy, for testing
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const metTabs = () => Object.keys(T.met || {}).map(Number).filter(i => i >= 0 && i < TABS.length).sort();
+const metTabs = () => metPlaces(T.met);
+const canOpen = i => lessonOpen(T.met, i, KEY, runs(), T.op);
 function todayRv() { const d = today(); return T.rv && T.rv.d === d ? T.rv : null; }
 function drawHomework() {
   const box = $("hw"); if (!HW_ON) { box.hidden = true; return; }
@@ -1413,7 +1978,7 @@ function reviewRow() {   // homework track 1: the daily review (practice questio
   const nDone = TABS.slice(0, REVIEW_AFTER).filter((t, i) => lessonDone(T.met, i)).length;
   if (!reviewOpen(T.met, KEY))
     return `<div class="hwRow"><div class="hwTop"><h3>Practice questions: the daily review</h3><span>It starts after <b>Lesson ${REVIEW_AFTER}: ${TABS[REVIEW_AFTER - 1].label}</b>.</span></div>` +
-      `<div style="margin-top:6px">Lessons done: <b>${nDone} of ${REVIEW_AFTER}</b>. Start with the next lesson below.</div></div>`;
+      `<div style="margin-top:6px">Lessons done: <b>${nDone} of ${REVIEW_NEEDS}</b>. Start with the next lesson below.</div></div>`;
   const status = doneToday ? (rv && !rv.done && rv.extra ? `Extra practice: ${Math.min(rv.n, rv.N)} of ${rv.N}` : "Today's review: done ✓")
     : rv && rv.n ? `Today's review: ${Math.min(rv.n, rv.N)} of ${rv.N} questions` : `Today's review: ${N} questions`;
   const btn = !met.length ? `<span><b>First: finish Lesson 1 below.</b> Then your daily review starts.</span>`
@@ -1490,7 +2055,7 @@ function endReview() {
 // Tapped from a Step box on Home. Counts toward levels and streaks, not toward the daily review's homework days.
 const DRILL_N = 5;
 function drillTabs(k, met) { const tt = tabTargets(), has = i => tt[i].includes(String(k));   // finished lessons first, else open ones
-  const done = met.filter(has); return done.length ? done : TABS.map((t, i) => i).filter(i => has(i) && lessonOpen(T.met, i, KEY)); }
+  const done = met.filter(has); return done.length ? done : TABS.map((t, i) => i).filter(i => has(i) && canOpen(i)); }
 function drillPicture(k, n, rand, met) {   // a picture with only its questions on target k at step n, or null
   const tabs = drillTabs(k, met); if (!tabs.length) return null;
   for (let tries = 0; tries < 80; tries++) {
@@ -1527,7 +2092,7 @@ if (params.get("clean")) document.body.classList.add("clean");
 
 // ---------- views: Home, a lesson, the daily review (Adam, 2026-11-29) ----------
 const KEY = !!params.get("key");   // the teacher's view: every lesson open
-function saveT() { T.updated = Date.now(); store.set(TKEY, T); dirty = true; syncSoon(); }
+function saveT() { T.op = openIds(T.met, runs(), T.op); T.updated = Date.now(); store.set(TKEY, T); dirty = true; syncSoon(); }
 function showView(v) {
   st.view = v; stopSpeech();
   ["home", "lesson", "review"].forEach(x => document.body.classList.toggle("view-" + x, x === v));
@@ -1544,7 +2109,7 @@ function goHome() {
 function drawWhere() {
   const w = $("where");
   if (st.view === "lesson" && st.lesson != null) {
-    const i = st.lesson, run = runs()[i] || null, step = (on, ok, t) => `<span class="step${on ? " on" : ""}${ok ? " ok" : ""}">${ok ? "✓ " : ""}${t}</span>`;
+    const i = st.lesson, run = runs()[idAt(i)] || null, step = (on, ok, t) => `<span class="step${on ? " on" : ""}${ok ? " ok" : ""}">${ok ? "✓ " : ""}${t}</span>`;
     w.innerHTML = `<b>Lesson ${i + 1}: ${TABS[i].label}</b> · ` + (!run ? (st.more ? "extra practice" : lessonDone(T.met, i) ? "✓ done" : "")
       : step(!run.tour, run.tour, "Tutorial") + " → " + Array.from({ length: LESSON_PICS }, (_, j) => step(run.tour && run.pics === j, run.pics > j, `Picture ${j + 1}`)).join(" · "));
   } else if (st.drill) w.innerHTML = `<b>Practice: Target ${st.drill.k} · ${TARGETS[st.drill.k]} · Step ${st.drill.n}</b>`;
@@ -1553,8 +2118,9 @@ function drawWhere() {
 function drawLessons() {
   const tt = tabTargets();
   $("lessons").innerHTML = TABS.map((t, i) => {
-    const done = lessonDone(T.met, i), open = lessonOpen(T.met, i, KEY), run = runs()[i] || null;
-    const state = run ? `In progress: ${run.tour ? `picture ${run.pics + 1} of ${LESSON_PICS}` : "tutorial"}` : done ? "✓ Done" : open ? "▶ Up next" : `🔒 Finish Lesson ${i} first`;
+    if (t.soon) return `<div class="lesson locked"><div><b>Lesson ${i + 1}</b> ${t.label}<small>Target ${t.soon}</small></div><span class="lstate">Coming soon</span></div>`;
+    const done = lessonDone(T.met, i), open = canOpen(i), run = runs()[idAt(i)] || null;
+    const state = run ? `In progress: ${run.tour ? `picture ${run.pics + 1} of ${LESSON_PICS}` : "tutorial"}` : done ? "✓ Done" : open ? "▶ Up next" : `🔒 Finish Lesson ${stepLive(i, -1) + 1} first`;
     const label = run ? "Keep going →" : done ? "Redo" : "Start →";
     return `<div class="lesson ${run || (open && !done) ? "open" : done ? "done" : "locked"}"><div><b>Lesson ${i + 1}</b> ${t.label}` +
       `<small>Target${tt[i].length > 1 ? "s" : ""} ${tt[i].slice().sort((a, b) => a - b).join(", ")} · ${t.st}</small></div><span class="lstate">${state}</span>` +
@@ -1563,35 +2129,37 @@ function drawLessons() {
   $("lessons").querySelectorAll("button").forEach(b => b.onclick = () => startLesson(+b.dataset.l));
 }
 function startLesson(i, more) {
-  if (!lessonOpen(T.met, i, KEY)) return goHome();
+  if (!canOpen(i)) return goHome();
   endTour(); rvScreenOff(); st.review = false; st.drill = null;
   st.tab = i; st.lesson = i; st.more = !!more;
-  if (!more && !runs()[i]) { runs()[i] = { tour: 0, pics: 0 }; saveT(); }
+  if (!more && !runs()[idAt(i)]) { runs()[idAt(i)] = { tour: 0, pics: 0 }; saveT(); }
   showView("lesson");
   newPicture();
-  if (!more && !runs()[i].tour && TOURS[i]) startTour();
-  else if (!more && !runs()[i].tour) lessonTourDone();
+  if (!more && !runs()[idAt(i)].tour && TOURS[idAt(i)]) startTour();
+  else if (!more && !runs()[idAt(i)].tour) lessonTourDone();
 }
-// T.ls: { lesson: { tour: 1 once the tutorial is done, pics: practice pictures done } } for each lesson in progress
+// T.ls: { lesson id: { tour: 1 once the tutorial is done, pics: practice pictures done } } for each lesson in progress
 function runs() { if (!T.ls || typeof T.ls !== "object" || "i" in T.ls) T.ls = {}; return T.ls; }
-function lessonRun() { return st.lesson != null && !st.more ? runs()[st.lesson] || null : null; }
+function lessonRun() { return st.lesson != null && !st.more ? runs()[idAt(st.lesson)] || null : null; }
 function lessonTourDone() { const run = lessonRun(); if (run && !run.tour) { run.tour = 1; saveT(); drawWhere(); } }
 function lessonPictureDone() {   // the last question of a lesson picture was answered
   const run = lessonRun(); run.pics++; saveT();
   if (run.pics < LESSON_PICS) { newPicture(); drawWhere(); return; }
-  const i = st.lesson, first = !lessonDone(T.met, i), nxt = i + 1 < TABS.length ? i + 1 : null;
-  T.met = T.met || {}; if (!T.met[i]) T.met[i] = today();
-  delete runs()[i]; saveT(); drawTargets(); drawHomework();
+  const i = st.lesson, first = !lessonDone(T.met, i), nxt = stepLive(i, 1), had = nxt != null && canOpen(nxt);
+  T.met = T.met || {}; if (!T.met[idAt(i)]) T.met[idAt(i)] = today();
+  delete runs()[idAt(i)]; saveT();
+  // a student who did later lessons before this one was added goes on to the first one they haven't done
+  const todo = first ? TABS.findIndex((t, j) => j > i && canOpen(j) && !lessonDone(T.met, j)) : -1, go = todo >= 0 ? todo : nxt; drawTargets(); drawHomework();
   drawWhere(); const rvOk = reviewOpen(T.met, KEY); $("navReview").disabled = !rvOk; $("navReview").title = rvOk ? "" : `Opens after Lesson ${REVIEW_AFTER}`;
   rvScreen(`<h2>Lesson ${i + 1} done! ✓</h2>` +
-    (first && nxt != null ? `<p>🔓 <b>Lesson ${nxt + 1}: ${TABS[nxt].label}</b> is unlocked.</p>` : "") +
+    (first && nxt != null && !had ? `<p>🔓 <b>Lesson ${nxt + 1}: ${TABS[nxt].label}</b> is unlocked.</p>` : "") +
     (first && i === REVIEW_AFTER - 1 ? `<p>🔓 <b>Your daily review is unlocked!</b> It mixes questions from every lesson you've finished. Find it on Home or in the top bar.</p>`
-      : `<p>${!first ? "Nice work. These answers count toward your targets." : i < REVIEW_AFTER - 1 ? `Your daily review opens after Lesson ${REVIEW_AFTER}.` : "These questions are now part of your daily review."}</p>`) +
+      : `<p>${!first ? "Nice work. These answers count toward your targets." : !reviewOpen(T.met, KEY) ? `Your daily review opens after Lesson ${REVIEW_AFTER}.` : "These questions are now part of your daily review."}</p>`) +
     (i === REVIEW_AFTER - 1 && reviewOpen(T.met, KEY) ? `<button class="go" id="lsReview">${(T.rd || []).length ? "Start today's review →" : "Start your first daily review →"}</button> ` : "") +
-    (nxt != null ? `<button class="go" id="lsNext"${i === REVIEW_AFTER - 1 ? ' style="background:#fff;color:var(--teal)"' : ""}>Next: Lesson ${nxt + 1} →</button> ` : "") +
+    (go != null ? `<button class="go" id="lsNext"${i === REVIEW_AFTER - 1 ? ' style="background:#fff;color:var(--teal)"' : ""}>Next: Lesson ${go + 1} →</button> ` : "") +
     `<button class="go" id="lsMore" style="background:#fff;color:var(--teal)">More practice</button> ` +
     `<button class="go" id="lsHome" style="background:#fff;color:var(--teal)">🏠 Home</button>`);
-  if ($("lsNext")) $("lsNext").onclick = () => startLesson(nxt);
+  if ($("lsNext")) $("lsNext").onclick = () => startLesson(go);
   if ($("lsReview")) $("lsReview").onclick = startReview;
   $("lsMore").onclick = () => startLesson(i, true);
   $("lsHome").onclick = goHome;
@@ -1599,8 +2167,8 @@ function lessonPictureDone() {   // the last question of a lesson picture was an
 // ---------- the site intro (Adam, 2026-11-29) ----------
 let intro = null;
 function introNextStep() {   // the main thing to do next: the first open lesson not done, else the review
-  const i = TABS.findIndex((t, j) => lessonOpen(T.met, j, KEY) && !lessonDone(T.met, j));
-  if (i >= 0 && i < REVIEW_AFTER) return { label: `Start Lesson ${i + 1} →`, go: () => startLesson(i) };
+  const i = TABS.findIndex((t, j) => canOpen(j) && !lessonDone(T.met, j));
+  if (i >= 0 && !lessonDone(T.met, REVIEW_AFTER - 1)) return { label: `Start Lesson ${i + 1} →`, go: () => startLesson(i) };
   if (reviewOpen(T.met, KEY) && metTabs().length) return { label: "Start today's review →", go: startReview };
   if (i >= 0) return { label: `Start Lesson ${i + 1} →`, go: () => startLesson(i) };
   return { label: "Got it", go: () => {} };
@@ -1655,15 +2223,17 @@ function setupPicture() {
   $("intro").textContent = TABS[st.tab].intro;
   render();
   $("svg").classList.toggle("turn", !!st.prob.view);
+  $("draghint").textContent = st.prob.view ? "Drag the globe to turn it." : "Drag the sky to turn it.";
+  $("beamBtn").hidden = true;
   $("draghint").hidden = !st.prob.view; $("reset").hidden = !st.prob.view || st.prob.view.cur === st.prob.view.sc;
   $("compassBtn").hidden = !st.prob.view; $("landBtn").hidden = !st.prob.view;
-  $("picinfo").textContent = `Picture ${st.tab + 1}-${st.prob.seed}`;
-  $("tourBtn").hidden = !TOURS[st.tab];
+  $("picinfo").textContent = `Picture ${idAt(st.tab) + 1}-${st.prob.seed}`;
+  $("tourBtn").hidden = !TOURS[idAt(st.tab)];
   if (params.get("key")) $("key").innerHTML = "<ol>" + st.prob.questions.map(q => `<li>${q.text} <b>${q.multi ? pickNames(q, q.multi) : q.choices[q.answer][0]}</b>` +
     `<br><small>Target ${q.target} · level ${q.level} · ${q.kind}${Object.keys(q.ideas || {}).length ? " · tags: " + Object.entries(q.ideas).map(([i, t]) => q.choices[i][0] + " = " + t).join(", ") : ""}</small>` +
     `<br><small>${q.reason}</small></li>`).join("") + "</ol>" +
     (HW_ON ? `<p><small>Review: ${st.review ? "on" : "off"} · today ${todayRv() ? `${todayRv().n} of ${todayRv().N}` : `would be ${RV_N}`} questions · goal ${reviewGoal(T.t, metTabs(), today())} days · lessons in progress ${JSON.stringify(runs())} · finished lessons: ${metTabs().map(i => i + 1).join(", ") || "none"} · ` +
-      `tab targets: ${tabTargets().map((a, i) => `${i + 1}→T${a.join("/T")}`).join(" ")} · review days: ${(T.rd || []).length}</small></p>` : "");
+      `tab targets: ${tabTargets().map((a, i) => `${i + 1}→${a.length ? "T" + a.join("/T") : "coming soon"}`).join(" ")} · review days: ${(T.rd || []).length}</small></p>` : "");
 }
 function render() {
   const svg = $("svg"); while (svg.firstChild) svg.removeChild(svg.firstChild); st.prob.draw(svg);
@@ -1698,7 +2268,8 @@ $("compassBtn").onclick = () => { COMPASS_ON = !COMPASS_ON; compassLabel(); rend
 function landLabel() { $("landBtn").textContent = LAND_ON ? "Continents: on" : "Continents: off"; $("landBtn").classList.toggle("on", LAND_ON); }
 landLabel();
 $("landBtn").onclick = () => { LAND_ON = !LAND_ON; landLabel(); render(); };
-$("reset").onclick = () => { st.prob.view.cur = st.prob.view.sc; render(); $("reset").hidden = true; };
+$("reset").onclick = () => { if (!st.prob.view) { Object.assign(ANS, SKY_VIEW); if (ANS.paint) ANS.paint(); $("reset").hidden = true; return; }
+  st.prob.view.cur = st.prob.view.sc; render(); $("reset").hidden = true; };
 function showQ(keep) {   // keep = coming back to a tab: redraw this question as it was left
   stopSpeech();
   const q = st.prob.questions[st.qi];
@@ -1708,7 +2279,7 @@ function showQ(keep) {   // keep = coming back to a tab: redraw this question as
   $("qcount").textContent = st.drill ? `Question ${Math.min(DRILL_N, st.drill.done + (st.done ? 0 : 1))} of ${DRILL_N}` : st.review && T.rv ? `Today's review: ${rvAt <= T.rv.N ? `question ${rvAt} of ${T.rv.N}` : "one more, to finish this picture"} · from "${TABS[st.tab].label}"`
     : `Question ${st.qi + 1} of ${st.prob.questions.length}`;
   $("qtext").innerHTML = q.text;
-  const box = $("choices"); box.innerHTML = ""; box.className = q.scale ? "scale" : q.grid ? "grid8" : q.times ? "times" : "";
+  const box = $("choices"); box.innerHTML = ""; box.className = q.scale ? "scale" : q.grid ? "grid8" : q.times ? "times" : q.list ? "list" : "";
   const GRID = { NW: [1, 1], N: [1, 2], NE: [1, 3], W: [2, 1], E: [2, 3], SW: [3, 1], S: [3, 2], SE: [3, 3], "The Sun is not out": [2, 2] };
   q.choices.forEach((c, i) => {
     const b = document.createElement("button");
@@ -1731,8 +2302,11 @@ function showQ(keep) {   // keep = coming back to a tab: redraw this question as
 function showFocus(on) {   // after the answer: only this city on the globe, plus its sky
   const q = st.prob.questions[st.qi], v = st.prob.view, f = on && q.focus && v ? q.focus : null;
   if (v && v.pic.focus !== f) { v.pic.focus = f; render(); }
+  if (st.prob.causes) { const s = st.prob.shown; if (!s || s.q !== q || s.done !== on) { st.prob.shown = { q, done: on }; render(); } }
   if (st.prob.angles) { const ff = on && q.nycAngle !== undefined ? q.flash : null, fo = q.nycAngle !== undefined ? q.flash : null;
-    if (st.prob.flashFocus !== ff || st.prob.flashOnly !== fo) { st.prob.flashFocus = ff; st.prob.flashOnly = fo; render(); } }
+    if (st.prob.flashFocus !== ff || st.prob.flashOnly !== fo) { st.prob.flashFocus = ff; st.prob.flashOnly = fo; Object.assign(ANS, SKY_VIEW, { paint: null, pm: false, twin: false }); render(); }
+    drawBeamBtn(ff);
+    $("draghint").hidden = !ff; $("reset").hidden = !ff || (ANS.a === SKY_VIEW.a && ANS.e === SKY_VIEW.e); }
   if (f) drawSky($("sky"), f); else if (on && q.nycAngle !== undefined) drawNycAnswer($("sky"), q); else $("sky").innerHTML = "";
   document.body.classList.toggle("answering", !!$("sky").firstChild);
 }
@@ -1760,7 +2334,7 @@ function choose(i, b) {
   } else {
     b.classList.add("wrong"); b.disabled = true; st.wrong.push(i);
     if (st.tries === 0) { st.firstIdea = (q.ideas || {})[i] || null; st.tries = 1; st.fb = { cls: "try", html: `<b>Not quite.</b> ${q.hint} Try again.` }; $("feedback").className = st.fb.cls; $("feedback").innerHTML = st.fb.html; }
-    else { st.total++; btns[q.answer].classList.add("right"); st.shown = q.answer; logAnswer(q, false); finish(`<b>The answer is ${q.choices[q.answer][0]}.</b> ${q.reason}`, true); }
+    else { st.total++; btns[q.answer].classList.add("right"); st.shown = q.answer; logAnswer(q, false); finish(`<b>The answer is ${q.list ? `“${q.choices[q.answer][0]}”` : q.choices[q.answer][0] + "."}</b> ${q.reason}`, true); }
   }
 }
 // Pick-one-or-two questions: tap times to select them (two at most), then Check.
@@ -1824,21 +2398,37 @@ function daylight(lat, decl) {   // sunrise and sunset (solar time), or the whol
   if (x <= -1) return { all: true }; if (x >= 1) return { none: true };
   const h = Math.acos(x) / rad / 15; return { rise: 12 - h, set: 12 + h };
 }
-const sunHeight = (lat, decl, hour) => Math.asin(Math.sin(lat * rad) * Math.sin(decl * rad) + Math.cos(lat * rad) * Math.cos(decl * rad) * Math.cos((hour - 12) * 15 * rad)) / rad;
+function sunHeight(lat, decl, hour) { return Math.asin(Math.sin(lat * rad) * Math.sin(decl * rad) + Math.cos(lat * rad) * Math.cos(decl * rad) * Math.cos((hour - 12) * 15 * rad)) / rad; }
+// The slider moves by quarter hours; a 1 degree answer opens the sky between them, at 6:05, so show its exact minute
+function labClock(h) { const m = Math.round(h * 60); return m % 15 ? `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "AM" : "PM"}` : clockAt(h); }
 function labPaint() {
   const svg = $("labSky").querySelector("svg"), dl = 0;   // equinox
   paintSky(svg, { lat: LAB.lat, al: (LAB.hour - 12) * 15 }, { basis: camBasis(LAB.a, LAB.e), decl: dl, marks: [6, 8, 10, 12, 14, 16, 18],
-    title: "New York City's sky", sub: clockAt(LAB.hour), label: "NYC" });
-  $("labTimeV").textContent = clockAt(LAB.hour);
+    title: "New York City's sky", sub: labClock(LAB.hour), label: "NYC", patch: true, angle: true });
+  $("labReset").hidden = LAB.a === SKY_VIEW.a && LAB.e === SKY_VIEW.e;
+  $("labTimeV").textContent = labClock(LAB.hour);
   const dlt = daylight(LAB.lat, dl), pct = h => (h / 24 * 100).toFixed(2) + "%", night = "#9aa3b5", day = "#F5C542";
   $("labTime").style.setProperty("--track", dlt.all ? day : dlt.none ? night
     : `linear-gradient(to right, ${night} 0 ${pct(dlt.rise)}, ${day} ${pct(dlt.rise)} ${pct(dlt.set)}, ${night} ${pct(dlt.set)} 100%)`);
   const h = sunHeight(LAB.lat, dl, LAB.hour), top = sunHeight(LAB.lat, dl, 12), fl = st.prob && st.prob.angles;
-  $("labRead").innerHTML = (h > 0.5 ? `At ${clockAt(LAB.hour)} the Sun is <b>${Math.round(h)}°</b> above the horizon.` : `At ${clockAt(LAB.hour)} the Sun is <b>below the horizon</b>.`) +
+  $("labRead").innerHTML = (h > HORIZON ? `At ${labClock(LAB.hour)} the Sun is <b>${Math.round(h)}°</b> above the horizon.` :
+    h > -HORIZON ? `At ${labClock(LAB.hour)} the Sun is <b>right at the horizon</b>.` : `At ${labClock(LAB.hour)} the Sun is <b>below the horizon</b>.`) +
     (dlt.none ? "<br>The Sun doesn't rise at all today." : `<br>Highest today: <b>${Math.round(top)}°</b>, at noon.`) +
     (dlt.all ? "<br>The Sun doesn't set at all today." : dlt.none ? "" : `<br>Sunrise ${clockAt(dlt.rise)} · sunset ${clockAt(dlt.set)}.`) +
     (fl ? `<br>The flashlights: 1 at <b>${fl[0]}°</b>, 2 at <b>${fl[1]}°</b>.` : "");
-  $("labSide").innerHTML = ""; $("labSide").appendChild(sideView(h, `The sunlight at ${clockAt(LAB.hour)}, from the side`));
+  $("labPatch").innerHTML = "<div>" + (h > HORIZON ? `The patch of light is <b>${timesLong(h)} times</b> as long as at 90°.` + (beamR(SKY_CELL) / Math.sin(h * rad) > 0.97 ? " It keeps going past the edge." : "")
+    : h > -HORIZON ? "The light skims along the ground, so there is no patch." : "No sunlight, so there is no patch.") + "</div>";
+  $("labPatch").appendChild(heatBar(h > HORIZON ? Math.sin(h * rad) : null));
+  $("labSide").innerHTML = ""; $("labSide").appendChild(sideView(h, `The sunlight at ${labClock(LAB.hour)}, from the side`));
+}
+function timesLong(deg) { const n = 1 / Math.sin(deg * rad); return n < 9.95 ? +n.toFixed(1) : Math.round(n); }   // how many times as long as at 90°
+function heatBar(k, id = "heatGrad") {   // the color bar, as on the One-Day page; k = where the pointer goes (none if null)
+  const svg = el("svg", { viewBox: "0 0 320 50", class: "heatbar", role: "img", "aria-label": "Color bar: spread out to concentrated" });
+  const gr = el("linearGradient", { id }, el("defs", {}, svg)); HEAT.forEach(([at, c]) => el("stop", { offset: at, "stop-color": c }, gr));
+  el("rect", { x: 10, y: 14, width: 300, height: 16, rx: 4, fill: `url(#${id})`, stroke: "#999" }, svg);
+  text(svg, 10, 46, "spread out", { "font-size": 14, fill: "#555" }); text(svg, 310, 46, "concentrated", { "text-anchor": "end", "font-size": 14, fill: "#555" });
+  if (k !== null) { const x = 10 + 300 * k; el("polygon", { points: `${x},13 ${x - 7},2 ${x + 7},2`, fill: "#222" }, svg); }
+  return svg;
 }
 // The Sun's light seen from the side, drawn like the flashlight side views, so the two can be compared directly.
 function sideView(deg, caption) {
@@ -1847,42 +2437,44 @@ function sideView(deg, caption) {
   text(svg, 160, 20, caption, { "text-anchor": "middle", "font-size": 16, "font-weight": 700, fill: "#333" });
   el("line", { x1: 20, y1: gy, x2: 300, y2: gy, stroke: "#7A5230", "stroke-width": 5 }, svg);
   text(svg, 24, gy + 24, "the ground", { "font-size": 14, fill: "#7A5230" });
-  if (deg <= 0.5) { text(svg, 160, 84, "The Sun is below the horizon", { "text-anchor": "middle", "font-size": 16, "font-weight": 600, fill: "#2b3a55" }); return svg; }
+  if (deg > -HORIZON && deg < LOW) {   // low, or right at the horizon (0)
+    const a = Math.max(0, deg); lowSun(svg, a, 60, 250, gy, 13); lowAngle(svg, null, 0, [160, gy + 18], Math.round(a) + "°"); return svg; }
+  if (deg <= 0) { text(svg, 160, 84, "The Sun is below the horizon", { "text-anchor": "middle", "font-size": 16, "font-weight": 600, fill: "#2b3a55" }); return svg; }
   const d = [Math.cos(deg * rad), Math.sin(deg * rad)], sx = Px - d[0] * L, sy = gy - d[1] * L;
   el("line", { x1: sx, y1: sy, x2: Px - d[0] * 6, y2: gy - d[1] * 6, stroke: "#F28C28", "stroke-width": 5, "marker-end": "url(#ahSun)" }, svg);
   el("circle", { cx: sx, cy: sy, r: 13, fill: "#FFD23F", stroke: "#E0A800", "stroke-width": 3 }, svg);
   const ar = 44, p1 = [Px - ar * d[0], gy - ar * d[1]];
   el("path", { d: `M${Px - ar},${gy} A${ar},${ar} 0 0 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)}`, fill: "none", stroke: "#222", "stroke-width": 2.5 }, svg);
   const m = deg * rad / 2;
-  text(svg, Px - (ar + 26) * Math.cos(m), gy - (ar + 16) * Math.sin(m) + 7, Math.round(deg) + "°", Object.assign({ "text-anchor": "middle", "font-size": 20, "font-weight": 700 }, HALO));
+  text(svg, Px - (ar + 26) * Math.cos(m), deg < 14 ? gy + 24 : gy - (ar + 16) * Math.sin(m) + 7, Math.round(deg) + "°", Object.assign({ "text-anchor": "middle", "font-size": 20, "font-weight": 700 }, HALO));
   return svg;
 }
 function openSkyLab(p) {
-  Object.assign(LAB, { a: 0, e: 24 }, p || {});
+  Object.assign(LAB, SKY_VIEW, p || {});
   $("labTime").value = LAB.hour;
   if (!$("labSky").querySelector("svg")) {
     const svg = el("svg", { viewBox: "0 0 440 300", role: "img", "aria-label": "The Sun's path in the sky" }, $("labSky"));
-    let dr = null;
-    svg.addEventListener("pointerdown", ev => { dr = { x: ev.clientX, y: ev.clientY, a: LAB.a, e: LAB.e }; try { svg.setPointerCapture(ev.pointerId); } catch (e) { } });
-    // dragging right turns the near side of the dome to the right, with the finger (was backwards; Adam, 2026-11-25)
-    svg.addEventListener("pointermove", ev => { if (!dr) return; LAB.a = dr.a + (ev.clientX - dr.x) * 0.5; LAB.e = Math.max(5, Math.min(85, dr.e + (ev.clientY - dr.y) * 0.4)); labPaint(); });
-    ["pointerup", "pointercancel"].forEach(n => svg.addEventListener(n, () => { dr = null; }));
+    dragSky(svg, LAB, labPaint);
   }
   $("skylab").hidden = false; labPaint();
   if (tour && tour.steps[tour.i].nycOpen && !tour.ok) tourDone("That's New York City's sky. Try the time slider, then close it.");
 }
 $("labTime").oninput = () => { LAB.hour = parseFloat($("labTime").value); labPaint(); };
+function drawBeamBtn(on) { $("beamBtn").hidden = !on || !ANS.twin; $("beamBtn").textContent = ANS.pm ? "Show the morning beam" : "Show the afternoon beam"; }
+$("beamBtn").onclick = () => { ANS.pm = !ANS.pm; if (ANS.paint) ANS.paint(); drawBeamBtn(true); };   // the view stays where the student turned it
+$("labReset").onclick = () => { Object.assign(LAB, SKY_VIEW); labPaint(); };
 $("labClose").onclick = () => { $("skylab").hidden = true; };
 // After an NYC flashlight question: NYC's sky with the Sun at that flashlight's angle (or as high as it gets).
 function drawNycAnswer(box, q) {   // the sky and the side view are in the picture now; the panel keeps the note
   const A = nycSun(q.nycAngle);
   box.innerHTML = "";
   const note = document.createElement("div"); note.className = "skyhint";
-  note.innerHTML = A.never ? `In New York City the Sun never gets to ${A.a}°. On the equinox the highest it gets is <b>${Math.round(A.top)}°</b>, at noon.`
+  note.innerHTML = A.edge ? `On the equinox, the Sun is right at the horizon <b>twice</b>: around sunrise (<b>${A.sub.split(" and ")[0]}</b>) and around sunset (<b>${A.sub.split(" and ")[1]}</b>). Morning and afternoon mirror each other.`
+    : A.never ? `In New York City the Sun never gets to ${A.a}°. On the equinox the highest it gets is <b>${Math.round(A.top)}°</b>, at noon.`
     : A.twin ? `On the equinox, the Sun is ${A.a}° high <b>twice</b>: at about <b>${clockAt(A.hour)}</b> and about <b>${clockAt(A.twin)}</b>. Morning and afternoon mirror each other.`
     : `${A.a}° is about as high as NYC's Sun gets on the equinox: ${Math.round(A.top)}°, at <b>noon</b>.`;
   box.appendChild(note);
-  const b = document.createElement("button"); b.className = "nycbtn"; b.textContent = "Explore NYC's sky"; b.onclick = () => openSkyLab({ hour: Math.round(A.hour * 4) / 4 }); box.appendChild(b);
+  const b = document.createElement("button"); b.className = "nycbtn"; b.textContent = "Explore NYC's sky"; b.onclick = () => openSkyLab({ hour: A.edge ? A.hour : Math.round(A.hour * 4) / 4 })   /* 1 degree: 6:05 AM, so its patch shows (Adam, 2026-11-30) */; box.appendChild(b);
 }
 // ---------- tutorial mode ----------
 // A step-through on the student's own picture (Adam, 2026-11-24). Each step dims everything but one part, says what to
@@ -1971,7 +2563,33 @@ const STEP = {
       if (Math.abs(w[0]) > 0.22) return "Tap right on the line between the day side and the night side.";
       return w[1] > 0 ? true : "That's the <b>sunrise</b> edge, where cities come into the day. Find the other edge."; } }
 };
-const TOURS = {
+const hitBox = (b, p) => p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h;
+const pairStep = (pair, want, no) => ({ show: { pair }, spot: x => ({ x: 6, y: 10, w: 888, h: 422 }),
+  tap: (x, p) => { const i = [0, 1].find(k => hitBox(PCARD(k), p)); return i === undefined ? "Tap picture A or picture B." : i === want ? true : no; } });
+const TOURS = {   // by lesson id
+  6: [   // The three causes
+    { title: "The big picture", show: { frame: null },
+      text: x => "This is the frame from <b>U3 p. 2</b>. The three causes on the left set the temperature at a place and time.",
+      ask: x => "Tap the box that all three arrows point to.",
+      spot: x => ({ x: 8, y: 8, w: 884, h: 564 }),
+      tap: (x, p) => hitBox(TBOX, p) ? true : "Follow the arrows to the box they point to." },
+    { title: "The three causes", show: { frame: null },
+      text: x => "<b>1. Is the Sun up?</b><br><b>2. How direct is the sunlight?</b><br><b>3. How long is the Sun up?</b> You'll learn more about this one in Unit 4.<br><br>Each cause has its own small picture.",
+      ask: x => "Tap the cause about direct or spread-out sunlight.",
+      spot: x => ({ x: 8, y: 8, w: 524, h: 564 }),
+      tap: (x, p) => { const i = [0, 1, 2].find(k => hitBox(FBOX(k), p)); return i === undefined ? "Tap one of the three causes." : i === 1 ? true : `That's cause ${i + 1}. Look for the arrows hitting the squares.`; } },
+    Object.assign(pairStep(["direct", "night"], 1, "The Sun is up in that picture. Find the one with no Sun."), {
+      title: "Check cause 1 first",
+      text: x => "<b>Is the Sun up</b> in both pictures? If not, cause 1 is different. At night there is no sunlight to be direct or spread out, so you can't compare cause 2.",
+      ask: x => "Tap the picture where the Sun is <i>not</i> up." }),
+    Object.assign(pairStep(["left", "direct"], 1, "That sunlight is spread out. Find the picture where it lands on fewer squares."), {
+      title: "Then check cause 2",
+      text: x => "The Sun is up in both, so check cause 2. <b>Direct</b> sunlight lands on fewer squares. <b>Spread-out</b> sunlight lands on more squares.",
+      ask: x => "Tap the picture with more direct sunlight." }),
+    { title: "Your turn", show: { frame: null },
+      text: x => "You'll get a new picture now.<br><br><b>Missing cause:</b> use the small picture in the empty box.<br><br><b>Two pictures:</b> check cause 1 first, then cause 2.",
+      last: true }
+  ],
   0: [   // Directions
     { title: "The North Pole",
       text: x => "The black dot is the <b>North Pole</b>. On a globe, north always means toward the North Pole.",
@@ -2040,29 +2658,38 @@ const TOURS = {
       ask: x => "Tap flashlight 1's angle.",
       spot: x => ({ x: 470, y: 8, w: 425, h: 565 }),
       tap: (x, p) => {
-        const lab = i => { const a = x.angles[i], mid = a * rad / 2, py = (i === 0 ? 20 : 305) + 232; return [770 - 74 * Math.cos(mid), py - 66 * Math.sin(mid)]; };
+        const lab = i => angleAt(x.angles[i], i === 0 ? 20 : 305);
         const d = [0, 1].map(i => Math.hypot(p[0] - lab(i)[0], p[1] - lab(i)[1]));
         return d[0] < 32 ? true : d[1] < 32 ? "That's flashlight 2's angle. Flashlight 1 is the top one." : "Tap the number with the ° sign, next to the flashlight's beam.";
       } },
     { title: "From above",
-      text: x => "On the left you are looking straight down at the grid paper. The orange patches are where each flashlight's light lands. Both flashlights give out the <b>same amount</b> of light.",
+      text: x => "On the left you are looking straight down at the grid paper. The orange patches are where each flashlight's light lands. Both flashlights give out the <b>same amount</b> of light." +
+        (x.angles.some(a => a < LOW) ? " At 1°, the patch is so long that it runs off the paper." : ""),
       ask: x => "Tap flashlight 2's patch of light.",
       spot: x => ({ x: 30, y: 52, w: 412, h: 412 }),
       tap: (x, p) => {
         const inP = i => { const s = Math.sin(x.angles[i] * rad), cx = 40 + 7.6 * 28, cy = 62 + (i === 0 ? 3.5 : 10.5) * 28;
-          return ((p[0] - cx) / (28 / s)) ** 2 + ((p[1] - cy) / 28) ** 2 <= 1.3; };
+          return p[0] > 8 && p[0] < 464 && ((p[0] - cx) / (28 / s)) ** 2 + ((p[1] - cy) / 28) ** 2 <= 1.3; };
         return inP(1) ? true : inP(0) ? "That's flashlight 1's patch. Look for the 2." : "Tap inside an orange patch.";
       } },
+    { title: "Tilt one flashlight", tilt: 90,   // in 3D: the angle and the patch of light together
+      text: x => "This is one flashlight, in 3D. Tap an angle to tilt it, and watch its patch of light. It's always the <b>same amount</b> of light. The color shows how <b>spread out</b> or <b>concentrated</b> it is.",
+      ask: x => "Tap the angle that spreads the light out the most.",
+      spot: x => ({ x: 6, y: 6, w: 888, h: 570 }),
+      tap: (x, p) => { const a = TILTS.find((t, i) => hitBox(TILT_BTN(i), p));
+        return !a ? "Tap one of the angle buttons under the picture." : a === 1 ? true : a === 90 ? "90° is straight down, so the light is spread out the least. Try a smaller angle."
+          : `At ${a}°, the patch is ${timesLong(a)} times as long as at 90°. Another angle spreads the light out even more.`; },
+      okMsg: x => `Yes. At 1°, the patch is ${timesLong(1)} times as long as at 90°, so it runs off the grid. Each square gets very little light. You can tap the other angles to compare.` },
     { title: "Spread out or bunched up",
       text: x => "The same light on <b>fewer squares</b> puts more energy on each square. That light is <b>more direct</b>. The same light spread over <b>more squares</b> puts less energy on each one: it is <b>less direct</b>.",
       ask: x => "Tap the patch that is spread over more squares.",
       spot: x => ({ x: 30, y: 52, w: 412, h: 412 }),
       tap: (x, p) => {
         const inP = i => { const s = Math.sin(x.angles[i] * rad), cx = 40 + 7.6 * 28, cy = 62 + (i === 0 ? 3.5 : 10.5) * 28;
-          return ((p[0] - cx) / (28 / s)) ** 2 + ((p[1] - cy) / 28) ** 2 <= 1.3; };
+          return p[0] > 8 && p[0] < 464 && ((p[0] - cx) / (28 / s)) ** 2 + ((p[1] - cy) / 28) ** 2 <= 1.3; };
         const wide = x.angles[0] < x.angles[1] ? 0 : 1, hit = inP(0) ? 0 : inP(1) ? 1 : -1;
         if (hit < 0) return "Tap inside an orange patch.";
-        return hit === wide ? true : "That patch covers fewer squares. Count the squares under each one.";
+        return hit === wide ? true : "That patch covers fewer squares. " + (x.angles.some(a => a < LOW) ? "The other one runs off the paper." : "Count the squares under each one.");
       },
       okMsg: x => "Yes. A lower angle spreads the light out more." },
     { title: "The Sun in NYC",
@@ -2137,8 +2764,8 @@ const TOURS = {
 // (by playing or dragging the slider) unlocks Next. Cities that cross into or out of the daylight get a "Sunrise!" or
 // "Sunset!" label for a moment.
 let spinFrame = 0, spinLast = 0;
-const clockAt = h => { h = mod(Math.round(h * 4) / 4, 24); const H = Math.floor(h), M = Math.round((h - H) * 60);
-  return `${H % 12 || 12}:${String(M).padStart(2, "0")} ${H < 12 ? "AM" : "PM"}`; };
+function clockAt(h) { h = mod(Math.round(h * 4) / 4, 24); const H = Math.floor(h), M = Math.round((h - H) * 60);
+  return `${H % 12 || 12}:${String(M).padStart(2, "0")} ${H < 12 ? "AM" : "PM"}`; }
 function setSpin(h) {
   const prev = SPIN_H; SPIN_H = Math.max(0, Math.min(24, h));
   if (tour && SPIN_H > prev && SPIN_H - prev < 1.5) {   // moving forward: note who crossed into or out of the light
@@ -2219,17 +2846,17 @@ for (const tab in ANIM) {   // just before "Your turn", except Who's next: befor
   T.splice(at, 0, ANIM[tab]);
 }
 function startTour() {
-  if (!TOURS[st.tab]) return;
+  if (!TOURS[idAt(st.tab)]) return;
   const run = lessonRun(); $("tourSkip").hidden = !!run && !run.tour && !lessonDone(T.met, st.tab);   // a first run of a lesson: the tutorial can't be skipped
   if (st.prob.angles) st.prob.flashFocus = st.prob.flashOnly = null;   // the tour's taps need both flashlights
-  tour = { steps: TOURS[st.tab], i: 0, events: [] };
+  tour = { steps: TOURS[idAt(st.tab)], i: 0, events: [] };
   document.body.classList.add("touring"); $("tour").hidden = false;
   tourStep();
 }
 function endTour(fresh) {   // fresh: finished the tour, so start the questions on a new picture
   if (!tour) return;
   stopSpeech(); resetSpin(); spinLand(false);
-  tour = null; document.body.classList.remove("touring"); $("tour").hidden = true;
+  tour = null; CAUSE_SHOW = null; TILT = null; document.body.classList.remove("touring"); $("tour").hidden = true;
   if (fresh) newPicture(); else { showFocus(st.done); render(); }
 }
 function tourStep() {
@@ -2238,6 +2865,7 @@ function tourStep() {
   tour.ok = !S.tap && !S.check && !S.anim && !S.nycOpen; $("skylab").hidden = true; tour.moved = false; tour.t = null;
   tour.cam0 = st.prob.view ? st.prob.view.cur.cam : null;
   resetSpin(); $("tourCtl").hidden = !S.anim; spinLand(!!S.anim);
+  CAUSE_SHOW = S.show || null; TILT = S.tilt || null;
   if (S.setup) S.setup();
   const x = tourCtx();
   $("tourCount").textContent = `How to read this picture · step ${tour.i + 1} of ${tour.steps.length}`;
@@ -2293,7 +2921,7 @@ $("tourNext").onclick = () => { if (!tour.ok) return; if (tour.steps[tour.i].las
 const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>' +
   '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function spoken(t) {   // say symbols and short forms the way a person would read them out
-  return t.replace(/[✓→←]/g, " ").replace(/° sign/g, "degree sign").replace(/°/g, " degrees")
+  return t.replace(/[✓→←]/g, " ").replace(/° sign/g, "degree sign").replace(/(^|[^\d.])1°/g, (m, b) => b + "1 degree").replace(/°/g, " degrees")
     .replace(/(\d|AM|PM)\s*[–-]\s*(\d)/g, "$1 to $2")
     .replace(/\bNYC\b/g, "New York City").replace(/\b(NE|NW|SE|SW)\b/g, m => DIR_WORD[m])
     .replace(/\b(answer is) ([NESW])\./g, (m, a, d) => `${a} ${DIR_WORD[d]}.`)
@@ -2335,11 +2963,12 @@ else {
 function score() { $("score").textContent = st.total ? `Right on the first try: ${st.right} of ${st.total}` : ""; }
 
 const t0 = parseInt(params.get("tab"), 10);
-if (t0 >= 1 && t0 <= TABS.length) st.tab = t0 - 1;
-function startPage() {   // Home; ?tab=N opens lesson N (if it's open); ?clean=1 or ?seed=N shows one picture on its own (paper pages)
+const p0 = t0 >= 1 ? placeOf(t0 - 1) : -1;   // ?tab=N is a lesson's id + 1, so old links still open the same lesson
+if (live(p0)) st.tab = p0;
+function startPage() {   // Home; ?tab=N opens the lesson with id N - 1 (if it's open); ?clean=1 or ?seed=N shows one picture on its own (paper pages)
   const seed = parseInt(params.get("seed"), 10) || undefined;
   if (params.get("clean") || seed) { st.lesson = null; showView("lesson"); newPicture(seed); return; }
-  if (t0 >= 1 && t0 <= TABS.length && lessonOpen(T.met, t0 - 1, KEY)) return startLesson(t0 - 1);
+  if (live(p0) && canOpen(p0)) return startLesson(p0);
   if (params.get("go") === "review" && T.intro && metTabs().length && reviewOpen(T.met, KEY)) return startReview();   // the vocab page's "Daily review" button
   goHome();
   if (!T.intro) startIntro();   // a student's first visit (saved with their progress, so once per student)

@@ -1468,7 +1468,7 @@ const INTRO = [
   { el: "hw", title: "Your homework", text: `Your homework has two parts. Vocab words: 10 questions a day, ${VOCAB_GOAL} days a week. The daily review: 10 questions a day, ${RV_GOAL_HI} days a week, and it opens after Lesson ${REVIEW_AFTER}: ${TABS[REVIEW_AFTER - 1].label}. This box shows the days you've done each one.` },
   { el: "targets", title: "My targets", text: `These are the targets from U3 p. 3. The boxes for Level 1 questions and Level 2 questions show how many of your last 10 you got right on the first try, and your streak (how many in a row). Your review gives you more of the questions you need to work on. To do your review only ${RV_GOAL_LO} days a week, get every target you've unlocked to Developing. Each one also needs at least ${GOAL_RIGHT} of the last 10 right and a streak of ${GOAL_STREAK} or more in both boxes.` },
   { el: null, title: "Ready?", text: () => vocabFirst()
-    ? `First, do one vocab practice: click Practice and finish all 10 questions. Then click 🏠 Home and do Lessons 1 to ${REVIEW_AFTER} in order. Skip any that say "Coming soon." After Lesson ${REVIEW_AFTER}, start your daily review.`
+    ? `First, do one vocab practice: click Practice and finish all 10 questions. Then click "Go to Lesson 1" and do Lessons 1 to ${REVIEW_AFTER} in order. Skip any that say "Coming soon." After Lesson ${REVIEW_AFTER}, start your daily review.`
     : `Do Lessons 1 to ${REVIEW_AFTER} in order. Skip any that say "Coming soon." After Lesson ${REVIEW_AFTER}, start your daily review.` }
 ];
 const unlocksIn = k => tabTargets().findIndex(a => a.includes(String(k)));   // the first lesson that asks about target k
@@ -3038,6 +3038,9 @@ function startPage() {   // Home; ?tab=N opens the lesson with id N - 1 (if it's
   if (params.get("clean") || seed) { st.lesson = null; showView("lesson"); newPicture(seed); return; }
   if (live(p0) && canOpen(p0)) return startLesson(p0);
   if (params.get("go") === "review" && T.intro && metTabs().length && reviewOpen(T.met, KEY)) return startReview();   // the vocab page's "Daily review" button
+  const goL1 = store.get("go-lesson1", 0);   // the vocab page's "Go to Lesson 1" button leaves the time it was clicked (2026-12-01)
+  if (goL1) store.set("go-lesson1", 0);      // used once; an old one is ignored
+  if (goL1 && Date.now() - goL1 < 120000 && T.intro && !lessonDone(T.met, 0)) return startLesson(0);
   goHome();
   if (!T.intro) startIntro();   // a student's first visit (saved with their progress, so once per student)
 }

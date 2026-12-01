@@ -39,6 +39,8 @@
   #introBtns { display: flex; gap: 8px; align-items: center; }
   #introBtns button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 7px 14px; border-radius: 10px; border: 3px solid var(--teal);
                       background: var(--teal); color: #fff; cursor: pointer; }
+  #introBtns #introVocab { font-size: 17px; font-weight: 700; padding: 7px 14px; border-radius: 10px; border: 3px solid var(--teal); background: var(--teal); color: #fff; text-decoration: none; }
+  #introBtns #introVocab[hidden], #introBtns #introNext[hidden] { display: none; }
   #introBtns #introBack { background: #fff; color: var(--teal); }
   #introBtns #introBack:disabled { opacity: 0.35; cursor: default; }
   #introBtns #introSkip { margin-left: auto; background: none; border: none; color: #666; font-size: 15px; font-weight: 400; text-decoration: underline; padding: 4px; }
@@ -299,7 +301,7 @@
   <div id="introCount"></div>
   <div class="sayrow"><div id="introTitle"></div><button class="say" id="sayIntroTour"></button></div>
   <p id="introText"></p>
-  <div id="introBtns"><button id="introBack">← Back</button><button id="introNext">Next →</button><button id="introSkip">Skip</button></div>
+  <div id="introBtns"><button id="introBack">← Back</button><button id="introNext">Next →</button><a id="introVocab" target="_top" hidden>Start today's vocab →</a><button id="introSkip">Skip</button></div>
 </div>
 
 <script>
@@ -1746,13 +1748,17 @@ const REVIEW_OPENS_AFTER_ID = 3;
 const REVIEW_AFTER = placeOf(REVIEW_OPENS_AFTER_ID) + 1;   // that lesson's number, for what students read
 const REVIEW_NEEDS = TABS.filter((t, i) => live(i) && i < REVIEW_AFTER).length;   // open lessons up to and including it
 const reviewOpen = (met, key) => !!key || lessonDone(met, REVIEW_AFTER - 1);
+// Once the review opens, the first review comes before the lessons after it (Adam, 2026-12-01). A push, not a lock.
+const reviewIsNext = (met, rd, key) => !key && reviewOpen(met, key) && !(rd || []).length;
 // The site intro: a Home tour on a student's first visit (Adam, 2026-11-29). el = the part of Home it points at.
 const INTRO = [
   { el: "topnav", title: "Welcome!", text: "This is your Earth Science practice site. The buttons at the top take you anywhere: 🏠 Home, your Daily review, and Vocab words." },
   { el: "lessons", title: "Lessons", text: `Do the lessons in order. Skip any that say "Coming soon." Each one is a short tutorial, then ${LESSON_PICS} practice pictures. Finishing a lesson unlocks the next one. You can redo any lesson, any time.` },
   { el: "hw", title: "Your homework", text: `Your homework has two parts. Vocab words: 10 questions a day, ${VOCAB_GOAL} days a week. The daily review: 10 questions a day, ${RV_GOAL_HI} days a week, and it opens after Lesson ${REVIEW_AFTER}: ${TABS[REVIEW_AFTER - 1].label}. This box shows the days you've done each one.` },
   { el: "targets", title: "My targets", text: `These are the targets from U3 p. 3. The Step 1 and Step 2 boxes show how many of your last 10 you got right on the first try, and your streak (how many in a row). Getting questions right, especially a streak, levels you up on a target, and a target with a higher level comes up less often in your review. Level up all your targets and you only need to practice ${RV_GOAL_LO} days a week.` },
-  { el: null, title: "Ready?", text: "That's it. Lessons first, then the daily review." }
+  { el: null, title: "Ready?", text: () => vocabFirst()
+    ? `First, do one vocab practice: click Practice and finish all 10 questions. Then click 🏠 Home and do Lessons 1 to ${REVIEW_AFTER} in order. Skip any that say "Coming soon." After Lesson ${REVIEW_AFTER}, start your daily review.`
+    : `Do Lessons 1 to ${REVIEW_AFTER} in order. Skip any that say "Coming soon." After Lesson ${REVIEW_AFTER}, start your daily review.` }
 ];
 const unlocksIn = k => tabTargets().findIndex(a => a.includes(String(k)));   // the first lesson that asks about target k
 let TAB_TARGETS = null;   // which targets each tab asks about, from a few sample pictures
@@ -2039,6 +2045,9 @@ if (params.get("selftest")) {
     const many = Array.from({ length: 14 }, (_, i) => LL(i >= 3, 1));
     ex(stepStats(many, 1).right === 10 && stepStats(many, 1).of === 10 && stepStats(many, 1).streak === 11, "only the last 10 counted; the streak can run past 10");
     ex(stepStats([], 2).of === 0 && stepStats([], 2).streak === 0, "nothing tried"); }
+  { const m = { [REVIEW_OPENS_AFTER_ID]: 1 };
+    ex(reviewIsNext(m, [], false) && reviewIsNext(m, undefined, false) && !reviewIsNext(m, [5], false) && !reviewIsNext({}, [], false) && !reviewIsNext(m, [], true),
+      "after Lesson 6 the first daily review is next, until it's done; never before Lesson 6 or with the teacher's key"); }
   ex(INTRO.every(S => !S.el || document.getElementById(S.el)), "every intro step points at a part of the page that exists");
   ex(unlocksIn(1) === 0 && unlocksIn(5) === 2 && unlocksIn(4) === 3 && unlocksIn(8) === 3 && unlocksIn(9) === 5, "targets 1, 5, 4, 8 and 9 unlock in lessons 1, 3, 4, 4 and 6");
   { // targeted practice: every site target has Step 1 and Step 2 questions to drill, and a drill picture keeps only those
@@ -2257,12 +2266,13 @@ function drawTargets() {
 // ---------- the homework box and the daily review (Adam, 2026-11-29) ----------
 const HW_ON = ONLINE || !!params.get("hw");   // the school page; ?hw=1 shows it on a copy, for testing
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const vocabFirst = () => !!(ONLINE && CTX.url) && !vocabDays(VS).length;   // no vocab practice finished yet: that comes first (Adam, 2026-12-01)
 const metTabs = () => metPlaces(T.met);
 const canOpen = i => lessonOpen(T.met, i, KEY, runs(), T.op);
 function todayRv() { const d = today(); return T.rv && T.rv.d === d ? T.rv : null; }
 function drawHomework() {
   const box = $("hw"); if (!HW_ON) { box.hidden = true; return; }
-  box.innerHTML = `<h2>Homework this week</h2>` + reviewRow() + vocabRow();
+  box.innerHTML = `<h2>Homework this week</h2>` + (vocabFirst() ? vocabRow() + reviewRow() : reviewRow() + vocabRow());
   box.hidden = false;
   if ($("hwGo")) $("hwGo").onclick = startReview;
 }
@@ -2275,7 +2285,7 @@ function reviewRow() {   // homework track 1: the daily review (practice questio
   const nDone = TABS.slice(0, REVIEW_AFTER).filter((t, i) => lessonDone(T.met, i)).length;
   if (!reviewOpen(T.met, KEY))
     return `<div class="hwRow"><div class="hwTop"><h3>Practice questions: the daily review</h3><span>It starts after <b>Lesson ${REVIEW_AFTER}: ${TABS[REVIEW_AFTER - 1].label}</b>.</span></div>` +
-      `<div style="margin-top:6px">Lessons done: <b>${nDone} of ${REVIEW_NEEDS}</b>. Start with the next lesson below.</div></div>`;
+      `<div style="margin-top:6px">Lessons done: <b>${nDone} of ${REVIEW_NEEDS}</b>. ${vocabFirst() ? "First, do one vocab practice. Then start the next lesson below." : "Start with the next lesson below."}</div></div>`;
   const status = doneToday ? (rv && !rv.done && rv.extra ? `Extra practice: ${Math.min(rv.n, rv.N)} of ${rv.N}` : "Today's review: done ✓")
     : rv && rv.n ? `Today's review: ${Math.min(rv.n, rv.N)} of ${rv.N} questions` : `Today's review: ${N} questions`;
   const btn = !met.length ? `<span><b>First: finish Lesson 1 below.</b> Then your daily review starts.</span>`
@@ -2295,7 +2305,7 @@ function vocabRow() {   // homework track 2: vocab words (the vocab page does th
   return `<div class="hwRow"><div class="hwTop"><h3>Vocab words</h3><span>${doneToday ? "Today's vocab: done ✓" : "Today's vocab: 10 questions"}</span>${btn}</div>` +
     `<div class="hwTop" style="margin-top:6px">${weekStrip(days, day)}<span>Goal: ${VOCAB_GOAL} days this week · <b>${done} done</b>${done >= VOCAB_GOAL ? " 🎉 Goal reached!" : ""}</span></div>` +
     (sum && sum.met ? `<div class="wbars"><b>My words</b>${bar("Met", sum.met)}${bar("Can remember", sum.remember)}${bar("Can use", sum.use)}</div>`
-      : `<div style="margin-top:6px;font-size:15px">Not started yet. Your first vocab practice brings in the Unit 3 words.</div>`) + `</div>`;
+      : `<div style="margin-top:6px;font-size:15px"><b>Start here!</b> Your first vocab practice brings in the Unit 3 words.</div>`) + `</div>`;
 }
 function rvScreen(html) { stopSpeech(); endTour(); $("rvBody").innerHTML = html; $("rv").hidden = false; document.body.classList.add("rvscreen"); }
 function rvScreenOff() { $("rv").hidden = true; document.body.classList.remove("rvscreen"); }
@@ -2417,13 +2427,22 @@ function drawLessons() {
   $("lessons").innerHTML = TABS.map((t, i) => {
     if (t.soon) return `<div class="lesson locked"><div><b>Lesson ${i + 1}</b> ${t.label}<small>Target ${t.soon}</small></div><span class="lstate">Coming soon</span></div>`;
     const done = lessonDone(T.met, i), open = canOpen(i), run = runs()[idAt(i)] || null;
-    const state = run ? `In progress: ${run.tour ? `picture ${run.pics + 1} of ${LESSON_PICS}` : "tutorial"}` : done ? "✓ Done" : open ? "▶ Up next" : `🔒 Finish Lesson ${stepLive(i, -1) + 1} first`;
+    const state = run ? `In progress: ${run.tour ? `picture ${run.pics + 1} of ${LESSON_PICS}` : "tutorial"}` : done ? "✓ Done" : open && i >= REVIEW_AFTER && reviewIsNext(T.met, T.rd, KEY) ? "After your first daily review" : open ? "▶ Up next" : `🔒 Finish Lesson ${stepLive(i, -1) + 1} first`;
     const label = run ? "Keep going →" : done ? "Redo" : "Start →";
     return `<div class="lesson ${run || (open && !done) ? "open" : done ? "done" : "locked"}"><div><b>Lesson ${i + 1}</b> ${t.label}` +
       `<small>Target${tt[i].length > 1 ? "s" : ""} ${tt[i].slice().sort((a, b) => a - b).join(", ")} · ${t.st}</small></div><span class="lstate">${state}</span>` +
       (open ? `<button data-l="${i}">${label}</button>` : "") + `</div>`;
   }).join("");
-  $("lessons").querySelectorAll("button").forEach(b => b.onclick = () => startLesson(+b.dataset.l));
+  $("lessons").querySelectorAll("button").forEach(b => b.onclick = () => lessonFromHome(+b.dataset.l));
+}
+function lessonFromHome(i) {   // a new lesson past the review's: point to the first review, but don't lock the lesson
+  if (i < REVIEW_AFTER || !reviewIsNext(T.met, T.rd, KEY) || runs()[idAt(i)] || lessonDone(T.met, i)) return startLesson(i);
+  st.review = false; st.lesson = null; st.drill = null; showView("lesson");   // Home hides the panel this screen uses
+  rvScreen(`<h2>Do your daily review first</h2><p>Your daily review is open. Do it now, then come back for Lesson ${i + 1}.</p>` +
+    `<button class="go" id="rfReview">Start your first daily review →</button> ` +
+    `<button class="go" id="rfHome" style="background:#fff;color:var(--teal)">🏠 Home</button> ` +
+    `<button class="go" id="rfLesson" style="background:#fff;color:var(--teal)">Go to Lesson ${i + 1}</button>`);
+  $("rfReview").onclick = startReview; $("rfHome").onclick = goHome; $("rfLesson").onclick = () => startLesson(i);
 }
 function startLesson(i, more) {
   if (!canOpen(i)) return goHome();
@@ -2448,12 +2467,14 @@ function lessonPictureDone() {   // the last question of a lesson picture was an
   // a student who did later lessons before this one was added goes on to the first one they haven't done
   const todo = first ? TABS.findIndex((t, j) => j > i && canOpen(j) && !lessonDone(T.met, j)) : -1, go = todo >= 0 ? todo : nxt; drawTargets(); drawHomework();
   drawWhere(); const rvOk = reviewOpen(T.met, KEY); $("navReview").disabled = !rvOk; $("navReview").title = rvOk ? "" : `Opens after Lesson ${REVIEW_AFTER}`;
+  const push = reviewIsNext(T.met, T.rd, KEY) && (go == null || go >= REVIEW_AFTER);   // the first daily review is the next thing to do
   rvScreen(`<h2>Lesson ${i + 1} done! ✓</h2>` +
-    (first && nxt != null && !had ? `<p>🔓 <b>Lesson ${nxt + 1}: ${TABS[nxt].label}</b> is unlocked.</p>` : "") +
-    (first && i === REVIEW_AFTER - 1 ? `<p>🔓 <b>Your daily review is unlocked!</b> It mixes questions from every lesson you've finished. Find it on Home or in the top bar.</p>`
+    (!push && first && nxt != null && !had ? `<p>🔓 <b>Lesson ${nxt + 1}: ${TABS[nxt].label}</b> is unlocked.</p>` : "") +
+    (first && i === REVIEW_AFTER - 1 ? `<p>🔓 <b>Your daily review is unlocked!</b> It mixes questions from every lesson you've finished. Do it now. The other lessons come after it.</p>`
+      : push ? `<p><b>Next: your first daily review.</b> The other lessons come after it.</p>`
       : `<p>${!first ? "Nice work. These answers count toward your targets." : !reviewOpen(T.met, KEY) ? `Your daily review opens after Lesson ${REVIEW_AFTER}.` : "These questions are now part of your daily review."}</p>`) +
-    (i === REVIEW_AFTER - 1 && reviewOpen(T.met, KEY) ? `<button class="go" id="lsReview">${(T.rd || []).length ? "Start today's review →" : "Start your first daily review →"}</button> ` : "") +
-    (go != null ? `<button class="go" id="lsNext"${i === REVIEW_AFTER - 1 ? ' style="background:#fff;color:var(--teal)"' : ""}>Next: Lesson ${go + 1} →</button> ` : "") +
+    (push || (i === REVIEW_AFTER - 1 && reviewOpen(T.met, KEY)) ? `<button class="go" id="lsReview">${(T.rd || []).length ? "Start today's review →" : "Start your first daily review →"}</button> ` : "") +
+    (go != null && !push ? `<button class="go" id="lsNext"${i === REVIEW_AFTER - 1 ? ' style="background:#fff;color:var(--teal)"' : ""}>Next: Lesson ${go + 1} →</button> ` : "") +
     `<button class="go" id="lsMore" style="background:#fff;color:var(--teal)">More practice</button> ` +
     `<button class="go" id="lsHome" style="background:#fff;color:var(--teal)">🏠 Home</button>`);
   if ($("lsNext")) $("lsNext").onclick = () => startLesson(go);
@@ -2483,10 +2504,14 @@ function introStep() {
   const S = intro.steps[intro.i], last = intro.i === intro.steps.length - 1;
   if (S.el) { $(S.el).classList.add("spot"); $(S.el).scrollIntoView({ block: "center", behavior: "smooth" }); }
   $("introCount").textContent = `How this site works · ${intro.i + 1} of ${intro.steps.length}`;
-  $("introTitle").textContent = S.title; $("introText").textContent = S.text;
+  $("introTitle").textContent = S.title; $("introText").textContent = typeof S.text === "function" ? S.text() : S.text;
   $("introBack").disabled = intro.i === 0;
   $("introSkip").hidden = intro.i === 0 || last;   // skippable after the first step
   $("introNext").textContent = last ? introNextStep().label : "Next →";
+  const vocab = last && vocabFirst();   // a real link, like Home's vocab button: the school page blocks other ways of leaving its frame
+  $("introNext").hidden = vocab; $("introVocab").hidden = !vocab;
+  if (vocab) $("introVocab").href = CTX.url + "?page=vocab";
+  if (last && !T.intro) { T.intro = 1; saveT(); syncSoon(0); }   // save now: the vocab link leaves this page
 }
 function endIntro(go) {
   stopSpeech();
@@ -2499,6 +2524,7 @@ $("introBtn").onclick = startIntro;
 $("introBack").onclick = () => { if (intro && intro.i > 0) { intro.i--; introStep(); } };
 $("introNext").onclick = () => { if (!intro) return; if (intro.i < intro.steps.length - 1) { intro.i++; introStep(); } else endIntro(true); };
 $("introSkip").onclick = () => endIntro(false);
+$("introVocab").onclick = () => endIntro(false);
 $("navHome").onclick = goHome;
 $("navReview").onclick = startReview;
 

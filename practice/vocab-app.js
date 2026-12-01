@@ -1408,7 +1408,7 @@ window.VOCAB["u3"] = {
 (function () {
   var d = document, l = d.createElement('link'), st = d.createElement('style');
   l.rel = 'stylesheet'; l.href = "https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap"; d.head.appendChild(l);
-  st.textContent = "\n  :root { --teal: #1F8A9E; --ok: #2E8B57; --okbg: #E5F4EA; --bad: #C0392B; --badbg: #FDECEA;\n          --font: Lexend, \"Segoe UI\", Helvetica, Arial, sans-serif; }\n  body { margin: 0; font-family: var(--font); color: #222; background: #fff; font-size: 20px; line-height: 1.5; }\n  main { max-width: 760px; margin: 0 auto; padding: 20px 20px 60px; }\n  h1 { font-size: 34px; margin: 4px 0 4px; }\n  h2 { font-size: 24px; margin: 24px 0 8px; color: var(--teal); }\n  button { font-family: var(--font); }\n  #draft { background: #FFF4D6; border: 2px solid #E0B23A; border-radius: 10px; padding: 8px 14px; font-size: 16px; margin: 8px 0; }\n  .muted { color: #666; font-size: 17px; }\n  .bigbtn { display: block; width: 100%; text-align: left; border: 3px solid var(--teal); border-radius: 14px; background: #fff;\n            padding: 14px 20px; margin: 10px 0; font-size: 22px; font-weight: 600; color: #222; cursor: pointer; }\n  .bigbtn span { display: block; font-size: 16px; font-weight: 400; color: #555; }\n  .bigbtn:hover, .bigbtn:focus-visible { background: #EAF5F7; }\n  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .tag { background: var(--teal); color: #fff; border-radius: 20px; padding: 2px 14px; font-size: 16px; font-weight: 600; }\n  .prog { color: #666; font-size: 16px; }\n  .card { border: 3px solid var(--teal); border-radius: 16px; padding: 18px 20px; }\n  .ask { margin: 0 0 4px; color: #444; }\n  .big { font-size: 26px; font-weight: 600; margin: 0; }\n  .word { font-size: 40px; font-weight: 700; margin: 0; }\n  .syl { font-size: 22px; color: var(--teal); letter-spacing: 1px; margin: 2px 0 10px; }\n  .meet p { margin: 6px 0; }\n  .meet b { color: #555; font-weight: 600; }\n  .choices { display: grid; gap: 10px; margin: 16px 0; }\n  .choice { text-align: left; border: 3px solid #9fc9d2; border-radius: 12px; background: #fff; padding: 12px 16px;\n            font-size: 20px; min-height: 56px; cursor: pointer; color: #222; }\n  .choice:hover:enabled { border-color: var(--teal); background: #F2F9FA; }\n  .choice.right { border-color: var(--ok); background: var(--okbg); }\n  .choice.wrong { border-color: var(--bad); background: var(--badbg); }\n  .choice:disabled { cursor: default; color: #222; }\n  .yn { grid-template-columns: 1fr 1fr; }\n  .yn .choice { text-align: center; font-weight: 600; }\n  .typed { display: flex; gap: 10px; margin: 16px 0 6px; flex-wrap: wrap; }\n  .typed input { flex: 1; min-width: 200px; font: 24px var(--font); padding: 10px 14px; border: 3px solid #9fc9d2; border-radius: 12px; }\n  .typed input:focus { outline: none; border-color: var(--teal); }\n  .act { border: 3px solid var(--teal); background: var(--teal); color: #fff; border-radius: 12px; padding: 10px 20px;\n         font-size: 20px; font-weight: 600; cursor: pointer; }\n  .act.soft { background: #fff; color: var(--teal); }\n  a.act { display: inline-block; text-decoration: none; } a.act[hidden], .act[hidden] { display: none; }\n  .act:disabled { opacity: .4; cursor: default; }\n  .hint { font-size: 26px; letter-spacing: 6px; color: var(--teal); margin: 4px 0; font-weight: 600; }\n  .fb { border-radius: 12px; padding: 12px 16px; margin: 12px 0; }\n  .fb.ok { background: var(--okbg); border-left: 6px solid var(--ok); }\n  .fb.bad { background: var(--badbg); border-left: 6px solid var(--bad); }\n  .fb.info { background: #F2F9FA; border-left: 6px solid var(--teal); }\n  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }\n  .sayrow { display: flex; gap: 10px; align-items: flex-start; }\n  .sayrow > :first-child { flex: 1; min-width: 0; }\n  .say { flex: none; width: 44px; height: 44px; margin-top: 2px; border: 2px solid var(--teal); border-radius: 50%; background: #fff;\n         color: var(--teal); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }\n  .say svg { width: 24px; height: 24px; }\n  .say.on { background: var(--teal); color: #fff; }\n  body.nospeech .say, [hidden] { display: none !important; }\n  .spellmark span { font-size: 30px; font-weight: 700; letter-spacing: 2px; }\n  .spellmark .m { color: var(--ok); }\n  .spellmark .x { color: var(--bad); text-decoration: underline; }\n  table { border-collapse: collapse; width: 100%; font-size: 18px; }\n  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #ddd; vertical-align: top; }\n  .dots { letter-spacing: 2px; font-size: 20px; white-space: nowrap; } .dots .f { color: var(--ok); } .dots .h { color: #C98A00; } .dots .e { color: #bbb; }\n  .stepname { font-size: 15px; color: #444; }\n  .key h3 { margin: 22px 0 4px; display: flex; align-items: center; gap: 12px; } .ksym svg { width: 90px; height: 90px; display: block; } .key td:first-child { width: 120px; color: #555; }\n  #selftest { white-space: pre-wrap; font: 14px monospace; background: #f4f4f4; padding: 10px; }\n  #saved { position: fixed; right: 14px; bottom: 12px; background: #fff; border: 2px solid #ccc; border-radius: 20px;\n           padding: 2px 14px; font-size: 15px; color: #555; }\n  #saved.ok { border-color: var(--ok); color: var(--ok); } #saved.err { border-color: var(--bad); color: var(--bad); }\n  .stale { font-size: 15px; color: #8a5a00; }\n  .from { font-size: 15px; color: #555; margin-left: 8px; }\n  /* top bar: the same as the practice site's Home (2026-11-29) */\n  header { padding: 10px 20px 0; }\n  #topnav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-bottom: 8px; border-bottom: 3px solid var(--teal); }\n  #topnav button, #topnav a { font-family: var(--font); font-size: 17px; font-weight: 600; padding: 7px 14px; border: 3px solid var(--teal);\n               border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; text-decoration: none; line-height: 1.3; }\n  #topnav button.on { background: var(--teal); color: #fff; }\n  /* the vocab homework line and the word bars (same colors as the practice site's homework box) */\n  .hwline { border: 3px solid #E0A800; border-radius: 14px; background: #FFFBEA; padding: 8px 14px; margin: 10px 0; font-size: 17px;\n            display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }\n  .week { display: flex; gap: 5px; }\n  .week span { min-width: 30px; text-align: center; border: 2px solid #c9b46a; border-radius: 8px; padding: 1px 4px; font-size: 14px; background: #fff; }\n  .week span.done { background: #1e8449; border-color: #1e8449; color: #fff; }\n  .week span.today { outline: 3px solid #1a4f8b; outline-offset: 1px; }\n  .wbars { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; font-size: 16px; margin: 8px 0 4px; max-width: 520px; }\n  .wbar { height: 12px; border-radius: 6px; background: #e6e6e6; overflow: hidden; }\n  .wbar i { display: block; height: 100%; border-radius: 6px; background: var(--teal); }\n  /* Frayer model (2026-11-29): definition | picture, the word, examples | non-examples. One column on narrow screens. */\n  .frayer { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: \"def pic\" \"word word\" \"ex non\";\n            border: 3px solid var(--teal); border-radius: 16px; overflow: hidden; margin: 12px 0; background: #fff; }\n  .fx { padding: 8px 12px 12px; font-size: 17px; line-height: 1.35; min-height: 70px; }\n  .fx h4 { margin: 0 0 4px; font-size: 13px; color: var(--teal); text-transform: uppercase; letter-spacing: .5px; }\n  .fx ul { margin: 0; padding-left: 20px; } .fx li { margin: 2px 0; }\n  .fdef { grid-area: def; border-right: 2px solid #9fc9d2; } .fpic { grid-area: pic; text-align: center; }\n  .fex { grid-area: ex; border-right: 2px solid #9fc9d2; } .fnon { grid-area: non; }\n  .fpic svg { width: 100px; height: 100px; }\n  .fword { grid-area: word; display: flex; justify-content: center; border-top: 2px solid #9fc9d2; border-bottom: 2px solid #9fc9d2;\n           background: #F2F9FA; padding: 6px; }\n  .fword span { border: 3px solid var(--teal); border-radius: 999px; background: #fff; padding: 2px 22px; font-size: 24px; font-weight: 700; }\n  .fx.hid, .fword.hid span { background: repeating-linear-gradient(45deg, #FFF4D6, #FFF4D6 10px, #FFEBB0 10px, #FFEBB0 20px); }\n  .fx.hid .q, .fword.hid span { font-size: 30px; font-weight: 700; color: #8a5a00; display: block; text-align: center; }\n  .fx.hid h4 { color: #8a5a00; }\n  .fx .empty { color: #888; font-size: 15px; font-style: italic; }\n  .after { margin-top: 6px; } .after > p { margin: 10px 0 0; font-size: 15px; color: #555; }\n  .sortcards { display: grid; gap: 10px; margin: 10px 0; }\n  .scard { border: 3px solid #9fc9d2; border-radius: 12px; padding: 10px 14px; }\n  .scard p { margin: 0 0 8px; font-size: 19px; }\n  .scard .why { margin: 8px 0 0; font-size: 16px; background: var(--badbg); border-left: 5px solid var(--bad); padding: 6px 10px; border-radius: 6px; }\n  .scard .act { font-size: 17px; padding: 6px 14px; }\n  .scard.placed { display: none; }\n  .fx li.new { animation: pop .5s ease; } @keyframes pop { from { background: #E5F4EA; } to { background: transparent; } }\n  .qsym svg { width: 64px; height: 64px; display: block; }\n  .tsym svg { width: 30px; height: 30px; vertical-align: middle; margin-right: 6px; }\n  .choice.pic svg { width: 84px; height: 84px; display: block; margin: 0 auto; }\n  .choices.pics { grid-template-columns: repeat(3, 1fr); } .choices.pics .choice { text-align: center; }\n  @media (max-width: 560px) {\n    .frayer { grid-template-columns: 1fr; grid-template-areas: \"word\" \"def\" \"pic\" \"ex\" \"non\"; }\n    .fdef, .fex { border-right: none; } .fx { border-bottom: 2px solid #9fc9d2; } .fword { border-top: none; }\n  }\n"; d.head.appendChild(st);
+  st.textContent = "\n  :root { --teal: #1F8A9E; --ok: #2E8B57; --okbg: #E5F4EA; --bad: #C0392B; --badbg: #FDECEA;\n          --font: Lexend, \"Segoe UI\", Helvetica, Arial, sans-serif; }\n  body { margin: 0; font-family: var(--font); color: #222; background: #fff; font-size: 20px; line-height: 1.5; }\n  main { max-width: 760px; margin: 0 auto; padding: 20px 20px 60px; }\n  h1 { font-size: 34px; margin: 4px 0 4px; }\n  h2 { font-size: 24px; margin: 24px 0 8px; color: var(--teal); }\n  button { font-family: var(--font); }\n  #draft { background: #FFF4D6; border: 2px solid #E0B23A; border-radius: 10px; padding: 8px 14px; font-size: 16px; margin: 8px 0; }\n  .muted { color: #666; font-size: 17px; }\n  .bigbtn { display: block; width: 100%; text-align: left; border: 3px solid var(--teal); border-radius: 14px; background: #fff;\n            padding: 14px 20px; margin: 10px 0; font-size: 22px; font-weight: 600; color: #222; cursor: pointer; }\n  .bigbtn span { display: block; font-size: 16px; font-weight: 400; color: #555; }\n  .bigbtn.unfin { border-color: #E0A800; background: #FFFBEA; }\n  .bigbtn.unfin span b { color: #8a4b00; }\n  .bigbtn:hover, .bigbtn:focus-visible { background: #EAF5F7; }\n  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .tag { background: var(--teal); color: #fff; border-radius: 20px; padding: 2px 14px; font-size: 16px; font-weight: 600; }\n  .prog { color: #666; font-size: 16px; }\n  .card { border: 3px solid var(--teal); border-radius: 16px; padding: 18px 20px; }\n  .ask { margin: 0 0 4px; color: #444; }\n  .big { font-size: 26px; font-weight: 600; margin: 0; }\n  .word { font-size: 40px; font-weight: 700; margin: 0; }\n  .syl { font-size: 22px; color: var(--teal); letter-spacing: 1px; margin: 2px 0 10px; }\n  .meet p { margin: 6px 0; }\n  .meet b { color: #555; font-weight: 600; }\n  .choices { display: grid; gap: 10px; margin: 16px 0; }\n  .choice { text-align: left; border: 3px solid #9fc9d2; border-radius: 12px; background: #fff; padding: 12px 16px;\n            font-size: 20px; min-height: 56px; cursor: pointer; color: #222; }\n  .choice:hover:enabled { border-color: var(--teal); background: #F2F9FA; }\n  .choice.right { border-color: var(--ok); background: var(--okbg); }\n  .choice.wrong { border-color: var(--bad); background: var(--badbg); }\n  .choice:disabled { cursor: default; color: #222; }\n  .yn { grid-template-columns: 1fr 1fr; }\n  .yn .choice { text-align: center; font-weight: 600; }\n  .typed { display: flex; gap: 10px; margin: 16px 0 6px; flex-wrap: wrap; }\n  .typed input { flex: 1; min-width: 200px; font: 24px var(--font); padding: 10px 14px; border: 3px solid #9fc9d2; border-radius: 12px; }\n  .typed input:focus { outline: none; border-color: var(--teal); }\n  .act { border: 3px solid var(--teal); background: var(--teal); color: #fff; border-radius: 12px; padding: 10px 20px;\n         font-size: 20px; font-weight: 600; cursor: pointer; }\n  .act.soft { background: #fff; color: var(--teal); }\n  a.act { display: inline-block; text-decoration: none; } a.act[hidden], .act[hidden] { display: none; }\n  .act:disabled { opacity: .4; cursor: default; }\n  .hint { font-size: 26px; letter-spacing: 6px; color: var(--teal); margin: 4px 0; font-weight: 600; }\n  .fb { border-radius: 12px; padding: 12px 16px; margin: 12px 0; }\n  .fb.ok { background: var(--okbg); border-left: 6px solid var(--ok); }\n  .fb.bad { background: var(--badbg); border-left: 6px solid var(--bad); }\n  .fb.info { background: #F2F9FA; border-left: 6px solid var(--teal); }\n  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }\n  .sayrow { display: flex; gap: 10px; align-items: flex-start; }\n  .sayrow > :first-child { flex: 1; min-width: 0; }\n  .say { flex: none; width: 44px; height: 44px; margin-top: 2px; border: 2px solid var(--teal); border-radius: 50%; background: #fff;\n         color: var(--teal); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }\n  .say svg { width: 24px; height: 24px; }\n  .say.on { background: var(--teal); color: #fff; }\n  body.nospeech .say, [hidden] { display: none !important; }\n  .spellmark span { font-size: 30px; font-weight: 700; letter-spacing: 2px; }\n  .spellmark .m { color: var(--ok); }\n  .spellmark .x { color: var(--bad); text-decoration: underline; }\n  table { border-collapse: collapse; width: 100%; font-size: 18px; }\n  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #ddd; vertical-align: top; }\n  .dots { letter-spacing: 2px; font-size: 20px; white-space: nowrap; } .dots .f { color: var(--ok); } .dots .h { color: #C98A00; } .dots .e { color: #bbb; }\n  .stepname { font-size: 15px; color: #444; }\n  .key h3 { margin: 22px 0 4px; display: flex; align-items: center; gap: 12px; } .ksym svg { width: 90px; height: 90px; display: block; } .key td:first-child { width: 120px; color: #555; }\n  #selftest { white-space: pre-wrap; font: 14px monospace; background: #f4f4f4; padding: 10px; }\n  #saved { position: fixed; right: 14px; bottom: 12px; background: #fff; border: 2px solid #ccc; border-radius: 20px;\n           padding: 2px 14px; font-size: 15px; color: #555; }\n  #saved.ok { border-color: var(--ok); color: var(--ok); } #saved.err { border-color: var(--bad); color: var(--bad); }\n  .stale { font-size: 15px; color: #8a5a00; }\n  .from { font-size: 15px; color: #555; margin-left: 8px; }\n  /* top bar: the same as the practice site's Home (2026-11-29) */\n  header { padding: 10px 20px 0; }\n  #topnav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-bottom: 8px; border-bottom: 3px solid var(--teal); }\n  #topnav button, #topnav a { font-family: var(--font); font-size: 17px; font-weight: 600; padding: 7px 14px; border: 3px solid var(--teal);\n               border-radius: 10px; background: #fff; color: var(--teal); cursor: pointer; text-decoration: none; line-height: 1.3; }\n  #topnav button.on { background: var(--teal); color: #fff; }\n  /* the vocab homework line and the word bars (same colors as the practice site's homework box) */\n  .hwline { border: 3px solid #E0A800; border-radius: 14px; background: #FFFBEA; padding: 8px 14px; margin: 10px 0; font-size: 17px;\n            display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }\n  .week { display: flex; gap: 5px; }\n  .week span { min-width: 30px; text-align: center; border: 2px solid #c9b46a; border-radius: 8px; padding: 1px 4px; font-size: 14px; background: #fff; }\n  .week span.done { background: #1e8449; border-color: #1e8449; color: #fff; }\n  .week span.today { outline: 3px solid #1a4f8b; outline-offset: 1px; }\n  .wbars { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; font-size: 16px; margin: 8px 0 4px; max-width: 520px; }\n  .wbar { height: 12px; border-radius: 6px; background: #e6e6e6; overflow: hidden; }\n  .wbar i { display: block; height: 100%; border-radius: 6px; background: var(--teal); }\n  /* Frayer model (2026-11-29): definition | picture, the word, examples | non-examples. One column on narrow screens. */\n  .frayer { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: \"def pic\" \"word word\" \"ex non\";\n            border: 3px solid var(--teal); border-radius: 16px; overflow: hidden; margin: 12px 0; background: #fff; }\n  .fx { padding: 8px 12px 12px; font-size: 17px; line-height: 1.35; min-height: 70px; }\n  .fx h4 { margin: 0 0 4px; font-size: 13px; color: var(--teal); text-transform: uppercase; letter-spacing: .5px; }\n  .fx ul { margin: 0; padding-left: 20px; } .fx li { margin: 2px 0; }\n  .fdef { grid-area: def; border-right: 2px solid #9fc9d2; } .fpic { grid-area: pic; text-align: center; }\n  .fex { grid-area: ex; border-right: 2px solid #9fc9d2; } .fnon { grid-area: non; }\n  .fpic svg { width: 100px; height: 100px; }\n  .fword { grid-area: word; display: flex; justify-content: center; border-top: 2px solid #9fc9d2; border-bottom: 2px solid #9fc9d2;\n           background: #F2F9FA; padding: 6px; }\n  .fword span { border: 3px solid var(--teal); border-radius: 999px; background: #fff; padding: 2px 22px; font-size: 24px; font-weight: 700; }\n  .fx.hid, .fword.hid span { background: repeating-linear-gradient(45deg, #FFF4D6, #FFF4D6 10px, #FFEBB0 10px, #FFEBB0 20px); }\n  .fx.hid .q, .fword.hid span { font-size: 30px; font-weight: 700; color: #8a5a00; display: block; text-align: center; }\n  .fx.hid h4 { color: #8a5a00; }\n  .fx .empty { color: #888; font-size: 15px; font-style: italic; }\n  .after { margin-top: 6px; } .after > p { margin: 10px 0 0; font-size: 15px; color: #555; }\n  .sortcards { display: grid; gap: 10px; margin: 10px 0; }\n  .scard { border: 3px solid #9fc9d2; border-radius: 12px; padding: 10px 14px; }\n  .scard p { margin: 0 0 8px; font-size: 19px; }\n  .scard .why { margin: 8px 0 0; font-size: 16px; background: var(--badbg); border-left: 5px solid var(--bad); padding: 6px 10px; border-radius: 6px; }\n  .scard .act { font-size: 17px; padding: 6px 14px; }\n  .scard.placed { display: none; }\n  .fx li.new { animation: pop .5s ease; } @keyframes pop { from { background: #E5F4EA; } to { background: transparent; } }\n  .qsym svg { width: 64px; height: 64px; display: block; }\n  .tsym svg { width: 30px; height: 30px; vertical-align: middle; margin-right: 6px; }\n  .choice.pic svg { width: 84px; height: 84px; display: block; margin: 0 auto; }\n  .choices.pics { grid-template-columns: repeat(3, 1fr); } .choices.pics .choice { text-align: center; }\n  @media (max-width: 560px) {\n    .frayer { grid-template-columns: 1fr; grid-template-areas: \"word\" \"def\" \"pic\" \"ex\" \"non\"; }\n    .fdef, .fex { border-right: none; } .fx { border-bottom: 2px solid #9fc9d2; } .fword { border-top: none; }\n  }\n"; d.head.appendChild(st);
   d.body.insertAdjacentHTML('afterbegin', "<header>\n  <nav id=\"topnav\"><a id=\"navHome\" hidden target=\"_top\">\ud83c\udfe0 Home</a><a id=\"navReview\" hidden target=\"_top\">Daily review</a><button id=\"navVocab\" class=\"on\">Vocab words</button></nav>\n</header>\n<main>\n  <div id=\"draft\" hidden>Draft: these practice items have not been checked by your teacher yet.</div>\n  <div id=\"app\"></div>\n  <div id=\"selftest\" hidden></div>\n  <div id=\"saved\" hidden></div>\n</main>");
 })();
 
@@ -1514,7 +1514,7 @@ function levelsOf(k) {
 }
 
 // ---------- homework days (Adam, 2026-11-29; replaces points) ----------
-// Vocab is its own homework track: 5 days a week, every week. A day counts when a Practice session is finished
+// Vocab is its own homework track: 5 days a week, every week. A day counts when a Practice session's last question is answered
 // (spelling doesn't count); more sessions that day help the words, not the day count.
 const VOCAB_GOAL = 5, DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const weekStart = d => d - (d + 3) % 7;   // day numbers count from Thu 1 Jan 1970, so this lands on Monday
@@ -1843,20 +1843,76 @@ function buildSession(force) {
   return { queue: order, i: 0, right: 0, total: 0, redone: new Set(), words };
 }
 
+// ---------- pick up where you left off (Adam, 2026-12-01) ----------
+// A practice in progress is kept on this device (one per unit), so a student who leaves partway gets the same practice back
+// that day. An answered question isn't asked again, even if they left before pressing Next. Home (U3-Practical-Practice.html,
+// vocabLeft) reads d, n, of and done from the same note, so change both pages together.
+const nowKey = k => "vocab-now-" + k;
+function packSession(s, at) {   // at = the next item to show
+  const qs = s.queue.filter(e => e.kind === "q").length, n = s.queue.slice(0, at).filter(e => e.kind === "q").length;
+  return { id: s.id, d: today(), n, of: qs, i: at, right: s.right, total: s.total, redone: [...s.redone].map(w => w.id),
+    q: s.queue.map(e => ({ k: e.kind, u: e.u, w: e.w.id, t: e.type, r: e.retry ? 1 : 0 })) };
+}
+function unpackSession(p) {   // null = nothing to pick up (none, finished, another day, or a word that's no longer on the list)
+  if (!p || p.done || p.d !== today() || !Array.isArray(p.q) || !(p.i < p.q.length)) return null;
+  const back = unit.key, queue = [], words = new Map(), carded = new Set();
+  let i = p.i, ok = true;
+  p.q.forEach((e, j) => {
+    const w = UNITS[e.u] && UNITS[e.u].words.find(x => x.id === e.w);
+    if (!w) { ok = false; return; }
+    ctx(e.u);
+    if (j >= p.i && e.k === "meet") carded.add(w);
+    // progress from another device can be missing a word this practice already showed: show its card before its question
+    if (j >= p.i && e.k === "q" && !ws(w).met && !carded.has(w)) { carded.add(w); queue.push({ kind: "meet", w, u: e.u }); }
+    const item = { kind: e.k, w, u: e.u };
+    if (e.t && available(w, e.t)) item.type = e.t;
+    if (e.r) item.retry = true;
+    queue.push(item); words.set(w, e.u);
+  });
+  ctx(back);
+  if (!ok) return null;
+  const redone = new Set([...words.keys()].filter(w => (p.redone || []).includes(w.id)));
+  return { id: p.id, queue, i, right: p.right, total: p.total, redone, words };
+}
+function leftOff() {   // today's unfinished practice in this unit, or null
+  const p = SELFTEST ? null : store.get(nowKey(homeKey), null);
+  return unpackSession(p) && p;
+}
+function keepPlace(at) {
+  if (SELFTEST || !sess.id) return;
+  const p = store.get(nowKey(homeKey), null);
+  // another tab finished this practice, got further in it, or started a newer one: leave its note alone
+  if (p && p.d === today() && (p.id !== sess.id || p.done || p.i > at)) return;
+  store.set(nowKey(homeKey), packSession(sess, at));
+}
+// A practice counts as soon as its last question is answered, even without pressing Next (Adam, 2026-12-01), and only once.
+function countSession() {
+  if (!sess.total || sess.counted) return;
+  sess.counted = true;
+  const back = unit.key, p = SELFTEST ? null : store.get(nowKey(homeKey), null), mine = !!(p && sess.id && p.id === sess.id);
+  ctx(homeKey);
+  if (!(mine && p.done)) recordResult({ unit: homeKey, type: "session", n: sess.total, right: sess.right, day: today(), at: NOW() });
+  recordDay(); save();
+  if (mine) store.set(nowKey(homeKey), { id: sess.id, d: today(), done: 1 });
+  syncSoon(0);
+  ctx(back);   // the feedback still on the screen may be for a word from another unit
+}
+
 // ---------- screens ----------
 let sess = null;
 function home() {
   stopSpeech(); sess = null; ctx(homeKey);
   const t = today(), W = unit.words;
   const due = W.filter(w => ws(w).met && ws(w).due <= t).length, fresh = W.filter(w => !ws(w).met).length;
-  const nMet = W.length - fresh, nOld = otherDue(3).length;
+  const nMet = W.length - fresh, nOld = otherDue(3).length, left = leftOff(), extra = allDays().includes(t);
   const unitPick = UNIT_KEYS.length > 1 ? `<p><label>Unit: <select id="unitSel">${UNIT_KEYS.map(k => `<option value="${k}"${k === unit.key ? " selected" : ""}>${esc(UNITS[k].title)}</option>`).join("")}</select></label></p>` : "";
   $("app").innerHTML = `
     <h2>${esc(unit.title)} words</h2>${unitPick}
     <p class="muted">Ready today: ${due}${nOld ? ` (+${nOld} from other units)` : ""} · New words left: ${fresh}</p>
     ${daysLine()}
     ${nMet ? `<p style="margin:8px 0 0"><b>My words</b></p>${wordBars(sumOf())}` : ""}
-    <button class="bigbtn" id="goPractice">Practice<span>10 questions. This is your vocab homework. Words you miss come back sooner.</span></button>
+    ${left ? `<button class="bigbtn unfin" id="goPractice">Keep going →<span><b>${extra ? "Extra practice" : "Not finished yet"}: ${left.n} of ${left.of}</b>. Pick up where you left off.</span></button>`
+      : `<button class="bigbtn" id="goPractice">Practice<span>10 questions. This is your vocab homework. Words you miss come back sooner.</span></button>`}
     <button class="bigbtn" id="goSpell">Spelling (extra)<span>Hear a word, type it. Not part of the homework.</span></button>
     <button class="bigbtn" id="goWords">My words<span>Where you are with each word you've met.</span></button>
     <p class="muted">${ONLINE ? "Your progress is saved to your school account." : "Your progress is saved on this device."}</p>`;
@@ -1867,7 +1923,11 @@ function home() {
 }
 function startPractice(force) {
   // nothing due today -> the same 10 questions from words already met, so the homework can always be done (2026-11-29)
-  sess = buildSession(force) || buildSession(true);
+  sess = SELFTEST ? null : unpackSession(store.get(nowKey(homeKey), null));
+  if (!sess) {
+    sess = buildSession(force) || buildSession(true);
+    if (sess && !SELFTEST) { sess.id = NOW() + "-" + Math.random().toString(36).slice(2, 8); store.set(nowKey(homeKey), packSession(sess, 0)); }
+  }
   if (!sess) { $("app").innerHTML = `<p>No words in this unit yet.</p>`; return; }
   next();
 }
@@ -1878,9 +1938,9 @@ function next() {
   const e = sess.queue[sess.i];
   if (!e) return endSession();
   ctx(e.u);   // a review word from another unit is asked inside its own unit
-  if (e.kind === "meet") return showMeet(e.w);
+  if (e.kind === "meet") { keepPlace(sess.i); return showMeet(e.w); }
   const type = e.type || chooseType(e.w);
-  e.type = type;
+  e.type = type; keepPlace(sess.i);
   showItem(Object.assign(makeItem(e.w, type), { retry: !!e.retry }));
 }
 function header(tag) {
@@ -1943,6 +2003,7 @@ function showItem(it) {
       sess.redone.add(it.w);
       sess.queue.splice(Math.min(sess.i + 4, sess.queue.length), 0, { kind: "q", w: it.w, u: unit.key, type: it.type, retry: true });
     }
+    if (sess.i + 1 < sess.queue.length) keepPlace(sess.i + 1); else countSession();
     $("fb").className = "fb " + (ok ? "ok" : "bad"); $("fb").innerHTML = msg; $("fbRow").hidden = false;
     // the whole Frayer model: a Frayer question fills in its ? box in place; any other question shows it under Next
     if (it.frayer) document.querySelector(".card .frayer").outerHTML = frayer(it.w, it.fd);
@@ -2008,13 +2069,8 @@ function lessonReady() {
   if ($("toLesson")) { $("toLesson").hidden = false; $("lessonWait").hidden = true; }
 }
 function endSession() {
-  // a finished session is what counts toward the week's points
+  countSession();   // already counted if the last question was answered on this page
   ctx(homeKey);
-  if (sess.total) {
-    recordResult({ unit: homeKey, type: "session", n: sess.total, right: sess.right, day: today(), at: NOW() });
-    recordDay(); save();
-    syncSoon(0);
-  }
   const rows = [...sess.words].map(([w, u]) => { ctx(u); return `<tr><td>${esc(w.word)}${u !== homeKey ? ` <span class="from">${esc(unit.title)}</span>` : ""}</td><td>${knowCell(w)}</td><td>${useCell(w)}</td></tr>`; });
   ctx(homeKey);
   const toL1 = sess.total && lesson1Next();
@@ -2269,6 +2325,24 @@ function selftest() {
     at(2); sess = buildSession(true); sess.total = 10; endSession();
     expect(S.days.length === 2 && allDays().length === 2, "a session on another day adds a day");
     expect(daysLine().includes("2 of 5 days"), "the homework line counts this week's days");
+    // picking up where you left off: the same practice comes back, and it counts once
+    ALL[k] = S = { words: {} }; at(5);
+    { const a = buildSession(false); a.id = "x"; a.right = 1; a.total = 2; a.queue[0].type = "mw";
+      const rw = a.queue.find(e => e.kind === "q").w, nq = a.queue.filter(e => e.kind === "q").length;
+      a.redone.add(rw); a.queue.splice(6, 0, { kind: "q", w: rw, u: k, type: "wm", retry: true });
+      a.queue.forEach(e => { ws(e.w).met = true; });
+      const p = JSON.parse(JSON.stringify(packSession(a, 5))), b = unpackSession(p);
+      expect(!!b && JSON.stringify(packSession(b, 5)) === JSON.stringify(p), "a saved practice comes back the same");
+      expect(!!b && b.redone.has(rw) && b.words.size === a.words.size && b.queue[6].retry === true, "missed words and the word list come back");
+      expect(p.n === a.queue.slice(0, 5).filter(e => e.kind === "q").length && p.of === nq + 1, "saved count: " + p.n + " of " + p.of);
+      expect(unpackSession(Object.assign({}, p, { done: 1 })) === null && unpackSession(Object.assign({}, p, { i: p.q.length })) === null && unpackSession(null) === null, "a finished practice doesn't come back");
+      expect(unpackSession(Object.assign({}, p, { q: [...p.q, { k: "q", u: k, w: "no-such-word" }] })) === null && unit.key === k, "a word that's gone: start a new practice");
+      ALL[k] = S = { words: {} };
+      const c = unpackSession(p), left = new Set(p.q.slice(5).filter(e => e.k === "q").map(e => e.w)), cards = new Set();
+      expect(c.queue.slice(c.i).every(e => e.kind === "meet" ? cards.add(e.w.id) : cards.has(e.w.id)) && [...left].every(id => cards.has(id)), "words this copy hasn't met get their card first");
+      at(6); expect(unpackSession(p) === null, "yesterday's practice doesn't come back");
+      ALL[k] = S = { words: {} }; sess = buildSession(false); sess.total = 10; countSession(); countSession();
+      expect(S.days.length === 1 && sess.counted === true, "counting twice is still one day"); sess = null; }
     // nothing due: Practice still gives a session (the homework can always be done)
     ALL[k] = S = { words: {} }; at(0);
     unit.words.forEach(x => { const s = ws(x); s.met = true; s.box = 5; s.due = today() + 10; });

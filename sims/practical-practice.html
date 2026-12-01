@@ -2340,13 +2340,17 @@ function reviewRow() {   // homework track 1: the daily review (practice questio
     (!met.length ? "" : goal === RV_GOAL_LO ? `<div class="star" style="margin-top:6px">⭐ You're doing well on every target you've unlocked, so you only need ${RV_GOAL_LO} days this week. Keep your streaks going!</div>`
       : `<div style="margin-top:6px;font-size:15px">Want to do only ${RV_GOAL_LO} days a week? ${GOAL_SAY} If your streak drops, practice more to build it back up.</div>`) + `</div>`;
 }
+// the vocab page's note about today's unfinished practice on this device (packSession in vocab-practice.html), or null
+function vocabLeft() {
+  return Object.keys(VS).map(k => store.get("vocab-now-" + k, null)).find(p => p && !p.done && p.d === today() && p.of > 0 && p.n < p.of) || null;
+}
 function vocabRow() {   // homework track 2: vocab words (the vocab page does the practice; Home shows the days and word bars)
-  const day = today(), days = vocabDays(VS), done = weekDays(days, day).filter(Boolean).length, doneToday = days.includes(day);
+  const day = today(), days = vocabDays(VS), done = weekDays(days, day).filter(Boolean).length, doneToday = days.includes(day), left = vocabLeft();
   const sum = (VS[VUNIT] || {}).sum, href = ONLINE && CTX.url ? CTX.url + "?page=vocab" : "";
-  const label = doneToday ? "Practice more" : "Start today's vocab →";
+  const label = left && !doneToday ? "Keep going →" : doneToday ? "Practice more" : "Start today's vocab →";
   const btn = href ? `<a class="btn${doneToday ? " soft" : ""}" id="hwVocab" href="${href}" target="_top">${label}</a>` : `<button disabled>${label}</button>`;
   const bar = (name, n) => `<span>${name} <span class="wbar" role="img" aria-label="${n} of ${sum.total}"><i style="width:${sum.total ? Math.round(100 * n / sum.total) : 0}%"></i></span> ${n} of ${sum.total}</span>`;
-  return `<div class="hwRow"><div class="hwTop"><h3>Vocab words</h3><span>${doneToday ? "Today's vocab: done ✓" : "Today's vocab: 10 questions"}</span>${btn}</div>` +
+  return `<div class="hwRow"><div class="hwTop"><h3>Vocab words</h3><span>${doneToday ? "Today's vocab: done ✓" : left ? `<b style="color:#8a4b00">Not finished yet: ${left.n} of ${left.of}</b>` : "Today's vocab: 10 questions"}</span>${btn}</div>` +
     `<div class="hwTop" style="margin-top:6px">${weekStrip(days, day)}<span>Goal: ${VOCAB_GOAL} days this week · <b>${done} done</b>${done >= VOCAB_GOAL ? " 🎉 Goal reached!" : ""}</span></div>` +
     (sum && sum.met ? `<div class="wbars"><b>My words</b>${bar("Met", sum.met)}${bar("Can remember", sum.remember)}${bar("Can use", sum.use)}</div>`
       : `<div style="margin-top:6px;font-size:15px"><b>Start here!</b> Your first vocab practice brings in the Unit 3 words.</div>`) + `</div>`;

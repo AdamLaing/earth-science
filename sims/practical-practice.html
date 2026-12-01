@@ -1484,7 +1484,7 @@ function genSameLon() {
 }
 
 // ---------- the three causes (Target 1; Adam, 2026-11-30) ----------
-// Drawn to the Act II symbol kit (ACT2-VISUAL-KEY; frame = slide u3p2wex). One picture = a Step 1 and a Step 2 question;
+// Drawn to the Act II symbol kit (ACT2-VISUAL-KEY; frame = slide u3p2wex). One picture = a Level 1 and a Level 2 question;
 // the drawing follows the question. Cause names are word for word from U3 p. 3.
 const KIT = { sun: "#FFC20E", light: "#F28C28", pale: "#FDE3C8", earth: "#3B82C4", night: "#2F3640", ground: "#7A5230", day: "#FFD95A" };
 const CAUSES = [
@@ -1560,7 +1560,7 @@ function drawFrame(svg, missing, done) {   // missing: 0-2, or null for the whol
   [[716, 142, 8], [706, 157, 5]].forEach(([cx, cy, r]) => el("circle", { cx, cy, r, fill: "#fff", stroke: "#555", "stroke-width": 3 }, svg));
   text(svg, 750, 90, "WHY?", { "text-anchor": "middle", "font-size": 28, "font-weight": 700, fill: "#222" });
 }
-// One picture of a Step 2 pair. Squares are S wide; the beam is 2 squares wide, so it covers 2 squares straight down and
+// One picture of a Level 2 pair. Squares are S wide; the beam is 2 squares wide, so it covers 2 squares straight down and
 // 2 / sin 30 = 4 squares at 30 degrees. The arrows are the same distance apart in the beam either way.
 const PS = 36, SUN_D = 225;
 const SKY_PLACE = "Near the equator";   // on both pictures, so the place never differs; the Sun can be straight overhead there, never in NYC (Adam, 2026-11-30)
@@ -1692,14 +1692,14 @@ function rateMsg(r, lv, siteMax) {
   if (r === s) return { cls: "match", text: "✓ Matches!" };
   if (r < s) return { cls: "low", text: "You're doing better than you think." };
   if (r > siteMax && s >= siteMax) return { cls: "cer", text: `The site can check up to ${RUBRIC[siteMax]} on this target, and you're there. ${RUBRIC[r]} shows in your CER.` };
-  return { cls: "high", text: s < 2 ? "The site isn't seeing Developing yet. Next: get your Step 2 questions right, especially a streak, on 2 different days."
+  return { cls: "high", text: s < 2 ? "The site isn't seeing Developing yet. Next: get your Level 2 questions right, especially a streak, on 2 different days."
     : `The site isn't seeing ${RUBRIC[s + 1]} yet. Keep practicing.` };
 }
 
 // ---------- daily review: homework (Adam, 2026-11-29) ----------
 // Mixed questions from the lessons the student has finished, weighted toward their weakest targets. Always 10 questions.
 // Goal: 5 days a week (Monday to Sunday), or 3 once every target they've unlocked is at the highest level the site can
-// check (SITE_MAX; Developing for all U3 targets for now). Adam, 2026-11-29: "even if students are proficient in all
+// check (SITE_MAX; Developing for all U3 targets for now) and strong on both question levels (goalReady, 2026-12-01). Adam, 2026-11-29: "even if students are proficient in all
 // unlocked LTs, they still must be doing the review deck at least 3 times a week (if they're not mastered, then it's 5x)";
 // the site's top level stands in for "proficient" until it can check level 3.
 const RV_N = 10, RV_GOAL_HI = 5, RV_GOAL_LO = 3;
@@ -1722,9 +1722,19 @@ const weekStart = d => d - (d + 3) % 7;   // day 0 (1 Jan 1970) was a Thursday, 
 const weekDays = (rd, day) => { const w0 = weekStart(day); return [0, 1, 2, 3, 4, 5, 6].map(i => (rd || []).includes(w0 + i)); };
 function unlockedTargets(met) { const tt = tabTargets(); return [...new Set(met.flatMap(i => tt[i] || []))].sort((a, b) => a - b); }
 function atTop(Tt, k, day) { return !!(Tt[k] && Tt[k].log) && tLevel(Tt[k].log, day) >= (SITE_MAX[k] || 2); }   // slipped or stale = below
+// The 3-day goal (Adam, 2026-12-01): a target counts once it's at the top level AND both question levels are strong: at least
+// GOAL_RIGHT of the last 10 right (so at least that many tried) and GOAL_STREAK in a row. ⚠ results/Code.gs copies this rule
+// for the homework grades: change both together.
+const GOAL_RIGHT = 8, GOAL_STREAK = 3;
+const GOAL_SAY = `Get every target you've unlocked to Developing. For each one, get at least ${GOAL_RIGHT} of your last 10 right and a streak of ${GOAL_STREAK} or more on both Level 1 and Level 2 questions.`;
+// Keeps the last LOG_KEEP answers at each question level, in order, so lots of one level can't push out the other (2026-12-01).
+const LOG_KEEP = 40;
+function trimLog(log) { const left = {}; return log.slice().reverse().filter(a => (left[a.lv] = (left[a.lv] || 0) + 1) <= LOG_KEEP).reverse(); }
+function stepStrong(log, n) { const x = stepStats(log, n); return x.right >= GOAL_RIGHT && x.streak >= GOAL_STREAK; }
+function goalReady(Tt, k, day) { return atTop(Tt, k, day) && [1, 2].every(n => stepStrong(Tt[k].log, n)); }
 function reviewGoal(Tt, met, day) {
   const ks = unlockedTargets(met);
-  return ks.length && ks.every(k => atTop(Tt || {}, k, day)) ? RV_GOAL_LO : RV_GOAL_HI;
+  return ks.length && ks.every(k => goalReady(Tt || {}, k, day)) ? RV_GOAL_LO : RV_GOAL_HI;
 }
 // ---------- lessons: each tab is a lesson (Adam, 2026-11-29) ----------
 // A lesson = the tab's picture tour (the tutorial), then LESSON_PICS practice pictures; right or wrong, that finishes it.
@@ -1755,32 +1765,48 @@ const INTRO = [
   { el: "topnav", title: "Welcome!", text: "This is your Earth Science practice site. The buttons at the top take you anywhere: 🏠 Home, your Daily review, and Vocab words." },
   { el: "lessons", title: "Lessons", text: `Do the lessons in order. Skip any that say "Coming soon." Each one is a short tutorial, then ${LESSON_PICS} practice pictures. Finishing a lesson unlocks the next one. You can redo any lesson, any time.` },
   { el: "hw", title: "Your homework", text: `Your homework has two parts. Vocab words: 10 questions a day, ${VOCAB_GOAL} days a week. The daily review: 10 questions a day, ${RV_GOAL_HI} days a week, and it opens after Lesson ${REVIEW_AFTER}: ${TABS[REVIEW_AFTER - 1].label}. This box shows the days you've done each one.` },
-  { el: "targets", title: "My targets", text: `These are the targets from U3 p. 3. The Step 1 and Step 2 boxes show how many of your last 10 you got right on the first try, and your streak (how many in a row). Getting questions right, especially a streak, levels you up on a target, and a target with a higher level comes up less often in your review. Level up all your targets and you only need to practice ${RV_GOAL_LO} days a week.` },
+  { el: "targets", title: "My targets", text: `These are the targets from U3 p. 3. The boxes for Level 1 questions and Level 2 questions show how many of your last 10 you got right on the first try, and your streak (how many in a row). Your review gives you more of the questions you need to work on. To do your review only ${RV_GOAL_LO} days a week, get every target you've unlocked to Developing. Each one also needs at least ${GOAL_RIGHT} of the last 10 right and a streak of ${GOAL_STREAK} or more in both boxes.` },
   { el: null, title: "Ready?", text: () => vocabFirst()
     ? `First, do one vocab practice: click Practice and finish all 10 questions. Then click 🏠 Home and do Lessons 1 to ${REVIEW_AFTER} in order. Skip any that say "Coming soon." After Lesson ${REVIEW_AFTER}, start your daily review.`
     : `Do Lessons 1 to ${REVIEW_AFTER} in order. Skip any that say "Coming soon." After Lesson ${REVIEW_AFTER}, start your daily review.` }
 ];
 const unlocksIn = k => tabTargets().findIndex(a => a.includes(String(k)));   // the first lesson that asks about target k
-let TAB_TARGETS = null;   // which targets each tab asks about, from a few sample pictures
+let TAB_TARGETS = null, TAB_BOXES = null;   // which targets, and which "target|level" boxes, each tab asks about, from a few sample pictures
 function tabTargets() {
-  if (!TAB_TARGETS) TAB_TARGETS = TABS.map((t, i) => { const s = new Set(); if (t.soon) return [];
-    for (let k = 1; k <= 12; k++) { const p = generate(i, k); if (p) p.questions.forEach(q => s.add(String(q.target))); } return [...s]; });
+  if (!TAB_TARGETS) {
+    TAB_BOXES = TABS.map(() => new Set());
+    TAB_TARGETS = TABS.map((t, i) => { const s = new Set(); if (t.soon) return [];
+      for (let k = 1; k <= 12; k++) { const p = generate(i, k); if (p) p.questions.forEach(q => { s.add(String(q.target)); TAB_BOXES[i].add(q.target + "|" + q.level); }); } return [...s]; });
+  }
   return TAB_TARGETS;
 }
-function pickTab(met, Tt, day, last, rand) {   // weight = 0.5 + how far its targets are from level 2, averaged
-  const tt = tabTargets(), lvOf = k => Tt[k] && Tt[k].log ? tLevel(Tt[k].log, day) : 0;
-  let cand = met.filter(i => i !== last); if (!cand.length) cand = met;
-  const w = cand.map(i => 0.5 + tt[i].reduce((s, k) => s + (2 - Math.min(2, lvOf(k))), 0) / (tt[i].length || 1));
-  let x = rand() * w.reduce((a, b) => a + b, 0);
-  for (let j = 0; j < cand.length; j++) { x -= w[j]; if (x <= 0) return cand[j]; }
-  return cand[cand.length - 1];
+function tabBoxes() { tabTargets(); return TAB_BOXES; }
+// How much a target's level 1 or level 2 questions need practice, 0 to 1 (Adam, 2026-12-01: more weight to what students are
+// doing worse on). Strong = 0; otherwise the fewer right out of 10 (not tried = none right), the more. A target below the
+// top level (never reached, slipped or stale) also needs its level 2 questions.
+function boxNeed(Tt, k, n, day) {
+  const log = (Tt[k] && Tt[k].log) || [], need = stepStrong(log, n) ? 0 : Math.max(0.3, 1 - stepStats(log, n).right / 10);
+  return n === 2 && !atTop(Tt, k, day) ? Math.max(need, 0.5) : need;
+}
+// Picks what to practice (weight 0.5 + 2 x its need, so up to 5 times as often), then a finished lesson that asks it.
+function pickBox(met, Tt, day, last, rand) {   // -> { tab, k, n }
+  const bx = tabBoxes(); let cand = met.filter(i => i !== last); if (!cand.length) cand = met;   // no lesson twice in a row
+  const boxes = [...new Set(cand.flatMap(i => [...bx[i]]))].map(id => id.split("|")).map(([k, n]) => ({ k, n: +n, w: 0.5 + 2 * boxNeed(Tt, k, +n, day) }));
+  let x = rand() * boxes.reduce((t, b) => t + b.w, 0), hit = boxes[boxes.length - 1];
+  for (const b of boxes) { x -= b.w; if (x <= 0) { hit = b; break; } }
+  const tabs = cand.filter(i => bx[i].has(hit.k + "|" + hit.n));
+  return { tab: tabs[Math.floor(rand() * tabs.length)], k: hit.k, n: hit.n };
 }
 function planReview(met, Tt, day, need, rand, last) {   // pictures until they hold at least `need` questions
   const out = []; let n = 0, tries = 0;
   while (n < need && out.length < 20 && tries++ < 60) {
-    const tab = pickTab(met, Tt, day, last, rand), p = generate(tab, Math.floor(rand() * 1e6) + 1);
+    const b = pickBox(met, Tt, day, last, rand); let p = null;
+    for (let i = 0; i < 12; i++) {   // some lessons only ask it on some pictures
+      const q = generate(b.tab, Math.floor(rand() * 1e6) + 1);
+      if (q) { p = q; if (q.questions.some(a => String(a.target) === b.k && a.level === b.n)) break; }
+    }
     if (!p) continue;
-    p.tab = tab; out.push(p); n += p.questions.length; last = tab;
+    p.tab = b.tab; out.push(p); n += p.questions.length; last = b.tab;
   }
   return out;
 }
@@ -1811,11 +1837,11 @@ if (params.get("selftest")) {
     if (q.level === 1) {
       const gone = real.filter(r => !words.includes(r));
       if (done ? gone.length : gone.length !== 1 || gone[0] !== ch[q.answer]) no("the missing cause isn't the answer, or isn't filled in after");
-      if (ch.length !== 4 || ch.filter(c => real.includes(c)).length !== 1) no("Step 1 needs exactly one real cause in the choices");
+      if (ch.length !== 4 || ch.filter(c => real.includes(c)).length !== 1) no("Level 1 needs exactly one real cause in the choices");
       const subs = ["Rotation: day and night", "Angle of sunlight:", "Hours of daylight (Unit 4)"];
       if (!done && words.includes(subs[real.indexOf(ch[q.answer])])) no("the caption gives the answer away");
     } else {
-      if (ch.length !== 2 || ch.some(c => /How long/.test(c))) no("Step 2 asks about causes 1 and 2 only");
+      if (ch.length !== 2 || ch.some(c => /How long/.test(c))) no("Level 2 asks about causes 1 and 2 only");
       const place = [...svg.querySelectorAll("g[data-sky]")].map(g => sunSum(g, "text[data-place]").map(t => t.textContent).join("|"));
       if (place.length !== 2 || place.some(t => t !== "Near the equator")) no("both pictures need the same place label");
       const [a, b] = [...svg.querySelectorAll("g[data-sky]")].map(readCard);
@@ -1969,12 +1995,30 @@ if (params.get("selftest")) {
   // review length, week days, planning
   // review goal: 3 days only when every unlocked target is at the site's top level (Directions = target 5; + One city = targets 4, 5, 8)
   const DIR = placeOf(0), ONE = placeOf(1), FLASH = placeOf(3)
-  const lv2 = { log: [R(10, 2), R(10, 2), R(12, 2), R(12, 2)] }, lv1 = { log: two1 };
+  const eight = lv => [10, 10, 10, 10, 12, 12, 12, 12].map(d => R(d, lv)), lv2 = { log: eight(1).concat(eight(2)) }, lv1 = { log: two1 };
+  { const g = (a, b) => reviewGoal({ 5: { log: a.concat(b) } }, [DIR], 13), L10 = (bad, lv) => Array.from({ length: 10 }, (_, i) => bad.includes(i) ? W(i < 5 ? 10 : 12, lv) : R(i < 5 ? 10 : 12, lv));
+    ex(g([], eight(2)) === 5 && g(eight(1).slice(1), eight(2)) === 5 && g(eight(1), eight(2).slice(1)) === 5, "Developing isn't enough: both levels need 8 right, so 0 or 7 tried = 5 days");
+    ex(g(L10([0, 1], 1), L10([2, 6], 2)) === 3, "8 of the last 10 and a streak of 3 at both levels = 3 days");
+    ex(g(L10([0, 1, 2], 1), eight(2)) === 5 && g(eight(1), L10([0, 1, 2], 2)) === 5, "7 of the last 10 at either level = 5 days");
+    ex(g(L10([7], 1), eight(2)) === 5 && g(eight(1), L10([7], 2)) === 5 && g(L10([6], 1), L10([6], 2)) === 3, "9 of 10 with a streak of 2 = 5 days; a streak of 3 = 3 days");
+    ex(g(L10([7], 1).concat(R(13, 1)), eight(2)) === 3, "one more right answer brings the streak, and the 3 days, back");
+    // the review's weights
+    const weak = { 5: { log: L10([0, 2, 4, 6, 8], 1).concat(eight(2)) } };
+    ex(boxNeed(weak, "5", 1, 13) === 0.5 && boxNeed(weak, "5", 2, 13) === 0 && boxNeed({}, "5", 1, 13) === 1 && boxNeed({ 5: lv2 }, "5", 2, 40) === 0.5, "need: 5 of 10 = 0.5, strong = 0, not tried = 1, stale = 0.5");
+    const ids = [...new Set(TABS.map((t, i) => i).filter(live).flatMap(i => [...tabBoxes()[i]]))], all = Object.fromEntries(Object.keys(TARGETS).map(k => [k, lv2]));
+    ex(ids.length === 2 * Object.keys(TARGETS).length, "every target has level 1 and level 2 questions, so the 3-day goal can be reached: " + ids.sort().join(" "));
+    const some = Object.assign({}, all, { 8: { log: L10([0, 2, 4, 6, 8, 9], 1).concat(eight(2)) } }), open = TABS.map((t, i) => i).filter(live);
+    const count = Tt => { const r = mulberry32(11); let last = null, hits = 0; for (let i = 0; i < 3000; i++) { const b = pickBox(open, Tt, 13, last, r); if (b.tab === last) return -1; last = b.tab; if (b.k === "8" && b.n === 1) hits++; } return hits; };
+    ex(count(all) > 0 && count(some) > 2 * count(all), "a weak level comes up at least twice as often, strong ones still come up, and no lesson comes twice in a row: " + count(all) + " -> " + count(some));
+    const r8 = mulberry32(5), share = Tt => { let a = 0, t = 0; for (let i = 0; i < 25; i++) planReview(open, Tt, 13, 10, r8, null).forEach(p => p.questions.forEach(q => { t++; if (String(q.target) === "8" && q.level === 1) a++; })); return a / t; };
+    const s0 = share(all), s1 = share(some); ex(s0 > 0 && s1 > 1.3 * s0, "so a real review asks more of those questions: " + s0.toFixed(3) + " -> " + s1.toFixed(3));
+    const mix = eight(1).concat(Array.from({ length: 90 }, (_, i) => R(13 + Math.floor(i / 15), 2))), cut = trimLog(mix);
+    ex(cut.filter(a => a.lv === 1).length === 8 && cut.filter(a => a.lv === 2).length === LOG_KEEP && cut[0].lv === 1 && reviewGoal({ 5: { log: cut } }, [DIR], 18) === 3, "90 level 2 answers don't push out the level 1 answers"); }
   ex(RV_N === 10, "every review is 10 questions");
   ex(reviewGoal({}, [], 13) === 5 && reviewGoal({}, [DIR], 13) === 5, "nothing at the top yet = 5 days");
-  ex(reviewGoal({ 5: lv2 }, [DIR], 13) === 3, "Directions' only target at Developing = 3 days");
+  ex(reviewGoal({ 5: lv2 }, [DIR], 13) === 3, "Directions' only target ready = 3 days");
   ex(reviewGoal({ 5: lv2, 4: lv2 }, [DIR, ONE], 13) === 5, "one unlocked target (8) not tried = 5 days");
-  ex(reviewGoal({ 5: lv2, 4: lv2, 8: lv2 }, [DIR, ONE], 13) === 3, "every unlocked target at Developing = 3 days");
+  ex(reviewGoal({ 5: lv2, 4: lv2, 8: lv2 }, [DIR, ONE], 13) === 3, "every unlocked target ready = 3 days");
   ex(reviewGoal({ 5: lv2, 4: lv2, 8: lv1 }, [DIR, ONE], 13) === 5, "one unlocked target below = 5 days");
   ex(reviewGoal({ 5: lv2 }, [DIR], 40) === 5, "a stale top level = 5 days");
   ex(reviewGoal({ 5: { log: lv2.log.concat([W(13, 2), W(13, 2), W(13, 2)]) } }, [DIR], 13) === 5, "a slipped top level = 5 days");
@@ -2040,8 +2084,8 @@ if (params.get("selftest")) {
   { const LL = (ok, lv) => ({ d: 10, lv, ok });
     const lg = [LL(true, 1), LL(false, 1), LL(true, 1), LL(true, 1), LL(true, 2), LL(false, 2), LL(true, 1)];
     const a = stepStats(lg, 1), b = stepStats(lg, 2);
-    ex(a.right === 4 && a.of === 5 && a.streak === 3, "Step 1: 4 of last 5, 3 in a row");
-    ex(b.right === 1 && b.of === 2 && b.streak === 0, "Step 2 kept apart: 1 of last 2, streak back to 0 after a miss");
+    ex(a.right === 4 && a.of === 5 && a.streak === 3, "Level 1: 4 of last 5, 3 in a row");
+    ex(b.right === 1 && b.of === 2 && b.streak === 0, "Level 2 kept apart: 1 of last 2, streak back to 0 after a miss");
     const many = Array.from({ length: 14 }, (_, i) => LL(i >= 3, 1));
     ex(stepStats(many, 1).right === 10 && stepStats(many, 1).of === 10 && stepStats(many, 1).streak === 11, "only the last 10 counted; the streak can run past 10");
     ex(stepStats([], 2).of === 0 && stepStats([], 2).streak === 0, "nothing tried"); }
@@ -2050,10 +2094,10 @@ if (params.get("selftest")) {
       "after Lesson 6 the first daily review is next, until it's done; never before Lesson 6 or with the teacher's key"); }
   ex(INTRO.every(S => !S.el || document.getElementById(S.el)), "every intro step points at a part of the page that exists");
   ex(unlocksIn(1) === 0 && unlocksIn(5) === 2 && unlocksIn(4) === 3 && unlocksIn(8) === 3 && unlocksIn(9) === 5, "targets 1, 5, 4, 8 and 9 unlock in lessons 1, 3, 4, 4 and 6");
-  { // targeted practice: every site target has Step 1 and Step 2 questions to drill, and a drill picture keeps only those
+  { // targeted practice: every site target has Level 1 and Level 2 questions to drill, and a drill picture keeps only those
     let r = 7; const rand = () => (r = (r * 16807) % 2147483647) / 2147483647;
     Object.keys(TARGETS).forEach(k => [1, 2].forEach(n => { const p = drillPicture(k, n, rand, TABS.map((t, i) => i).filter(live));
-      ex(p && p.questions.length && p.questions.every(q => String(q.target) === k && q.level === n), `a Target ${k} Step ${n} drill picture`); })); }
+      ex(p && p.questions.length && p.questions.every(q => String(q.target) === k && q.level === n), `a Target ${k} Level ${n} drill picture`); })); }
   ex(stepWeak([1, 2, 3].map(d => ({ d, lv: 2, ok: false })), 2) && !stepWeak([1, 2, 3].map(d => ({ d, lv: 2, ok: false })), 1), "weak: under 6 of 10 at that step only");
   ex(!stepWeak([{ d: 1, lv: 1, ok: false }, { d: 1, lv: 1, ok: false }], 1), "weak needs at least 3 tried");
   ex(!stepWeak([1, 2, 3, 4, 5].map(d => ({ d, lv: 1, ok: d !== 3 })), 1), "4 of 5 right is not weak");
@@ -2169,7 +2213,7 @@ function logAnswer(q, ok) {   // once per finished question
   if (!q.target) return;
   const e = T.t[q.target] || (T.t[q.target] = { log: [] }), idea = ok ? null : st.firstIdea, at = Date.now();
   const two = q.choices.length === 2 && !q.multi;   // a guess is right half the time: the level rule asks for more of these
-  e.log.push(Object.assign({ d: today(), lv: q.level, ok, idea }, two ? { two: 1 } : {})); if (e.log.length > 60) e.log = e.log.slice(-60);
+  e.log.push(Object.assign({ d: today(), lv: q.level, ok, idea }, two ? { two: 1 } : {})); e.log = trimLog(e.log);
   if (st.review && T.rv) T.rv.n++;
   if (st.drill) { st.drill.done++; if (ok) st.drill.right++; }
   T.cur = T.cur || { n: 0, right: 0 }; T.cur.n++; if (ok) T.cur.right++;
@@ -2219,9 +2263,9 @@ function merge(r) {   // the Sheet's copy wins if it is newer than this device's
   else if (T.updated && (!theirs || (theirs.updated || 0) < T.updated)) dirty = true;   // this device is ahead: send it
 }
 // "My targets" (Adam, 2026-11-29): U3 p. 3 targets 1-9 by number. For each target the site checks: the rubric word, then
-// a box per step (Step 1 = level 1 questions, Step 2 = level 2): right on the first try out of the last 10, and how many
+// a box per question level (called Step 1 and Step 2 until 2026-12-01, Adam): right on the first try out of the last 10, and how many
 // in a row. Border = the step's color; a bar fills toward 10 of the last 10. No "easy"/"tricky" (students who struggle
-// with Step 1 shouldn't be told it's easy) and no descriptions: the numbers are more neutral.
+// with Level 1 shouldn't be told it's easy) and no descriptions: the numbers are more neutral.
 const P3_TARGETS = { 1: "The three causes", 2: "Sunlight adds heat", 3: "Rotation vs. revolution", 4: "Day and night",
   5: "Directions on a globe", 6: "Equator, poles, hemispheres", 7: "Latitude and longitude", 8: "Where the Sun is", 9: "Direct sunlight" };
 const BONUS = { 7: true };   // beyond what the practical needs (Adam, 2026-11-29)
@@ -2234,7 +2278,7 @@ function stepStats(log, n) {   // -> { right, of, streak } over the last 10 firs
 function stepWeak(log, n) { const x = stepStats(log, n); return (x.of >= 3 && x.right / x.of < 0.6) || !!tWatch((log || []).filter(a => a.lv === n)); }
 function stepBox(log, n, k) {
   const x = stepStats(log, n), weak = k && stepWeak(log, n);   // the bar fills toward 10 right out of the last 10 (Adam, 2026-11-29: shading wasn't obvious)
-  return `<${k ? `button data-k="${k}" data-n="${n}" title="Practice Target ${k}, Step ${n}"` : "div"} class="step s${n}"><b>Step ${n}</b>` +
+  return `<${k ? `button data-k="${k}" data-n="${n}" title="Practice Target ${k}, Level ${n} questions"` : "div"} class="step s${n}"><b>Level ${n} questions</b>` +
     `<div class="bar" role="img" aria-label="${x.right} of 10"><i style="width:${x.right * 10}%"></i></div>` +
     (x.of ? `<span>${x.right} of last ${x.of} right</span><span>Streak: ${x.streak}</span>` : `<span>Not tried yet</span>`) +
     (weak ? `<span class="pt">Practice this →</span>` : "") + `</${k ? "button" : "div"}>`;
@@ -2293,8 +2337,8 @@ function reviewRow() {   // homework track 1: the daily review (practice questio
   return `<div class="hwRow"><div class="hwTop"><h3>Practice questions: the daily review</h3><span>${status}</span>` + btn + `</div>` +
     `<div class="hwTop" style="margin-top:6px">${weekStrip(T.rd, day)}` +
     `<span>Goal: ${goal} days this week · <b>${done} done</b>${done >= goal ? " 🎉 Goal reached!" : ""}</span></div>` +
-    (!met.length ? "" : goal === RV_GOAL_LO ? `<div class="star" style="margin-top:6px">⭐ Your targets are leveled up, so you only need ${RV_GOAL_LO} days this week. Keep your streaks going!</div>`
-      : `<div style="margin-top:6px;font-size:15px">Get questions right, especially a streak, to level up your targets. Level them all up and you only need ${RV_GOAL_LO} days a week.</div>`) + `</div>`;
+    (!met.length ? "" : goal === RV_GOAL_LO ? `<div class="star" style="margin-top:6px">⭐ You're doing well on every target you've unlocked, so you only need ${RV_GOAL_LO} days this week. Keep your streaks going!</div>`
+      : `<div style="margin-top:6px;font-size:15px">Want to do only ${RV_GOAL_LO} days a week? ${GOAL_SAY} If your streak drops, practice more to build it back up.</div>`) + `</div>`;
 }
 function vocabRow() {   // homework track 2: vocab words (the vocab page does the practice; Home shows the days and word bars)
   const day = today(), days = vocabDays(VS), done = weekDays(days, day).filter(Boolean).length, doneToday = days.includes(day);
@@ -2359,7 +2403,7 @@ function endReview() {
   $("rvBack").onclick = goHome;
 }
 // ---------- targeted practice: 5 questions of one target at one step (Adam, 2026-11-29) ----------
-// Tapped from a Step box on Home. Counts toward levels and streaks, not toward the daily review's homework days.
+// Tapped from a question-level box on Home. Counts toward levels and streaks, not toward the daily review's homework days.
 const DRILL_N = 5;
 function drillTabs(k, met) { const tt = tabTargets(), has = i => tt[i].includes(String(k));   // finished lessons first, else open ones
   const done = met.filter(has); return done.length ? done : TABS.map((t, i) => i).filter(i => has(i) && canOpen(i)); }
@@ -2385,7 +2429,7 @@ function drillNext() {
 }
 function endDrill() {
   const d = st.drill, x = stepStats(T.t[d.k] ? T.t[d.k].log : [], d.n);
-  rvScreen(`<h2>Target ${d.k} · ${TARGETS[d.k]} · Step ${d.n}: done ✓</h2>` +
+  rvScreen(`<h2>Target ${d.k} · ${TARGETS[d.k]} · Level ${d.n} questions: done ✓</h2>` +
     `<p>Right on the first try: <b>${d.right} of ${d.done}</b> · Streak: <b>${x.streak}</b></p>` +
     `<button class="go" id="drAgain">Do ${DRILL_N} more</button> <button class="go" id="drHome">🏠 Home</button>`);
   $("drAgain").onclick = () => startDrill(d.k, d.n);
@@ -2419,7 +2463,7 @@ function drawWhere() {
     const i = st.lesson, run = runs()[idAt(i)] || null, step = (on, ok, t) => `<span class="step${on ? " on" : ""}${ok ? " ok" : ""}">${ok ? "✓ " : ""}${t}</span>`;
     w.innerHTML = `<b>Lesson ${i + 1}: ${TABS[i].label}</b> · ` + (!run ? (st.more ? "extra practice" : lessonDone(T.met, i) ? "✓ done" : "")
       : step(!run.tour, run.tour, "Tutorial") + " → " + Array.from({ length: LESSON_PICS }, (_, j) => step(run.tour && run.pics === j, run.pics > j, `Picture ${j + 1}`)).join(" · "));
-  } else if (st.drill) w.innerHTML = `<b>Practice: Target ${st.drill.k} · ${TARGETS[st.drill.k]} · Step ${st.drill.n}</b>`;
+  } else if (st.drill) w.innerHTML = `<b>Practice: Target ${st.drill.k} · ${TARGETS[st.drill.k]} · Level ${st.drill.n} questions</b>`;
   else w.innerHTML = st.view === "review" ? `<b>${T.rv && T.rv.extra ? "Extra practice" : "Today's review"}</b>` : "";
 }
 function drawLessons() {

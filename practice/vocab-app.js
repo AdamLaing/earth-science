@@ -1456,10 +1456,60 @@ function useUnit(key) {   // the unit the student picked
 const dirty = new Set();
 function save() {
   if (SELFTEST) return;
+  takeDevice(unit.key);
   S.sum = sumOf();   // read by the practice site's Home (word bars)
-  S.updated = NOW(); store.set(skey(unit.key), S);
+  putDevice(unit.key);
   dirty.add(unit.key); syncSoon();
 }
+// ---------- combining two saved copies (2026-12-01) ----------
+// Two tabs or two Chromebooks can each hold a copy. Nothing finished in either one is lost, and combining a copy with
+// an older version of itself changes nothing. The same code is in the vocab page and the practice page: change both.
+const secOf = ms => Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) / 1000) % 86400;   // second of the day: with its day (d), tells answers apart
+const canon = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(j => [j, x[j]])) : x);
+const sameCopy = (a, b) => canon(Object.assign({}, a, { updated: 0, sum: 0 })) === canon(Object.assign({}, b, { updated: 0, sum: 0 }));
+const union = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) => x - y);
+function mergeLog(a, b) {   // a = from the newer copy. Answers from before 2026-12-01 have no second (s): keep the longer list of those
+  a = a || []; b = b || [];
+  const old = l => l.filter(x => x.s == null), oa = old(a), ob = old(b), id = x => [x.d, x.s, x.lv, x.ok].join(), inA = new Set(a.map(id));
+  const timed = [...a.filter(x => x.s != null), ...b.filter(x => x.s != null && !inA.has(id(x)))];
+  return [...(ob.length > oa.length ? ob : oa), ...timed].sort((x, y) => x.d - y.d || (x.s == null ? -1 : x.s) - (y.s == null ? -1 : y.s));
+}
+const BUCKETS = ["rec", "tell", "recall", "apply", "explain"];
+const gradedN = s => s.n || BUCKETS.reduce((n, k) => n + (s[k] || []).length, 0);   // times graded: only ever goes up
+function mergeWord(a, b) {   // a = from the newer copy; the copy with more graded answers keeps its schedule (box, due...)
+  if (!a || !b) return a || b;
+  const out = Object.assign({}, gradedN(b) > gradedN(a) ? b : a);
+  BUCKETS.forEach(k => { if (a[k] || b[k]) out[k] = mergeLog(a[k], b[k]).slice(-12); });
+  out.met = !!(a.met || b.met);
+  if (a.spell || b.spell) out.spell = ((b.spell || {}).tries || 0) > ((a.spell || {}).tries || 0) ? b.spell : a.spell;
+  return out;
+}
+function mergeCopies(x, y) {
+  const [a, b] = (y.updated || 0) > (x.updated || 0) ? [y, x] : [x, y], out = Object.assign({}, b, a), wa = a.words || {}, wb = b.words || {};
+  out.words = {};
+  new Set([...Object.keys(wa), ...Object.keys(wb)]).forEach(id => { out.words[id] = mergeWord(wa[id], wb[id]); });
+  if (a.days || b.days) out.days = union(a.days, b.days).slice(-60);
+  return out;
+}
+const base = {}, onDevice = {};   // by unit: the version of the Sheet's copy and of this device's copy that this tab has seen
+function takeDevice(k) {   // another tab may have saved on this device since
+  const d = store.get(skey(k), null);
+  ALL[k].updated = Math.max(NOW(), (ALL[k].updated || 0) + 1, ((d || {}).updated || 0) + 1);   // first, so what was just done here counts as newer
+  if (d && d.words && (d.updated || 0) !== (onDevice[k] || 0)) {
+    ALL[k] = mergeCopies(ALL[k], d);
+    if (unit && unit.key === k) S = ALL[k];
+  }
+}
+function putDevice(k) { onDevice[k] = ALL[k].updated; store.set(skey(k), ALL[k]); }
+function combine(k, theirs) {   // theirs = the Sheet's copy
+  base[k] = theirs.updated || 0;
+  const mine = ALL[k] || { words: {} }, both = mergeCopies(mine, theirs);
+  if (sameCopy(both, theirs)) { ALL[k] = theirs; dirty.delete(k); }
+  else { both.updated = Math.max(NOW(), (mine.updated || 0) + 1, base[k] + 1); ALL[k] = both; dirty.add(k); }
+  const back = unit && unit.key; ctx(k); if (dirty.has(k)) S.sum = sumOf(); if (back) ctx(back);
+  putDevice(k);
+}
+if (!SELFTEST) UNIT_KEYS.forEach(k => { onDevice[k] = ALL[k].updated || 0; });
 function ws(w) {
   return S.words[w.id] || (S.words[w.id] = { met: false, box: 0, due: 0, rec: [], tell: [], recall: [], apply: [], explain: [], last: "", spell: null });
 }
@@ -1490,15 +1540,19 @@ function sync() {
   const keys = [...dirty], nA = Q.answers.length, nS = Q.sessions.length;
   if (!keys.length && !nA && !nS) return;
   const units = {};
-  keys.forEach(k => { units[k] = { state: JSON.stringify(ALL[k]), levels: JSON.stringify(levelsOf(k)) }; });
+  keys.forEach(k => { units[k] = { state: JSON.stringify(ALL[k]), levels: JSON.stringify(levelsOf(k)), base: base[k] || 0 }; });
   const sent = keys.map(k => [k, ALL[k].updated]);
   syncing = true; showSaved("busy");
   google.script.run
-    .withSuccessHandler(() => {
+    .withSuccessHandler(r => {
+      const old = (r && r.old) || {};   // units not saved, because the Sheet had a copy this tab hadn't seen
       syncing = false;
       Q.answers.splice(0, nA); Q.sessions.splice(0, nS); store.set("vocab-queue", Q);
-      sent.forEach(([k, u]) => { if (ALL[k].updated === u) dirty.delete(k); });   // changed again meanwhile -> send again
-      showSaved("ok");
+      sent.forEach(([k, u]) => {
+        if (k in old) { let t = null; try { t = JSON.parse(old[k]); } catch (e) { } if (t && t.words) combine(k, t); else base[k] = Number((t || {}).updated) || 0; return; }
+        base[k] = u; if (ALL[k].updated === u) dirty.delete(k);   // changed again meanwhile -> send again
+      });
+      showSaved(dirty.size ? "busy" : "ok");
       if (dirty.size || Q.answers.length || Q.sessions.length) syncSoon(); else lessonReady();
     })
     .withFailureHandler(() => { syncing = false; showSaved("err"); syncSoon(15000); })
@@ -1775,7 +1829,8 @@ function grade(it, ok, hinted) {
   const s = ws(it.w), t = today();
   const bucket = { mw: "rec", wm: "rec", fw: "rec", pair: "tell", yn: "tell", fb: "tell", recall: "recall", apply: "apply", explain: "explain" }[it.type];
   const hist = s[bucket] || (s[bucket] = []);
-  hist.push({ d: t, ok: ok && !hinted }); if (hist.length > 12) hist.shift();
+  s.n = gradedN(s) + 1;
+  hist.push({ d: t, ok: ok && !hinted, s: secOf(NOW()) }); if (hist.length > 12) hist.shift();
   s.last = it.type;
   let again = false;
   if (!it.retry) {
@@ -2372,7 +2427,7 @@ function start() {
   else if (params.get("key") === "1" && (!ONLINE || CTX.teacher)) keyView();
   else home();
 }
-// online: the Sheet's copy wins if it is newer than this device's (e.g. the student used another Chromebook)
+// online: combine the Sheet's copy with this device's (e.g. the student used another Chromebook)
 function merge(r) {
   r = r || {};
   const srv = {};
@@ -2380,8 +2435,8 @@ function merge(r) {
   lessonsSaved = srv.u3t || null;
   UNIT_KEYS.forEach(k => {
     const mine = ALL[k], theirs = srv[k];
-    if (theirs && (theirs.updated || 0) > (mine.updated || 0)) { ALL[k] = theirs; store.set(skey(k), theirs); }
-    else if (mine.updated && (!theirs || (theirs.updated || 0) < mine.updated)) dirty.add(k);   // this device is ahead: send it
+    if (theirs && theirs.words) combine(k, theirs);
+    else if (mine.updated) dirty.add(k);   // not in the Sheet yet: send it
   });
 }
 if (!ONLINE || SELFTEST) start();

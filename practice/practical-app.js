@@ -1910,11 +1910,68 @@ const st = { tab: placeOf(0), prob: null, qi: 0, tries: 0, done: false, wrong: [
 let T = store.get(TKEY, { updated: 0, t: {}, cur: { n: 0, right: 0 } });
 const Q = store.get("u3pp-queue", { answers: [], sessions: [] });
 let dirty = false, syncTimer = null, syncing = false;
+// ---------- combining two saved copies (2026-12-01) ----------
+// Two tabs or two Chromebooks can each hold a copy. Nothing finished in either one is lost, and combining a copy with
+// an older version of itself changes nothing. The same code is in the vocab page and the practice page: change both.
+const secOf = ms => Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) / 1000) % 86400;   // second of the day: with its day (d), tells answers apart
+const canon = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(j => [j, x[j]])) : x);
+const sameCopy = (a, b) => canon(Object.assign({}, a, { updated: 0, sum: 0 })) === canon(Object.assign({}, b, { updated: 0, sum: 0 }));
+const union = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) => x - y);
+function mergeLog(a, b) {   // a = from the newer copy. Answers from before 2026-12-01 have no second (s): keep the longer list of those
+  a = a || []; b = b || [];
+  const old = l => l.filter(x => x.s == null), oa = old(a), ob = old(b), id = x => [x.d, x.s, x.lv, x.ok].join(), inA = new Set(a.map(id));
+  const timed = [...a.filter(x => x.s != null), ...b.filter(x => x.s != null && !inA.has(id(x)))];
+  return [...(ob.length > oa.length ? ob : oa), ...timed].sort((x, y) => x.d - y.d || (x.s == null ? -1 : x.s) - (y.s == null ? -1 : y.s));
+}
+function mergeCopies(x, y) {
+  const [a, b] = (y.updated || 0) > (x.updated || 0) ? [y, x] : [x, y], out = Object.assign({}, b, a);   // a = the newer copy
+  out.t = {};
+  new Set([...Object.keys(a.t || {}), ...Object.keys(b.t || {})]).forEach(k => {
+    const ea = (a.t || {})[k], eb = (b.t || {})[k];
+    out.t[k] = Object.assign({}, eb, ea, { log: trimLog(mergeLog((ea || {}).log, (eb || {}).log)) });
+  });
+  if (a.rd || b.rd) { const r = union(a.rd, b.rd); out.rd = r.filter(d => d > r[r.length - 1] - 30); }
+  if (a.op || b.op) out.op = [...new Set([...(a.op || []), ...(b.op || [])])];
+  if (a.met || b.met) { out.met = Object.assign({}, b.met, a.met); Object.keys(b.met || {}).forEach(k => { out.met[k] = Math.min(out.met[k], b.met[k]); }); }
+  if (a.sr || b.sr) {   // self-ratings: for a day in both copies, the newer copy's
+    out.sr = Object.assign({}, b.sr, a.sr);
+    Object.keys(b.sr || {}).forEach(k => { const A = (a.sr || {})[k] || [], days = new Set(A.map(r => r.d));
+      out.sr[k] = [...b.sr[k].filter(r => !days.has(r.d)), ...A].sort((p, q) => p.d - q.d).slice(-10); });
+  }
+  if (a.rv && b.rv) {   // today's review: the copy that got further
+    const far = r => [r.d, r.extra ? 1 : 0, r.extra ? 0 : r.done ? 1 : 0, r.extra ? 0 : r.n || 0], fa = far(a.rv), fb = far(b.rv), i = fa.findIndex((v, j) => v !== fb[j]);
+    out.rv = i >= 0 && fb[i] > fa[i] ? b.rv : a.rv;
+  }
+  const la = a.ls && !("i" in a.ls) ? a.ls : {}, lb = b.ls && !("i" in b.ls) ? b.ls : {}, ls = {};   // lessons in progress
+  const past = (me, them, k) => !(me.met || {})[k] && (them.met || {})[k];   // the other copy already finished it
+  new Set([...Object.keys(la), ...Object.keys(lb)]).forEach(k => {
+    const ra = past(a, b, k) ? null : la[k], rb = past(b, a, k) || (!la[k] && (out.met || {})[k]) ? null : lb[k];
+    if (ra && rb && (out.met || {})[k]) ls[k] = ra;   // doing a finished lesson again: each time starts over
+    else if (ra && rb) ls[k] = Object.assign({}, rb, ra, { pics: Math.max(ra.pics || 0, rb.pics || 0) }, ra.tour || rb.tour ? { tour: 1 } : {});
+    else if (ra || rb) ls[k] = ra || rb;
+  });
+  if (a.ls || b.ls) out.ls = ls;
+  return out;
+}
+let base = 0, onDevice = T.updated || 0;   // the version of the Sheet's copy and of this device's copy that this tab has seen
+function putT() {   // save on this device; another tab may have saved here since
+  const d = store.get(TKEY, null);
+  T.updated = Math.max(Date.now(), (T.updated || 0) + 1, ((d || {}).updated || 0) + 1);   // first, so what was just done here counts as newer
+  if (d && d.t && (d.updated || 0) !== onDevice) T = mergeCopies(T, d);
+  onDevice = T.updated; store.set(TKEY, T);
+}
+function combine(theirs) {   // theirs = the Sheet's copy
+  base = theirs.updated || 0;
+  const both = mergeCopies(T, theirs);
+  if (sameCopy(both, theirs)) { T = theirs; dirty = false; }
+  else { both.updated = Math.max(Date.now(), (T.updated || 0) + 1, base + 1); T = both; dirty = true; }
+  onDevice = T.updated; store.set(TKEY, T);
+}
 function logAnswer(q, ok) {   // once per finished question
   if (!q.target) return;
   const e = T.t[q.target] || (T.t[q.target] = { log: [] }), idea = ok ? null : st.firstIdea, at = Date.now();
   const two = q.choices.length === 2 && !q.multi;   // a guess is right half the time: the level rule asks for more of these
-  e.log.push(Object.assign({ d: today(), lv: q.level, ok, idea }, two ? { two: 1 } : {})); e.log = trimLog(e.log);
+  e.log.push(Object.assign({ d: today(), s: secOf(at), lv: q.level, ok, idea }, two ? { two: 1 } : {})); e.log = trimLog(e.log);
   if (st.review && T.rv) T.rv.n++;
   if (st.drill) { st.drill.done++; if (ok) st.drill.right++; }
   T.cur = T.cur || { n: 0, right: 0 }; T.cur.n++; if (ok) T.cur.right++;
@@ -1923,7 +1980,7 @@ function logAnswer(q, ok) {   // once per finished question
     if (ONLINE) Q.sessions.push({ unit: TUNIT, n: T.cur.n, right: T.cur.right, at });
     T.cur = { n: 0, right: 0 };
   }
-  T.updated = at; store.set(TKEY, T); store.set("u3pp-queue", Q);
+  putT(); store.set("u3pp-queue", Q);
   dirty = true; syncSoon(); drawTargets(); drawHomework();
 }
 function showSaved(state) {
@@ -1944,24 +2001,28 @@ function sync() {
   if (syncing) return syncSoon(1000);
   const nA = Q.answers.length, nS = Q.sessions.length, sendState = dirty, sentAt = T.updated;
   if (!sendState && !nA && !nS) return;
-  const units = sendState ? { [TUNIT]: { state: JSON.stringify(T), levels: JSON.stringify(levelsOut()) } } : {};
+  const units = sendState ? { [TUNIT]: { state: JSON.stringify(T), levels: JSON.stringify(levelsOut()), base } } : {};
   syncing = true; showSaved("busy");
   google.script.run
-    .withSuccessHandler(() => {
+    .withSuccessHandler(r => {
+      const old = (r && r.old && r.old[TUNIT]) || null;   // not saved, because the Sheet had a copy this tab hadn't seen
       syncing = false;
       Q.answers.splice(0, nA); Q.sessions.splice(0, nS); store.set("u3pp-queue", Q);
-      if (sendState && T.updated === sentAt) dirty = false;   // changed again meanwhile -> send again
-      showSaved("ok");
+      if (old) {
+        let t = null; try { t = JSON.parse(old); } catch (e) { }
+        if (t && t.t) { combine(t); drawTargets(); drawHomework(); } else base = Number((t || {}).updated) || 0;
+      } else if (sendState) { base = sentAt; if (T.updated === sentAt) dirty = false; }   // changed again meanwhile -> send again
+      showSaved(dirty ? "busy" : "ok");
       if (dirty || Q.answers.length || Q.sessions.length) syncSoon();
     })
     .withFailureHandler(() => { syncing = false; showSaved("err"); syncSoon(15000); })
     .saveMine({ units, answers: Q.answers.slice(0, nA), sessions: Q.sessions.slice(0, nS) });
 }
-function merge(r) {   // the Sheet's copy wins if it is newer than this device's (e.g. the student used another Chromebook)
+function merge(r) {   // combine the Sheet's copy with this device's (e.g. the student used another Chromebook)
   let theirs = null;
   try { theirs = JSON.parse(((r || {}).units || {})[TUNIT]); } catch (e) { }
-  if (theirs && theirs.t && (theirs.updated || 0) > (T.updated || 0)) { T = theirs; store.set(TKEY, T); }
-  else if (T.updated && (!theirs || (theirs.updated || 0) < T.updated)) dirty = true;   // this device is ahead: send it
+  if (theirs && theirs.t) combine(theirs);
+  else if (T.updated) dirty = true;   // not in the Sheet yet: send it
 }
 // "My targets" (Adam, 2026-11-29): U3 p. 3 targets 1-9 by number. For each target the site checks: the rubric word, then
 // a box per question level (called Step 1 and Step 2 until 2026-12-01, Adam): right on the first try out of the last 10, and how many
@@ -2079,7 +2140,7 @@ function startReview() {
   $("rvGo").onclick = () => {
     T.sr = T.sr || {};
     ks.forEach(k => { const a = T.sr[k] || (T.sr[k] = []); a.push({ d: day, r: st.rvRated[k] }); if (a.length > 10) T.sr[k] = a.slice(-10); });
-    T.rv.rated = 1; T.updated = Date.now(); store.set(TKEY, T); dirty = true; syncSoon();
+    T.rv.rated = 1; putT(); dirty = true; syncSoon();
     rvPicture();
   };
 }
@@ -2094,7 +2155,7 @@ function endReview() {
   const day = today();
   T.rv.done = 1; T.rd = (T.rd || []).filter(d => d > day - 30);
   if (!T.rd.includes(day)) T.rd.push(day);
-  T.updated = Date.now(); store.set(TKEY, T); dirty = true; syncSoon();
+  putT(); dirty = true; syncSoon();
   st.review = false; drawTargets(); drawHomework();
   const wk = weekDays(T.rd, day).filter(Boolean).length, goal = reviewGoal(T.t, metTabs(), day);
   const rated = Object.keys(st.rvRated || {}).length ? st.rvRated : Object.fromEntries(Object.keys(T.sr || {}).map(k => [k, T.sr[k].filter(a => a.d === day).pop()]).filter(([, a]) => a).map(([k, a]) => [k, a.r]));
@@ -2148,7 +2209,7 @@ if (params.get("clean")) document.body.classList.add("clean");
 
 // ---------- views: Home, a lesson, the daily review (Adam, 2026-11-29) ----------
 const KEY = !!params.get("key");   // the teacher's view: every lesson open
-function saveT() { T.op = openIds(T.met, runs(), T.op); T.updated = Date.now(); store.set(TKEY, T); dirty = true; syncSoon(); }
+function saveT() { T.op = openIds(T.met, runs(), T.op); putT(); dirty = true; syncSoon(); }
 function showView(v) {
   st.view = v; stopSpeech();
   ["home", "lesson", "review"].forEach(x => document.body.classList.toggle("view-" + x, x === v));

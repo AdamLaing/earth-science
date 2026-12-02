@@ -226,6 +226,31 @@
   #hw .wbar i { display: block; height: 100%; border-radius: 6px; background: var(--teal); }
   #hw .tgts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 15px; }
   #rv[hidden] { display: none; }
+  /* looking back at answered questions (2026-12-02) */
+  #lookRow[hidden], #lookBar[hidden], #lookPop[hidden], #lookMiss[hidden] { display: none; }
+  #lookRow { margin: 0 0 6px; }
+  #lookRow button, #lookBtns button { font-family: var(--font); font-size: 16px; font-weight: 600; padding: 5px 12px; border-radius: 10px;
+    border: 2px solid var(--teal); background: #fff; color: var(--teal); cursor: pointer; }
+  #lookBtns button:disabled { opacity: 0.35; cursor: default; }
+  #lookBar { border: 3px solid #7B61C9; background: #F3F0FB; border-radius: 12px; padding: 8px 12px; margin: 0 0 8px; }
+  #lookSay { font-size: 17px; line-height: 1.4; }
+  #lookBtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  body.rvscreen #lookRow, body.rvscreen #lookBar, body.touring #lookRow, body.looking #lookRow, body.view-home #lookRow { display: none; }
+  body.looking #tourBtn, body.looking #next, body.looking #check, body.looking #qcount, body.looking #score { display: none; }
+  #rv .hlh { font-size: 19px; margin: 14px 0 4px; }
+  #rv .hl { list-style: none; padding: 0; margin: 4px 0 8px; }
+  #rv .hl li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; border-top: 1px solid #ddd; padding: 6px 0; }
+  #rv .hl .mk { font-size: 20px; font-weight: 700; } #rv .hl li.ok .mk { color: #1e8449; } #rv .hl li.miss .mk { color: #C0392B; }
+  #rv .hl small { display: block; color: #444; font-size: 15px; margin-top: 2px; }
+  #rv .hl button { font-family: var(--font); font-size: 15px; font-weight: 600; padding: 4px 10px; border-radius: 8px; border: 2px solid var(--teal);
+    background: #fff; color: var(--teal); cursor: pointer; }
+  #rv .hl li.miss button { background: var(--teal); color: #fff; } #rv .hl li.miss button.seen { background: #fff; color: var(--teal); }
+  #lookPop { position: fixed; inset: 0; z-index: 60; background: rgba(20, 30, 40, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #lookPop .card { background: #fff; border: 3px solid #7B61C9; border-radius: 16px; padding: 16px 20px; max-width: 480px; font-size: 18px; line-height: 1.4; }
+  #lookPop h2 { font-size: 22px; margin: 0 0 6px; }
+  #lookPop .go { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 18px; margin-top: 10px; border-radius: 10px;
+    border: 3px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }
+  #lookPop #lookPopLater { background: #fff; color: var(--teal); }
   #rv h2 { font-size: 22px; margin: 0 0 6px; }
   #rv .rate { border-top: 1px solid #ddd; padding: 8px 0; }
   #rv .rateSay { font-size: 17px; color: #444; margin: 2px 0 0; }
@@ -283,6 +308,9 @@
       <div id="tourBtns"><button id="tourBack">← Back</button><button id="tourNext">Next →</button><button id="tourSkip">Skip the tour</button></div>
     </div>
     <div id="rv" hidden><div class="sayrow"><div id="rvBody"></div><button class="say" id="sayRv"></button></div></div>
+    <div id="lookRow" hidden><button id="lookBack">← Look back</button></div>
+    <div id="lookBar" hidden><div class="sayrow"><div id="lookSay"></div><button class="say" id="sayLook"></button></div>
+      <div id="lookBtns"><button id="lookPrev">← Earlier</button><button id="lookNext">Later →</button><button id="lookMiss" hidden>Next mistake →</button><button id="lookDone">Back to my question</button></div></div>
     <div class="sayrow" id="introRow"><p id="intro"></p><button class="say" id="sayIntro"></button></div>
     <div id="qcount"></div>
     <div class="sayrow" id="qrow"><div id="qtext"></div><button class="say" id="sayQ"></button></div>
@@ -296,6 +324,8 @@
   </section>
 </main>
 <div id="key"></div>
+<div id="lookPop" hidden><div class="card"><div class="sayrow"><div><h2>Look at your mistakes</h2><p id="lookPopText"></p></div><button class="say" id="sayPop"></button></div>
+  <button class="go" id="lookPopGo">Look at them →</button> <button class="go" id="lookPopLater">Later</button></div></div>
 <div id="introDim" hidden></div>
 <div id="introCard" hidden>
   <div id="introCount"></div>
@@ -2204,6 +2234,10 @@ if (params.get("selftest")) {
 // ---------- page ----------
 const $ = id => document.getElementById(id);
 const st = { tab: placeOf(0), prob: null, qi: 0, tries: 0, done: false, wrong: [], shown: null, fb: null, right: 0, total: 0, firstIdea: null };
+// Looking back (2026-12-02): hist = the questions finished since this lesson, review or practice started (this visit only);
+// look = { i, live } while a finished question is shown again (live = the question to go back to; null = back to the done screen);
+// endScreen redraws the done screen.
+let hist = [], look = null, endScreen = null;
 
 // ---------- results: the student's targets, and the queue for the teacher's Sheet ----------
 let T = store.get(TKEY, { updated: 0, t: {}, cur: { n: 0, right: 0 } });
@@ -2420,7 +2454,7 @@ function rvScreen(html) { stopSpeech(); endTour(); $("rvBody").innerHTML = html;
 function rvScreenOff() { $("rv").hidden = true; document.body.classList.remove("rvscreen"); }
 function startReview() {
   const met = metTabs(); if (!met.length || !reviewOpen(T.met, KEY)) return goHome();
-  const day = today(); st.lesson = null; st.drill = null; showView("review");
+  histReset(); const day = today(); st.lesson = null; st.drill = null; showView("review");
   if (!todayRv() || todayRv().done) T.rv = { d: day, n: 0, N: RV_N, extra: (T.rd || []).includes(day) };
   st.rvPlan = planReview(met, T.t, day, Math.max(1, T.rv.N - T.rv.n), Math.random, null); st.rvIdx = 0; st.rvRated = st.rvRated && T.rv.rated ? st.rvRated : {};
   if (T.rv.rated) return rvPicture();   // came back to a review already rated today
@@ -2458,14 +2492,15 @@ function endReview() {
   st.review = false; drawTargets(); drawHomework();
   const wk = weekDays(T.rd, day).filter(Boolean).length, goal = reviewGoal(T.t, metTabs(), day);
   const rated = Object.keys(st.rvRated || {}).length ? st.rvRated : Object.fromEntries(Object.keys(T.sr || {}).map(k => [k, T.sr[k].filter(a => a.d === day).pop()]).filter(([, a]) => a).map(([k, a]) => [k, a.r]));
-  rvScreen(`<h2>${T.rv.extra ? "Extra practice done ✓" : "Today's review: done ✓"}</h2>` +
+  const top = (`<h2>${T.rv.extra ? "Extra practice done ✓" : "Today's review: done ✓"}</h2>` +
     `<p>This week: <b>${wk} of ${goal} days</b>${wk >= goal ? " 🎉 Goal reached!" : ""}</p>` +
     Object.keys(rated).sort((a, b) => a - b).map(k => { const lv = tLevel(T.t[k] ? T.t[k].log : [], day), m = rateMsg(rated[k], lv, SITE_MAX[k] || 2);
       return `<div class="cmp"><b>Target ${k} · ${TARGETS[k]}</b><br>You said <b>${RUBRIC[rated[k]]}</b> · The site sees <b>${rubricOf(lv)}</b>` +
         `<div class="msg ${m.cls}">${m.text}</div></div>`; }).join("") +
-    `<button class="go" id="rvBack">🏠 Back to Home</button>`);
+    ""), part = T.rv.n > hist.length;
+  endScreen = () => { rvScreen(top + histList(part) + `<button class="go" id="rvBack">🏠 Back to Home</button>`); wireList(); $("rvBack").onclick = goHome; };
   st.rvRated = {};
-  $("rvBack").onclick = goHome;
+  endScreen(); lookPop();
 }
 // ---------- targeted practice: 5 questions of one target at one step (Adam, 2026-11-29) ----------
 // Tapped from a question-level box on Home. Counts toward levels and streaks, not toward the daily review's homework days.
@@ -2483,7 +2518,7 @@ function drillPicture(k, n, rand, met) {   // a picture with only its questions 
   return null;
 }
 function startDrill(k, n) {
-  endTour(); rvScreenOff(); st.review = false; st.lesson = null; st.more = false;
+  endTour(); rvScreenOff(); histReset(); st.review = false; st.lesson = null; st.more = false;
   st.drill = { k: String(k), n, done: 0, right: 0 };
   showView("lesson"); drillNext();
 }
@@ -2494,11 +2529,11 @@ function drillNext() {
 }
 function endDrill() {
   const d = st.drill, x = stepStats(T.t[d.k] ? T.t[d.k].log : [], d.n);
-  rvScreen(`<h2>Target ${d.k} · ${TARGETS[d.k]} · Level ${d.n} questions: done ✓</h2>` +
-    `<p>Right on the first try: <b>${d.right} of ${d.done}</b> · Streak: <b>${x.streak}</b></p>` +
-    `<button class="go" id="drAgain">Do ${DRILL_N} more</button> <button class="go" id="drHome">🏠 Home</button>`);
-  $("drAgain").onclick = () => startDrill(d.k, d.n);
-  $("drHome").onclick = goHome;
+  const top = `<h2>Target ${d.k} · ${TARGETS[d.k]} · Level ${d.n} questions: done ✓</h2>` +
+    `<p>Right on the first try: <b>${d.right} of ${d.done}</b> · Streak: <b>${x.streak}</b></p>`, part = d.done > hist.length;
+  endScreen = () => { rvScreen(top + histList(part) + `<button class="go" id="drAgain">Do ${DRILL_N} more</button> <button class="go" id="drHome">🏠 Home</button>`);
+    wireList(); $("drAgain").onclick = () => startDrill(d.k, d.n); $("drHome").onclick = goHome; };
+  endScreen(); lookPop();
 }
 
 const recent = {};  // per tab: the last correct answers, so no answer comes up 3 times in a row (Adam, 2026-11-24)
@@ -2519,7 +2554,7 @@ function showView(v) {
   drawWhere(); window.scrollTo(0, 0);
 }
 function goHome() {
-  endTour(); rvScreenOff(); st.review = false; st.lesson = null; st.drill = null;   // a review or lesson in progress keeps its place (T.rv, T.ls)
+  lookQuiet(); endTour(); rvScreenOff(); st.review = false; st.lesson = null; st.drill = null;   // a review or lesson in progress keeps its place (T.rv, T.ls)
   showView("home"); drawHomework(); drawLessons(); drawTargets();
 }
 function drawWhere() {
@@ -2555,7 +2590,7 @@ function lessonFromHome(i) {   // a new lesson past the review's: point to the f
 }
 function startLesson(i, more) {
   if (!canOpen(i)) return goHome();
-  endTour(); rvScreenOff(); st.review = false; st.drill = null;
+  endTour(); rvScreenOff(); histReset(); st.review = false; st.drill = null;
   st.tab = i; st.lesson = i; st.more = !!more;
   if (!more && !runs()[idAt(i)]) { runs()[idAt(i)] = { tour: 0, pics: 0 }; saveT(); }
   showView("lesson");
@@ -2705,7 +2740,8 @@ $("reset").onclick = () => { if (!st.prob.view) { Object.assign(ANS, SKY_VIEW); 
 function showQ(keep) {   // keep = coming back to a tab: redraw this question as it was left
   stopSpeech();
   const q = st.prob.questions[st.qi];
-  if (!keep) { st.tries = 0; st.done = false; st.wrong = []; st.shown = null; st.fb = null; st.sel = []; st.firstIdea = null; }
+  if (!keep) { st.tries = 0; st.done = false; st.wrong = []; st.shown = null; st.fb = null; st.sel = []; st.firstIdea = null;
+    $("skylab").hidden = true; }   // NYC's sky closes with each new question, so it can't sit over the next one (2026-12-02)
   st.sel = st.sel || [];
   const rvAt = st.review && T.rv ? T.rv.n + (st.done ? 0 : 1) : 0;   // past N = finishing the last picture
   $("qcount").textContent = st.drill ? `Question ${Math.min(DRILL_N, st.drill.done + (st.done ? 0 : 1))} of ${DRILL_N}` : st.review && T.rv ? `Today's review: ${rvAt <= T.rv.N ? `question ${rvAt} of ${T.rv.N}` : "one more, to finish this picture"} · from "${TABS[st.tab].label}"`
@@ -2727,7 +2763,7 @@ function showQ(keep) {   // keep = coming back to a tab: redraw this question as
   st.sel.forEach(i => btns[i].classList.add("sel"));
   $("check").hidden = !q.multi || st.done; $("check").disabled = !st.sel.length;
   $("feedback").className = st.fb ? st.fb.cls : ""; $("feedback").innerHTML = st.fb ? st.fb.html : "";
-  if (st.done) { btns.forEach(b => b.disabled = true); collapseChoices(); showNext(false); } else $("next").hidden = true;
+  if (st.done) { btns.forEach(b => b.disabled = true); if (look) $("next").hidden = true; else { collapseChoices(); showNext(false); } } else $("next").hidden = true;
   showFocus(st.done);
   score();
 }
@@ -2812,6 +2848,7 @@ function finish(html, missed) {
   showFocus(true);
   showNext(true);
   score();
+  histAdd(missed);
 }
 $("next").onclick = () => {
   if (st.drill) { if (st.drill.done >= DRILL_N) endDrill(); else if (st.qi < st.prob.questions.length - 1) { st.qi++; showQ(); } else drillNext(); return; }
@@ -2820,6 +2857,85 @@ $("next").onclick = () => {
   else if (lessonRun()) lessonPictureDone();
   else newPicture();
 };
+// ---------- looking back at answered questions (Adam, 2026-12-02) ----------
+// "A back button and a way to see the practice questions and their answers/wrong choices at the end of a practice."
+// Look only: nothing can be answered again, and nothing is counted or saved. The done screen of a review or a targeted
+// practice lists every question; after any miss, a pop-up asks the student to look at the ones they missed.
+const HIST_MAX = 40;
+function histAdd(missed) {
+  const q = st.prob.questions[st.qi];
+  hist.push({ prob: st.prob, tab: st.tab, qi: st.qi, q, ok: !missed && st.tries === 0, missed: !!missed, wrong: st.wrong.slice(),
+    shown: st.shown, fb: st.fb, firstIdea: st.firstIdea, seen: false });
+  if (hist.length > HIST_MAX) hist.shift();
+  drawLook();
+}
+function lookQuiet() {   // leave looking back without redrawing (something else is about to draw)
+  if (look && look.live) Object.assign(st, look.live);
+  look = null; document.body.classList.remove("looking"); $("lookPop").hidden = true; drawLook();
+}
+function histReset() { lookQuiet(); hist = []; endScreen = null; drawLook(); }
+const plainText = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
+const choiceName = (q, i) => q.choices[i][0] + (q.choices[i][1] ? ` (${q.choices[i][1]})` : "");
+const rightName = q => q.multi ? pickNames(q, q.multi) : choiceName(q, q.answer);
+function picksSay(h) {   // what the student picked, in order (pick-two questions: the wrong picks)
+  const q = h.q;
+  if (q.multi) return `you picked <b>${pickNames(q, h.wrong)}</b>`;
+  const p = h.wrong.map(i => choiceName(q, i)).concat(h.missed ? [] : [choiceName(q, q.answer)]);
+  return `you picked <b>${p[0]}</b>` + (p[1] ? `, then <b>${p[1]}</b>` : "");
+}
+function lookAt(i, from) {
+  const h = hist[i]; if (!h) return;
+  if (!look) { endTour(); look = { live: from === "end" ? null : { prob: st.prob, tab: st.tab, qi: st.qi, tries: st.tries, done: st.done,
+    wrong: st.wrong.slice(), shown: st.shown, fb: st.fb, sel: (st.sel || []).slice(), firstIdea: st.firstIdea } }; }
+  look.i = i; h.seen = true;
+  rvScreenOff(); $("skylab").hidden = true; $("lookPop").hidden = true; document.body.classList.add("looking");
+  Object.assign(st, { prob: h.prob, tab: h.tab, qi: h.qi, tries: 1, done: true, wrong: h.wrong.slice(), shown: h.shown, fb: h.fb, sel: [], firstIdea: h.firstIdea });
+  setupPicture(); showQ(true); drawLook(); window.scrollTo(0, 0);
+}
+function lookStop() {   // back to the question the student was on, or to the done screen
+  if (!look) return;
+  const L = look; look = null; document.body.classList.remove("looking"); drawLook();
+  if (L.live) { Object.assign(st, L.live); setupPicture(); showQ(true); }
+  else if (endScreen) endScreen();
+}
+function drawLook() {
+  $("lookRow").hidden = !!look || !hist.length;
+  $("lookBar").hidden = !look;
+  if (!look) return;
+  const h = hist[look.i];
+  $("lookSay").innerHTML = `<b>Looking back: question ${look.i + 1} of ${hist.length}.</b> You can look, but not change it.<br>` +
+    (h.ok ? "✓ Right on the first try."
+      : (h.missed ? "✗ Missed: " : "Right on the second try: ") + picksSay(h) + "." + (h.missed ? ` The answer is <b>${rightName(h.q)}</b>.` : "") +
+        `<br><b>Think:</b> Why is <b>${rightName(h.q)}</b> right? What was wrong with your first pick?`);
+  $("lookPrev").disabled = look.i === 0; $("lookNext").disabled = look.i === hist.length - 1;
+  $("lookMiss").hidden = !!look.live || nextMiss(look.i) < 0;   // from the done screen: step through the misses
+  $("lookDone").textContent = look.live ? "Back to my question" : "Back to the list";
+}
+function histList(part) {   // the done screen's list of every question
+  if (!hist.length) return "";
+  const miss = hist.filter(h => !h.ok), left = miss.filter(h => !h.seen).length;
+  return `<h3 class="hlh">Your questions: ${hist.length - miss.length} of ${hist.length} right on the first try</h3>` +
+    (part ? "<p>Only the questions from this visit are here.</p>" : "") +
+    (miss.length ? `<p>${left ? `Look at each <b>✗</b> question. What did you pick? Why is the answer right? <b>${left} left to look at.</b>` : "✓ You looked at every question you missed."}</p>` : "") +
+    `<ol class="hl">` + hist.map((h, i) => `<li class="${h.ok ? "ok" : "miss"}"><span class="mk">${h.ok ? "✓" : "✗"}</span>` +
+      `<span>${i + 1}. ${plainText(h.q.text)}<small>${h.ok ? `You picked: ${rightName(h.q)}` : `${picksSay(h).replace(/^y/, "Y")} · Answer: <b>${rightName(h.q)}</b>`}</small></span>` +
+      `<button data-look="${i}"${h.seen ? ' class="seen"' : ""}>${h.seen ? "Look again" : "Look"}</button></li>`).join("") + `</ol>`;
+}
+function wireList() { $("rvBody").querySelectorAll("[data-look]").forEach(b => b.onclick = () => lookAt(+b.dataset.look, "end")); }
+function lookPop() {   // after the done screen: ask the student to look at what they missed
+  const n = hist.filter(h => !h.ok).length; if (!n) return;
+  $("lookPopText").innerHTML = `<b>${n} question${n > 1 ? "s" : ""}</b> ${n > 1 ? "weren't" : "wasn't"} right on the first try. Mistakes are how you learn.<br>` +
+    "Look at each one: <b>What did you pick? Why is the answer right?</b>";
+  $("lookPop").hidden = false; $("lookPopGo").focus();
+}
+$("lookBack").onclick = () => lookAt(hist.length - 1, "q");
+$("lookPrev").onclick = () => lookAt(look.i - 1);
+$("lookNext").onclick = () => lookAt(look.i + 1);
+$("lookDone").onclick = lookStop;
+function nextMiss(i) { return hist.findIndex((h, k) => k > i && !h.ok); }
+$("lookMiss").onclick = () => lookAt(nextMiss(look.i));
+$("lookPopGo").onclick = () => { const k = hist.findIndex(h => !h.ok && !h.seen); lookAt(k >= 0 ? k : nextMiss(-1), "end"); };   // the first one not looked at yet
+$("lookPopLater").onclick = () => { $("lookPop").hidden = true; };
 // ---------- NYC's sky explorer (Two flashlights; Adam, 2026-11-25) ----------
 // New York City on the equinox, with a time-of-day slider only. The full version (latitude and time-of-year sliders too)
 // was split out as U4-Sun-Height-Explorer.html to be iterated on separately for Unit 4; the two copies no longer share code.
@@ -3382,7 +3498,7 @@ function questionWords() {   // the question, then the answer choices that are s
     .map(c => (q.grid && DIR_WORD[c[0]] ? DIR_WORD[c[0]] : c[0]) + (c[1] ? ", " + c[1] : ""));
   return sentences([textOf("qtext"), ch.length ? (ch.length > 1 ? "The choices are: " : "The answer: ") + ch.join(". ") + "." : ""]);
 }
-const SAY = { sayIntro: () => textOf("intro"), sayQ: questionWords, sayFb: () => textOf("feedback"), sayRv: () => textOf("rvBody"),
+const SAY = { sayIntro: () => textOf("intro"), sayQ: questionWords, sayFb: () => textOf("feedback"), sayRv: () => textOf("rvBody"), sayLook: () => textOf("lookSay"), sayPop: () => textOf("lookPopText"),
   sayTour: () => sentences([textOf("tourTitle"), textOf("tourText"), textOf("tourAsk"), textOf("tourMsg")]),
   sayIntroTour: () => sentences([textOf("introTitle"), textOf("introText")]) };
 if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) document.body.classList.add("nospeech");

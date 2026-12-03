@@ -251,6 +251,26 @@
   #lookPop .go { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 18px; margin-top: 10px; border-radius: 10px;
     border: 3px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }
   #lookPop #lookPopLater { background: #fff; color: var(--teal); }
+
+  /* Report a problem (Adam, 2026-12-02): "unclear/confusing" or "an error on the site", saved to the Feedback tab. School page only. */
+  #topnav #navFb { margin-left: auto; border-color: #b9770e; color: #8a4b00; font-size: 15px; }
+  #topnav #navFb[hidden], #fbPop[hidden], #fbForm[hidden], #fbDone[hidden] { display: none; }
+  #fbPop { position: fixed; inset: 0; z-index: 70; background: rgba(20, 30, 40, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #fbPop .card { background: #fff; border: 3px solid #b9770e; border-radius: 16px; padding: 16px 20px; width: 100%; max-width: 520px; box-sizing: border-box;
+                 max-height: calc(100vh - 32px); overflow: auto; font-size: 18px; line-height: 1.4; }
+  #fbPop h2 { font-size: 22px; margin: 0 0 8px; }
+  #fbPop .fbKind { display: block; width: 100%; text-align: left; font-family: var(--font); font-size: 18px; padding: 10px 14px; margin: 8px 0;
+                   border: 3px solid #ccc; border-radius: 10px; background: #fff; color: #222; cursor: pointer; }
+  #fbPop .fbKind.sel { border-color: var(--teal); background: #e8f4f6; font-weight: 700; }
+  #fbPop label { display: block; margin-top: 10px; }
+  #fbPop textarea { width: 100%; box-sizing: border-box; font-family: var(--font); font-size: 17px; padding: 8px; border: 2px solid #ccc; border-radius: 8px; margin-top: 4px; }
+  #fbPop .small { font-size: 15px; color: #555; margin: 6px 0 0; }
+  #fbPop .go { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 18px; margin-top: 12px; border-radius: 10px;
+               border: 3px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }
+  #fbPop .go:disabled { opacity: 0.4; cursor: default; }
+  #fbPop .go.alt { background: #fff; color: var(--teal); }
+  #fbMsg { color: #a04000; margin: 8px 0 0; }
+  #fbMsg:empty { display: none; }
   #rv h2 { font-size: 22px; margin: 0 0 6px; }
   #rv .rate { border-top: 1px solid #ddd; padding: 8px 0; }
   #rv .rateSay { font-size: 17px; color: #444; margin: 2px 0 0; }
@@ -272,7 +292,7 @@
 <body>
 <div id="siteNav" role="navigation" style="flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:6px 12px;background:#f1f4f8;border-bottom:1px solid #d5dbe3;font:15px/1.2 var(--font, system-ui, sans-serif);"><a href="../index.html" style="color:#1a4f8b;text-decoration:none;font-weight:600;padding:4px 10px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;">&larr; Home</a><span style="color:#555;">Earth Science &middot; U3 Practical Practice</span></div>
 <header>
-  <nav id="topnav"><button id="navHome">🏠 Home</button><button id="navReview">Daily review</button><a id="navVocab" hidden target="_top">Vocab words →</a><span id="where"></span></nav>
+  <nav id="topnav"><button id="navHome">🏠 Home</button><button id="navReview">Daily review</button><a id="navVocab" hidden target="_top">Vocab words →</a><span id="where"></span><button id="navFb" hidden>🚩 Report a problem</button></nav>
 </header>
 <section id="home" hidden>
   <div class="homeHead"><h1>Earth Science Practice</h1><button id="introBtn">How this site works</button></div>
@@ -326,6 +346,20 @@
 <div id="key"></div>
 <div id="lookPop" hidden><div class="card"><div class="sayrow"><div><h2>Look at your mistakes</h2><p id="lookPopText"></p></div><button class="say" id="sayPop"></button></div>
   <button class="go" id="lookPopGo">Look at them →</button> <button class="go" id="lookPopLater">Later</button></div></div>
+<div id="fbPop" hidden role="dialog" aria-modal="true" aria-labelledby="fbTitle"><div class="card">
+  <h2 id="fbTitle">Report a problem</h2>
+  <div id="fbForm">
+    <p style="margin:0">What's the problem? Pick one.</p>
+    <button class="fbKind" data-k="unclear">😕 Something is unclear or confusing</button>
+    <button class="fbKind" data-k="error">⚠️ Something on the site is wrong (an error)</button>
+    <label for="fbNote">Tell us more if you want (you can skip this):</label>
+    <textarea id="fbNote" rows="3" maxlength="500"></textarea>
+    <p class="small">Your teacher will see what you write and which screen you were on.</p>
+    <p id="fbMsg"></p>
+    <button class="go" id="fbSend" disabled>Send</button> <button class="go alt" id="fbCancel">Cancel</button>
+  </div>
+  <div id="fbDone" hidden><p style="margin:0">Thanks! Your teacher will see this.</p><button class="go" id="fbOk">Close</button></div>
+</div></div>
 <div id="introDim" hidden></div>
 <div id="introCard" hidden>
   <div id="introCount"></div>
@@ -3524,6 +3558,54 @@ function startPage() {   // Home; ?tab=N opens the lesson with id N - 1 (if it's
   goHome();
   if (!T.intro) startIntro();   // a student's first visit (saved with their progress, so once per student)
 }
+// ---------- Report a problem (Adam, 2026-12-02) ----------
+// "Unclear or confusing" or "an error on the site", saved to the Feedback tab of the teacher's Sheet (no email). School page only.
+// What the student was looking at is noted when they press the button (fbSnap), so the teacher can find the same screen.
+const FB = { kind: "", snap: null };
+const fbText = el => (el ? el.textContent : "").replace(/\s+/g, " ").trim();
+function fbOpen() {
+  FB.snap = fbSnap();
+  $("fbNote").value = ""; $("fbMsg").textContent = ""; $("fbForm").hidden = false; $("fbDone").hidden = true;
+  fbPick(""); $("fbPop").hidden = false; $("fbPop").querySelector(".fbKind").focus();
+}
+function fbPick(k) {
+  FB.kind = k; $("fbSend").disabled = !k;
+  document.querySelectorAll("#fbPop .fbKind").forEach(b => { b.classList.toggle("sel", b.dataset.k === k); b.setAttribute("aria-pressed", String(b.dataset.k === k)); });
+}
+function fbClose() { $("fbPop").hidden = true; $("navFb").focus(); }
+function fbSend() {
+  if (!FB.kind || !ONLINE) return;
+  $("fbSend").disabled = true; $("fbMsg").textContent = "Sending…";
+  const f = { kind: FB.kind, page: FB.snap.page, where: FB.snap.where.slice(0, 300), detail: FB.snap.detail.slice(0, 2000), note: $("fbNote").value.trim().slice(0, 500) };
+  google.script.run
+    .withSuccessHandler(() => { $("fbMsg").textContent = ""; $("fbForm").hidden = true; $("fbDone").hidden = false; $("fbOk").focus(); })
+    .withFailureHandler(() => { $("fbSend").disabled = false; $("fbMsg").textContent = "It didn't send. Check the internet, then press Send again."; })
+    .sendFeedback(f);
+}
+function fbSetup() {
+  if (!ONLINE) return;
+  $("navFb").hidden = false; $("navFb").onclick = fbOpen;
+  document.querySelectorAll("#fbPop .fbKind").forEach(b => b.onclick = () => fbPick(b.dataset.k));
+  $("fbSend").onclick = fbSend; $("fbCancel").onclick = fbClose; $("fbOk").onclick = fbClose;
+  $("fbPop").addEventListener("keydown", e => { if (e.key === "Escape") fbClose(); });
+  $("fbPop").addEventListener("click", e => { if (e.target === $("fbPop")) fbClose(); });
+}
+function fbSnap() {   // the practice page: which view, lesson step and picture, and the question with what was picked
+  const d = [];
+  if (!$("introCard").hidden) d.push("Site intro: " + fbText($("introTitle")));
+  if (look) d.push("Looking back at a finished question");
+  if (!$("rv").hidden) d.push("Screen: " + fbText($("rvBody")).slice(0, 500));
+  else if (st.view !== "home" && st.prob) {
+    if (tour) d.push("Tutorial " + fbText($("tourCount")) + ": " + fbText($("tourTitle")));
+    const q = st.prob.questions[st.qi];
+    d.push(fbText($("picinfo")) + ", question " + (st.qi + 1) + " of " + st.prob.questions.length + (q ? " (target " + q.target + ", level " + q.level + ", " + q.kind + ")" : ""));
+    d.push("Question: " + fbText($("qtext")));
+    d.push("Choices: " + [...$("choices").querySelectorAll("button")].map(b => (b.classList.contains("wrong") ? "✗ " : b.classList.contains("right") ? "✓ " : "") + fbText(b)).join(" / "));
+    if (fbText($("feedback"))) d.push("Message: " + fbText($("feedback")));
+  }
+  return { page: "practice", where: st.view === "home" ? "Home" : fbText($("where")) || st.view, detail: d.join("\n") };
+}
+fbSetup();
 if (ONLINE && CTX.url) { $("navVocab").href = CTX.url + "?page=vocab"; $("navVocab").hidden = false; }
 if (!ONLINE) { vocabLoad(null); startPage(); }
 else {

@@ -1956,6 +1956,7 @@ function countSession() {
 // ---------- screens ----------
 let sess = null;
 function home() {
+  if (lessonsLock()) return lockScreen();
   stopSpeech(); sess = null; ctx(homeKey);
   const t = today(), W = unit.words;
   const due = W.filter(w => ws(w).met && ws(w).due <= t).length, fresh = W.filter(w => !ws(w).met).length;
@@ -1977,6 +1978,7 @@ function home() {
   $("goWords").onclick = myWords;
 }
 function startPractice(force) {
+  if (lessonsLock() && !store.get(nowKey(homeKey), null)) return lockScreen();   // a practice already started can be finished
   // nothing due today -> the same 10 questions from words already met, so the homework can always be done (2026-11-29)
   sess = SELFTEST ? null : unpackSession(store.get(nowKey(homeKey), null));
   if (!sess) {
@@ -2120,6 +2122,20 @@ function lesson1Next() {
   if (!ONLINE || !CTX.url || SELFTEST) return false;
   return ![lessonsSaved, store.get("u3pp-targets-v1", null)].some(t => t && t.met && t.met[LESSON1]);
 }
+// Behind on lessons = no vocab (Adam, 2026-12-04: "force them through the lessons before they can do anything else"), except a
+// student's very first vocab practice ("introducing the whole site, one vocab is still the right move"). LESSONS_DUE = the ids
+// (TABS in U3-Practical-Practice.html) of Lessons 1 and 3-8. ⚠ Change it together with DUE_THROUGH in that file.
+const LESSONS_DUE = [6, 0, 1, 2, 3, 4, 5];
+function lessonsLock() {
+  if (!ONLINE || !CTX.url || SELFTEST || !allDays().length) return false;
+  const saved = [lessonsSaved, store.get("u3pp-targets-v1", null)];
+  return LESSONS_DUE.some(id => !saved.some(t => t && t.met && t.met[id]));
+}
+function lockScreen() {
+  stopSpeech(); sess = null;
+  $("app").innerHTML = `<h2>🔒 Finish your lessons first</h2><p>Vocab opens again when your lessons are done.</p>
+    <div class="row"><a class="act" href="${esc(CTX.url)}" target="_top">Go to my lessons →</a></div>`;
+}
 function lessonReady() {
   if ($("toLesson")) { $("toLesson").hidden = false; $("lessonWait").hidden = true; }
 }
@@ -2155,6 +2171,7 @@ function myWords() {
 
 // ---------- spelling strand ----------
 function startSpelling() {
+  if (lessonsLock()) return lockScreen();
   const order = unit.words.slice().sort((a, b) => {
     const r = w => { const s = ws(w).spell; return !s ? 1 : s.last ? 2 : 0; };
     return r(a) - r(b) || ((ws(a).spell || {}).d || 0) - ((ws(b).spell || {}).d || 0);

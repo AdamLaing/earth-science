@@ -287,6 +287,37 @@
   body.rvscreen #introRow, body.rvscreen #qcount, body.rvscreen #qrow, body.rvscreen #choices, body.rvscreen #check,
   body.rvscreen #fbrow, body.rvscreen #sky, body.rvscreen #next, body.rvscreen #score, body.rvscreen #tourBtn, body.rvscreen #tour { display: none; }
   pre#st { font-size: 13px; padding: 20px; }
+
+  /* Practice practical (Adam, 2026-12-04) */
+  #ppCard { border: 3px solid #7b5ea7; border-radius: 14px; background: #f6f1fc; padding: 10px 16px; margin: 0 0 16px; }
+  #ppCard .hwTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  #ppCard h3 { margin: 0; font-size: 20px; }
+  #ppCard .new { font-size: 13px; background: #7b5ea7; color: #fff; border-radius: 6px; padding: 1px 6px; vertical-align: middle; }
+  #ppCard button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 16px; border-radius: 10px; border: 3px solid #7b5ea7;
+                   background: #7b5ea7; color: #fff; cursor: pointer; }
+  body.pp #next, body.pp #check, body.pp #score, body.pp #tourBtn, body.pp #lookRow, body.pp #fbrow { display: none; }
+  #ppNav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  #ppNav[hidden], body.rvscreen #ppNav { display: none; }
+  #ppNav button { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 16px; border-radius: 10px; border: 3px solid var(--teal);
+                  background: #fff; color: var(--teal); cursor: pointer; }
+  #ppNav #ppNext { background: var(--teal); color: #fff; }
+  #ppNav button:disabled { opacity: 0.35; cursor: default; }
+  #ppNav button[hidden] { display: none; }
+  .ppClock { white-space: nowrap; } .ppClock.late { color: #b45309; font-weight: 700; }
+  #rv .go.alt { background: #fff; color: var(--teal); }
+  #rv ul.ppRules { margin: 6px 0 10px; padding-left: 22px; } #rv ul.ppRules li { margin: 4px 0; }
+  #rv ol.ppList { list-style: none; padding: 0; margin: 8px 0; }
+  #rv ol.ppList li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 8px; border-bottom: 1px solid #e5e5e5; }
+  #rv ol.ppList li.blank { background: #FFF6D6; }
+  #rv ol.ppList small { display: block; color: #555; font-size: 15px; }
+  #rv ol.ppList li.blank small { color: #8a4b00; font-weight: 700; }
+  #rv ol.ppList button { font-family: var(--font); font-size: 15px; padding: 4px 10px; border-radius: 8px; border: 2px solid var(--teal); background: #fff; color: var(--teal); cursor: pointer; white-space: nowrap; }
+  #rv .ppScore { font-size: 24px; margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: #f6f1fc; border: 2px solid #7b5ea7; }
+  #rv table.ppT { border-collapse: collapse; margin: 4px 0 10px; font-size: 16px; }
+  #rv table.ppT td { padding: 3px 10px 3px 0; vertical-align: middle; }
+  #rv table.ppT small { color: #666; }
+  #rv .ppbar { width: 110px; height: 12px; border-radius: 6px; background: #e6e6e6; overflow: hidden; display: inline-block; vertical-align: middle; }
+  #rv .ppbar i { display: block; height: 100%; border-radius: 6px; background: #7b5ea7; }
 </style>
 </head>
 <body>
@@ -297,6 +328,7 @@
 <section id="home" hidden>
   <div class="homeHead"><h1>Earth Science Practice</h1><button id="introBtn">How this site works</button></div>
   <div id="hw" hidden></div>
+  <div id="ppCard"></div>
   <div class="cols">
     <div><h2>Unit 3 lessons</h2><div id="lessons"></div></div>
     <details id="targets" open><summary>My targets (Unit 3)</summary><div id="tgtList"></div></details>
@@ -336,6 +368,7 @@
     <div class="sayrow" id="qrow"><div id="qtext"></div><button class="say" id="sayQ"></button></div>
     <div id="choices"></div>
     <button id="check" hidden disabled>Check my answer</button>
+    <div id="ppNav" hidden><button id="ppPrev">← Back</button><button id="ppNext">Next →</button><button id="ppScr" hidden>Back to the scramble</button></div>
     <div class="sayrow" id="fbrow"><div id="feedback"></div><button class="say" id="sayFb" hidden></button></div>
     <div id="sky"></div>
     <button id="next" hidden>Next question →</button>
@@ -810,10 +843,11 @@ function drawInsets(svg, sc, cities, order) {
 // Two flashlights on one sheet of grid paper: from above (the traced patches) and from the side (the angles).
 // focus (optional): the flashlight a finished NYC question was about. Then only that flashlight shows, and the freed
 // space holds NYC's sky and NYC's sunlight from the side, drawn like the flashlight, to compare (Adam, 2026-11-25).
+let PP_NOTHUMB = false;   // the practice practical: no NYC sky to tap, as on the real practical
 function drawFlash(svg, angles, focus, only) {   // only: a question about one flashlight, so the other is hidden (Adam, 2026-11-29)
   defs(svg);
   const one = focus ? focus - 1 : null;
-  if (one === null) {
+  if (one === null && !PP_NOTHUMB) {
   // New York City's sky in the corner: tap it to open the sky explorer (Adam, 2026-11-25)
     { const g = el("g", { id: "nycThumb", style: "cursor:pointer", role: "button", "aria-label": "Open New York City's sky" }, svg);
     el("rect", { x: 34, y: 462, width: 404, height: 114, rx: 12, fill: "#FFFBEA", stroke: "#E0A800", "stroke-width": 2.5 }, g);
@@ -2305,6 +2339,10 @@ function mergeCopies(x, y) {
     Object.keys(b.sr || {}).forEach(k => { const A = (a.sr || {})[k] || [], days = new Set(A.map(r => r.d));
       out.sr[k] = [...b.sr[k].filter(r => !days.has(r.d)), ...A].sort((p, q) => p.d - q.d).slice(-10); });
   }
+  if (a.pp || b.pp) {   // practice practicals turned in, from both copies (one per start time)
+    const seen = new Set();
+    out.pp = [...(b.pp || []), ...(a.pp || [])].filter(r => r && r.at && !seen.has(r.at) && seen.add(r.at)).sort((x, y) => x.at - y.at).slice(-10);   // PP_KEEP
+  }
   if (a.rv && b.rv) {   // today's review: the copy that got further
     const far = r => [r.d, r.extra ? 1 : 0, r.extra ? 0 : r.done ? 1 : 0, r.extra ? 0 : r.n || 0], fa = far(a.rv), fb = far(b.rv), i = fa.findIndex((v, j) => v !== fb[j]);
     out.rv = i >= 0 && fb[i] > fa[i] ? b.rv : a.rv;
@@ -2487,7 +2525,7 @@ function vocabRow() {   // homework track 2: vocab words (the vocab page does th
 function rvScreen(html) { stopSpeech(); endTour(); $("rvBody").innerHTML = html; $("rv").hidden = false; document.body.classList.add("rvscreen"); }
 function rvScreenOff() { $("rv").hidden = true; document.body.classList.remove("rvscreen"); }
 function startReview() {
-  const met = metTabs(); if (!met.length || !reviewOpen(T.met, KEY)) return goHome();
+  ppStop(); const met = metTabs(); if (!met.length || !reviewOpen(T.met, KEY)) return goHome();
   histReset(); const day = today(); st.lesson = null; st.drill = null; showView("review");
   if (!todayRv() || todayRv().done) T.rv = { d: day, n: 0, N: RV_N, extra: (T.rd || []).includes(day) };
   st.rvPlan = planReview(met, T.t, day, Math.max(1, T.rv.N - T.rv.n), Math.random, null); st.rvIdx = 0; st.rvRated = st.rvRated && T.rv.rated ? st.rvRated : {};
@@ -2552,7 +2590,7 @@ function drillPicture(k, n, rand, met) {   // a picture with only its questions 
   return null;
 }
 function startDrill(k, n) {
-  endTour(); rvScreenOff(); histReset(); st.review = false; st.lesson = null; st.more = false;
+  ppStop(); endTour(); rvScreenOff(); histReset(); st.review = false; st.lesson = null; st.more = false;
   st.drill = { k: String(k), n, done: 0, right: 0 };
   showView("lesson"); drillNext();
 }
@@ -2568,6 +2606,197 @@ function endDrill() {
   endScreen = () => { rvScreen(top + histList(part) + `<button class="go" id="drAgain">Do ${DRILL_N} more</button> <button class="go" id="drHome">🏠 Home</button>`);
     wireList(); $("drAgain").onclick = () => startDrill(d.k, d.n); $("drHome").onclick = goHome; };
   endScreen(); lookPop();
+}
+
+// ---------- practice practical (Adam, 2026-12-03/04) ----------
+// "A 'random practice practical' that would generate a set of questions matching exactly the set of stations on the practical
+// (with different setups) so students can do a full practice run digitally. It could even then show them what they would earn
+// if it were graded for real, both overall and by subcategories." The 14 stations in order, as in the U3L8 dry run (the
+// practical's mix): [lesson id, questions]. Like the real one: no hints, nothing marked right or wrong until it's turned in, and a
+// scramble at the end to go back to any station (Adam, 2026-12-04). ~2½ minutes a station, shown but not enforced. On turning it
+// in: every answer counts toward the target levels; a pick-two question with one of two right and nothing wrong = ½ point; the
+// score goes in the saved progress (T.pp, for the Sheet's Practice practical tab). The run in progress stays on this device.
+const PP = [[0, 3], [1, 2], [2, 2], [3, 2], [4, 3], [5, 3], [0, 3], [1, 2], [2, 3], [3, 3], [0, 3], [4, 3], [1, 2], [5, 3]];
+const PP_N = PP.reduce((n, x) => n + x[1], 0), PP_SECS = 150, PP_NOW = "u3pp-pp-now", PP_KEEP = 10, PP_TARGETS = [4, 5, 8, 9];
+const ppPct = (x2, n) => n ? Math.round(50 * x2 / n) : 0;   // x2 = points doubled (½ points)
+const ppHalf = x2 => x2 === 1 ? "½" : Math.floor(x2 / 2) + (x2 % 2 ? "½" : "");
+const ppSay = r => `${ppHalf(r.sc)} of ${r.of} (${ppPct(r.sc, r.of)}%)`;
+const ppDay = d => d === today() ? "today" : d === today() - 1 ? "yesterday" : new Date(d * 86400000).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+let ppTimer = null, ppCache = null;
+function ppMake() {   // new setups for all 14 stations
+  const run = { v: 1, at: Date.now(), s: [], a: [], i: 0, q: 0, secs: PP.map(() => 0), scr: 0, phase: "run" };
+  for (const [id, n] of PP) {
+    const tab = placeOf(id);
+    for (let t = 0; t < 400; t++) {
+      const p = generate(tab, Math.floor(Math.random() * 1e6) + 1);
+      if (!p || (id === 3 ? p.questions.length !== n : p.questions.length < n)) continue;   // two flashlights: 1 or 2 NYC questions per picture
+      const keep = p.questions.map((q, i) => i);
+      while (keep.length > n) keep.splice(Math.floor(Math.random() * keep.length), 1);
+      run.s.push({ id, seed: p.seed, keep }); run.a.push(keep.map(() => null)); break;
+    }
+  }
+  return run.s.length === PP.length ? run : null;
+}
+function ppBuild(S) { const tab = placeOf(S.id), p = generate(tab, S.seed); p.questions = S.keep.map(i => p.questions[i]); p.tab = tab; return p; }
+function ppProb(k) { const key = st.pp.at + ":" + k; if (!ppCache || ppCache.key !== key) ppCache = { key, p: ppBuild(st.pp.s[k]) }; return ppCache.p; }
+function ppLoad() { const r = store.get(PP_NOW, null); return r && r.v === 1 && r.s && r.s.length === PP.length && r.a ? r : null; }
+function ppSave() { if (st.pp) store.set(PP_NOW, st.pp); }
+function ppStop() {   // leave the practice practical (Home, a lesson, the review): it keeps its place on this device
+  clearInterval(ppTimer); ppTimer = null;
+  if (st.pp) { ppSave(); st.pp = null; }
+  PP_NOTHUMB = false; document.body.classList.remove("pp"); $("ppNav").hidden = true;
+}
+function ppBlank(r) { return r.a.reduce((n, a) => n + a.filter(x => x == null).length, 0); }
+function drawPPCard() {
+  const box = $("ppCard"), runs = T.pp || [], last = runs[runs.length - 1], now = ppLoad();
+  const best = runs.reduce((m, r) => Math.max(m, ppPct(r.sc, r.of)), 0);
+  box.innerHTML = `<div class="hwTop"><h3>🧪 Practice practical <span class="new">New</span></h3>` +
+    `<span>All 14 stations, like the real lab practical, with new setups every time. See what you would get.</span>` +
+    `<button id="ppGo">${now ? "Keep going →" : last ? "Try another →" : "Start →"}</button></div>` +
+    (last ? `<div style="margin-top:6px">Last time (${ppDay(last.d)}): <b>${ppSay(last)}</b>${runs.length > 1 ? ` · Best: <b>${best}%</b>` : ""}</div>` : "");
+  $("ppGo").onclick = ppStart;
+}
+function ppStart() {   // the start screen
+  ppStop(); endTour(); histReset(); st.review = false; st.lesson = null; st.drill = null; st.more = false;
+  showView("lesson");
+  const now = ppLoad(), runs = T.pp || [], last = runs[runs.length - 1];
+  rvScreen(`<h2>🧪 Practice practical</h2>` +
+    `<p>All <b>14 stations</b> of the lab practical, in order, with the same kinds of questions (${PP_N} in all). The setups are new every time.</p>` +
+    `<ul class="ppRules"><li>About <b>2½ minutes</b> a station. The clock won't stop you.</li>` +
+    `<li><b>No hints</b>, and nothing is marked right or wrong until you turn it in. Just like the real practical.</li>` +
+    `<li>After station 14 comes the <b>scramble</b>: go back to any station and change any answer.</li>` +
+    `<li>Then <b>turn it in</b> to see what you would get if it were graded: your score, each target and each kind of station. Your answers count toward your targets.</li></ul>` +
+    (last ? `<p>Last time (${ppDay(last.d)}): <b>${ppSay(last)}</b></p>` : "") +
+    (now ? `<button class="go" id="ppKeep">Keep going: ${now.phase === "scr" ? "the scramble" : `station ${now.i + 1} of ${PP.length}`} →</button> <button class="go alt" id="ppNew">Start a new one</button>`
+      : `<button class="go" id="ppNew">Start station 1 →</button>`) +
+    ` <button class="go alt" id="ppBack">🏠 Home</button>`);
+  if ($("ppKeep")) $("ppKeep").onclick = () => ppGo(now);
+  $("ppNew").onclick = () => { const r = ppMake(); if (r) ppGo(r); };
+  $("ppBack").onclick = goHome;
+}
+function ppGo(run) {
+  ppStop(); histReset(); st.review = false; st.lesson = null; st.drill = null; st.more = false;
+  st.pp = run; PP_NOTHUMB = true; document.body.classList.add("pp");
+  showView("lesson"); ppSave();
+  ppTimer = setInterval(ppTick, 1000);
+  if (run.phase === "scr") ppScramble(); else ppShow();
+}
+function ppTick() {
+  const r = st.pp; if (!r || document.hidden) return;
+  if (r.phase === "scr") r.scr++; else if ($("rv").hidden) r.secs[r.i]++; else return;
+  if ((r.scr + r.secs[r.i]) % 5 === 0) ppSave();
+  ppClock();
+}
+const ppMMSS = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+function ppClock() {
+  const r = st.pp; if (!r || !$("rv").hidden) return;
+  const n = r.s[r.i].keep.length, left = PP_SECS - r.secs[r.i];
+  const clock = r.phase === "scr" ? `<span class="ppClock">⏱ Scramble: ${ppMMSS(r.scr)}</span>`
+    : left > 0 ? `<span class="ppClock">⏱ ${ppMMSS(left)}</span>` : `<span class="ppClock late">⏱ Time's up. Move on when you're ready.</span>`;
+  $("qcount").innerHTML = `<b>Station ${r.i + 1} of ${PP.length}</b> · ${TABS[placeOf(r.s[r.i].id)].label} · Question ${r.q + 1} of ${n} · ${clock}`;
+}
+function ppShow() {   // station r.i, question r.q
+  const r = st.pp; rvScreenOff(); $("skylab").hidden = true;
+  const p = ppProb(r.i);
+  st.qi = r.q; st.done = false; st.tries = 0; st.wrong = []; st.shown = null; st.fb = null; st.sel = []; st.firstIdea = null;
+  if (st.prob !== p) { st.tab = p.tab; st.prob = p; setupPicture(); }
+  const q = p.questions[r.q], a = r.a[r.i][r.q];
+  $("qtext").innerHTML = q.text;
+  const box = $("choices"); box.innerHTML = ""; box.className = q.scale ? "scale" : q.grid ? "grid8" : q.times ? "times" : q.list ? "list" : "";
+  const GRID = { NW: [1, 1], N: [1, 2], NE: [1, 3], W: [2, 1], E: [2, 3], SW: [3, 1], S: [3, 2], SE: [3, 3], "The Sun is not out": [2, 2] };
+  q.choices.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.innerHTML = c[0] + (c[1] ? `<small>${c[1]}</small>` : "");
+    b.onclick = () => ppPick(i);
+    if (q.times) { const [rr, k] = TIME_POS[i]; b.style.gridRow = rr; b.style.gridColumn = k; }
+    if (q.grid) { const [rr, k] = GRID[c[0]]; b.style.gridRow = rr; b.style.gridColumn = k; if (c[0].length > 2) b.classList.add("mid"); }
+    if (q.multi ? (a || []).includes(i) : a === i) b.classList.add("sel");
+    box.appendChild(b);
+  });
+  $("check").hidden = true; $("feedback").className = ""; $("feedback").innerHTML = ""; $("next").hidden = true;
+  showFocus(false);
+  ppNav(); ppClock(); drawWhere();
+}
+function ppPick(i) {
+  const r = st.pp, q = st.prob.questions[r.q];
+  let a = r.a[r.i][r.q];
+  if (q.multi) {   // one or two times; "Impossible in NYC" (the last choice) stands alone
+    const none = q.choices.length - 1; a = (a || []).slice();
+    if (a.includes(i)) a = a.filter(k => k !== i);
+    else if (i === none) a = [i];
+    else { a = a.filter(k => k !== none).concat(i); if (a.length > 2) a.shift(); }
+    if (!a.length) a = null;
+  } else a = i;
+  r.a[r.i][r.q] = a; ppSave();
+  [...$("choices").children].forEach((b, k) => b.classList.toggle("sel", q.multi ? (a || []).includes(k) : a === k));
+}
+function ppNav() {
+  const r = st.pp, n = r.s[r.i].keep.length, lastQ = r.q === n - 1, end = lastQ && r.i === PP.length - 1;
+  $("ppNav").hidden = false;
+  $("ppPrev").disabled = r.i === 0 && r.q === 0;
+  $("ppNext").textContent = end ? (r.phase === "scr" ? "Back to the scramble →" : "Go to the scramble →") : lastQ ? `Next: station ${r.i + 2} →` : "Next question →";
+  $("ppScr").hidden = r.phase !== "scr" || end;
+}
+$("ppPrev").onclick = () => { const r = st.pp; if (!r) return; if (r.q > 0) r.q--; else if (r.i > 0) { r.i--; r.q = r.s[r.i].keep.length - 1; } ppSave(); ppShow(); };
+$("ppNext").onclick = () => { const r = st.pp; if (!r) return;
+  if (r.q < r.s[r.i].keep.length - 1) r.q++; else if (r.i < PP.length - 1) { r.i++; r.q = 0; } else return ppScramble();
+  ppSave(); ppShow(); };
+$("ppScr").onclick = () => { if (st.pp) ppScramble(); };
+function ppScramble() {
+  const r = st.pp; r.phase = "scr"; ppSave(); $("ppNav").hidden = true; drawWhere();
+  const blank = ppBlank(r);
+  rvScreen(`<h2>The scramble</h2><p>Go back to any station to check or change your answers. When you're ready, turn it in.</p>` +
+    `<ol class="ppList">` + r.s.map((S, k) => { const n = r.a[k].filter(x => x == null).length, of = r.a[k].length;
+      return `<li class="${n ? "blank" : ""}"><span><b>Station ${k + 1}</b> · ${TABS[placeOf(S.id)].label}<small>${n ? `⚠ ${n} of ${of} not answered` : `✓ ${of} of ${of} answered`}</small></span>` +
+        `<button data-k="${k}">Go to station ${k + 1}</button></li>`; }).join("") + `</ol>` +
+    `<p>${blank ? `<b>${blank} question${blank > 1 ? "s" : ""} not answered.</b> On the real practical, a blank is wrong.` : "✓ Every question has an answer."}</p>` +
+    `<button class="go" id="ppTurn">Turn it in →</button>`);
+  $("rvBody").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { r.i = +b.dataset.k; r.q = 0; ppSave(); ppShow(); });
+  $("ppTurn").onclick = () => {
+    if (blank && !$("ppTurn").dataset.sure) { $("ppTurn").dataset.sure = "1"; $("ppTurn").textContent = `Turn it in with ${blank} blank →`; return; }
+    ppTurnIn();
+  };
+}
+function ppPts(q, a) {   // 1, ½ or 0
+  if (a == null) return 0;
+  if (q.multi) { const bad = a.filter(i => !q.multi.includes(i)); return bad.length ? 0 : a.length >= q.multi.length ? 1 : 0.5; }
+  return a === q.answer ? 1 : 0;
+}
+function ppTurnIn() {
+  const r = st.pp; clearInterval(ppTimer); ppTimer = null;
+  const probs = r.s.map(ppBuild);
+  const res = { at: r.at, d: today(), sc: 0, of: 0, bt: {}, by: {}, m: Math.max(1, Math.round((r.secs.reduce((x, y) => x + y, 0) + r.scr) / 60)), b: 0 };
+  st.pp = null; PP_NOTHUMB = false; document.body.classList.remove("pp"); $("ppNav").hidden = true; store.set(PP_NOW, null);
+  histReset(); st.review = false; st.drill = null; st.lesson = null; st.more = false;
+  probs.forEach((p, k) => p.questions.forEach((q, j) => {
+    const a = r.a[k][j], pts = ppPts(q, a), picks = a == null ? [] : [].concat(a);
+    const add = (o, key) => { const x = o[key] || (o[key] = [0, 0]); x[0] += pts * 2; x[1]++; };
+    res.sc += pts * 2; res.of++; if (a == null) res.b++;
+    add(res.bt, q.target); add(res.by, r.s[k].id);
+    const wrong = q.multi ? picks.filter(i => !q.multi.includes(i)) : picks.filter(i => i !== q.answer);
+    st.prob = p; st.tab = p.tab; st.qi = j; st.tries = 0; st.wrong = wrong;
+    st.firstIdea = wrong.map(i => (q.ideas || {})[i]).find(Boolean) || null;
+    logAnswer(q, pts === 1);   // counts toward the target levels, like any first try
+    hist.push({ prob: p, tab: p.tab, qi: j, q, ok: pts === 1, missed: pts < 1, wrong, shown: q.multi ? q.multi.slice() : q.answer, firstIdea: st.firstIdea, seen: false,
+      pp: { picks, pts, st: k + 1 },
+      fb: { cls: "done" + (pts < 1 ? " missed" : ""), html: `<b>${pts === 1 ? "✓ Right." : pts ? "½ point." : picks.length ? "✗ Not this time." : "✗ Left blank."} The answer is ${rightName(q)}.</b> ${q.reason}` } });
+  }));
+  T.pp = (T.pp || []).concat(res).slice(-PP_KEEP); putT(); dirty = true; syncSoon(0);
+  drawLook(); drawWhere();
+  endScreen = () => { rvScreen(ppResults(res) + histList(false) +
+    `<button class="go" id="ppAgain">Try a new practice practical</button> <button class="go alt" id="ppHome">🏠 Home</button>`);
+    wireList(); $("ppAgain").onclick = ppStart; $("ppHome").onclick = goHome; };
+  endScreen(); lookPop();
+}
+function ppResults(res) {
+  const row = (name, x) => !x ? "" : `<tr><td>${name}</td><td><b>${ppHalf(x[0])} of ${x[1]}</b></td><td>${ppPct(x[0], x[1])}%</td>` +
+    `<td><span class="ppbar" role="img" aria-label="${ppPct(x[0], x[1])} percent"><i style="width:${ppPct(x[0], x[1])}%"></i></span></td></tr>`;
+  const where = id => PP.map((x, k) => x[0] === id ? k + 1 : 0).filter(Boolean).join(", ");
+  return `<h2>Practice practical: turned in ✓</h2>` +
+    `<div class="ppScore">If this were graded: <b>${ppHalf(res.sc)} of ${res.of}</b> · <b>${ppPct(res.sc, res.of)}%</b></div>` +
+    `<p>Time: about ${res.m} minute${res.m > 1 ? "s" : ""}${res.b ? ` · ${res.b} left blank` : ""}. A pick-two question with one of the two right times (and nothing wrong) gets ½ point. These answers now count toward your targets.</p>` +
+    `<h3>By target</h3><table class="ppT">` + PP_TARGETS.map(k => row(`Target ${k} · ${TARGETS[k]}`, res.bt[k])).join("") + `</table>` +
+    `<h3>By kind of station</h3><table class="ppT">` + [0, 1, 2, 3, 4, 5].map(id => row(`${TABS[placeOf(id)].label} <small>(stations ${where(id)})</small>`, res.by[id])).join("") + `</table>`;
 }
 
 const recent = {};  // per tab: the last correct answers, so no answer comes up 3 times in a row (Adam, 2026-11-24)
@@ -2588,12 +2817,13 @@ function showView(v) {
   drawWhere(); window.scrollTo(0, 0);
 }
 function goHome() {
-  lookQuiet(); endTour(); rvScreenOff(); st.review = false; st.lesson = null; st.drill = null;   // a review or lesson in progress keeps its place (T.rv, T.ls)
-  showView("home"); drawHomework(); drawLessons(); drawTargets();
+  ppStop(); lookQuiet(); endTour(); rvScreenOff(); st.review = false; st.lesson = null; st.drill = null;   // a review or lesson in progress keeps its place (T.rv, T.ls)
+  showView("home"); drawHomework(); drawPPCard(); drawLessons(); drawTargets();
 }
 function drawWhere() {
   const w = $("where");
-  if (st.view === "lesson" && st.lesson != null) {
+  if (st.pp) w.innerHTML = `<b>Practice practical</b> · ${st.pp.phase === "scr" ? "The scramble" : `Station ${st.pp.i + 1} of ${PP.length}`}`;
+  else if (st.view === "lesson" && st.lesson != null) {
     const i = st.lesson, run = runs()[idAt(i)] || null, step = (on, ok, t) => `<span class="step${on ? " on" : ""}${ok ? " ok" : ""}">${ok ? "✓ " : ""}${t}</span>`;
     w.innerHTML = `<b>Lesson ${i + 1}: ${TABS[i].label}</b> · ` + (!run ? (st.more ? "extra practice" : lessonDone(T.met, i) ? "✓ done" : "")
       : step(!run.tour, run.tour, "Tutorial") + " → " + Array.from({ length: LESSON_PICS }, (_, j) => step(run.tour && run.pics === j, run.pics > j, `Picture ${j + 1}`)).join(" · "));
@@ -2624,6 +2854,7 @@ function lessonFromHome(i) {   // a new lesson past the review's: point to the f
 }
 function startLesson(i, more) {
   if (!canOpen(i)) return goHome();
+  ppStop();
   endTour(); rvScreenOff(); histReset(); st.review = false; st.drill = null;
   st.tab = i; st.lesson = i; st.more = !!more;
   if (!more && !runs()[idAt(i)]) { runs()[idAt(i)] = { tour: 0, pics: 0 }; saveT(); }
@@ -2913,6 +3144,7 @@ const choiceName = (q, i) => q.choices[i][0] + (q.choices[i][1] ? ` (${q.choices
 const rightName = q => q.multi ? pickNames(q, q.multi) : choiceName(q, q.answer);
 function picksSay(h) {   // what the student picked, in order (pick-two questions: the wrong picks)
   const q = h.q;
+  if (h.pp) return h.pp.picks.length ? `you picked <b>${h.pp.picks.map(i => choiceName(q, i)).join(" and ")}</b>` : "you left it blank";
   if (q.multi) return `you picked <b>${pickNames(q, h.wrong)}</b>`;
   const p = h.wrong.map(i => choiceName(q, i)).concat(h.missed ? [] : [choiceName(q, q.answer)]);
   return `you picked <b>${p[0]}</b>` + (p[1] ? `, then <b>${p[1]}</b>` : "");
@@ -2938,8 +3170,8 @@ function drawLook() {
   if (!look) return;
   const h = hist[look.i];
   $("lookSay").innerHTML = `<b>Looking back: question ${look.i + 1} of ${hist.length}.</b> You can look, but not change it.<br>` +
-    (h.ok ? "✓ Right on the first try."
-      : (h.missed ? "✗ Missed: " : "Right on the second try: ") + picksSay(h) + "." + (h.missed ? ` The answer is <b>${rightName(h.q)}</b>.` : "") +
+    (h.ok ? (h.pp ? "✓ Right." : "✓ Right on the first try.")
+      : (h.missed ? (h.pp && h.pp.pts ? "½ point: " : "✗ Missed: ") : "Right on the second try: ") + picksSay(h) + "." + (h.missed ? ` The answer is <b>${rightName(h.q)}</b>.` : "") +
         `<br><b>Think:</b> Why is <b>${rightName(h.q)}</b> right? What was wrong with your first pick?`);
   $("lookPrev").disabled = look.i === 0; $("lookNext").disabled = look.i === hist.length - 1;
   $("lookMiss").hidden = !!look.live || nextMiss(look.i) < 0;   // from the done screen: step through the misses
@@ -2948,17 +3180,17 @@ function drawLook() {
 function histList(part) {   // the done screen's list of every question
   if (!hist.length) return "";
   const miss = hist.filter(h => !h.ok), left = miss.filter(h => !h.seen).length;
-  return `<h3 class="hlh">Your questions: ${hist.length - miss.length} of ${hist.length} right on the first try</h3>` +
+  return `<h3 class="hlh">Your questions: ${hist.length - miss.length} of ${hist.length} right${hist[0].pp ? "" : " on the first try"}</h3>` +
     (part ? "<p>Only the questions from this visit are here.</p>" : "") +
     (miss.length ? `<p>${left ? `Look at each <b>✗</b> question. What did you pick? Why is the answer right? <b>${left} left to look at.</b>` : "✓ You looked at every question you missed."}</p>` : "") +
     `<ol class="hl">` + hist.map((h, i) => `<li class="${h.ok ? "ok" : "miss"}"><span class="mk">${h.ok ? "✓" : "✗"}</span>` +
-      `<span>${i + 1}. ${plainText(h.q.text)}<small>${h.ok ? `You picked: ${rightName(h.q)}` : `${picksSay(h).replace(/^y/, "Y")} · Answer: <b>${rightName(h.q)}</b>`}</small></span>` +
+      `<span>${i + 1}. ${h.pp ? `(Station ${h.pp.st}) ` : ""}${plainText(h.q.text)}<small>${h.ok ? `You picked: ${rightName(h.q)}` : `${picksSay(h).replace(/^y/, "Y")} · Answer: <b>${rightName(h.q)}</b>`}</small></span>` +
       `<button data-look="${i}"${h.seen ? ' class="seen"' : ""}>${h.seen ? "Look again" : "Look"}</button></li>`).join("") + `</ol>`;
 }
 function wireList() { $("rvBody").querySelectorAll("[data-look]").forEach(b => b.onclick = () => lookAt(+b.dataset.look, "end")); }
 function lookPop() {   // after the done screen: ask the student to look at what they missed
   const n = hist.filter(h => !h.ok).length; if (!n) return;
-  $("lookPopText").innerHTML = `<b>${n} question${n > 1 ? "s" : ""}</b> ${n > 1 ? "weren't" : "wasn't"} right on the first try. Mistakes are how you learn.<br>` +
+  $("lookPopText").innerHTML = `<b>${n} question${n > 1 ? "s" : ""}</b> ${n > 1 ? "weren't" : "wasn't"} right${hist[0] && hist[0].pp ? "" : " on the first try"}. Mistakes are how you learn.<br>` +
     "Look at each one: <b>What did you pick? Why is the answer right?</b>";
   $("lookPop").hidden = false; $("lookPopGo").focus();
 }
@@ -3555,6 +3787,7 @@ function startPage() {   // Home; ?tab=N opens the lesson with id N - 1 (if it's
   const goL1 = store.get("go-lesson1", 0);   // the vocab page's "Go to Lesson 1" button leaves the time it was clicked (2026-12-01)
   if (goL1) store.set("go-lesson1", 0);      // used once; an old one is ignored
   if (goL1 && Date.now() - goL1 < 120000 && T.intro && !lessonDone(T.met, 0)) return startLesson(0);
+  if (params.get("go") === "pp" && T.intro) return ppStart();   // a link straight to the practice practical
   goHome();
   if (!T.intro) startIntro();   // a student's first visit (saved with their progress, so once per student)
 }

@@ -2568,7 +2568,7 @@ function vocabRowHTML(s) {   // the vocab page does the practice; this row shows
 }
 function reviewRowHTML(s, goal) {   // the daily review: 5 days a week, or 3 once earned (practice only)
   const done = weekDays(T.rd, s.day).filter(Boolean).length, rv = todayRv();
-  if (!s.rOpen) return hwRow("review", s, "Daily review", `Opens after Lesson ${REVIEW_AFTER}`, marks(0, goal), "");
+  if (!s.rOpen) return hwRow("review", s, "Daily review", `Opens after Lesson ${REVIEW_AFTER}`, marks(Math.min(done, goal), goal), "");   // days already done still show (12/4: reviews done before it moved to Lesson 8)
   const going = !!(rv && !rv.done && rv.n), n = going ? `${Math.min(rv.n, rv.N)} of ${rv.N}` : "";
   const status = s.rToday ? (going && rv.extra ? `Extra practice: ${n}` : "Done today ✓") : going ? `Keep going: ${n}` : `${rv ? rv.N : RV_N} questions`;
   const label = going ? "Keep going →" : s.rToday ? "Practice more" : "Start →";

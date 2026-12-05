@@ -24,7 +24,7 @@
   #where .step { color: #888; } #where .step.on { color: var(--teal); font-weight: 700; } #where .step.ok { color: #1e8449; }
   #home { padding: 12px 20px 20px; max-width: 1100px; }
   #home[hidden], body.view-home main, body.view-home #key { display: none; }
-  #home .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  #home .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }   /* one column since 2026-12-05: My targets is full width */
   @media (max-width: 900px) { #home .cols { grid-template-columns: 1fr; } }
   .homeHead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   #introBtn { font-family: var(--font); font-size: 16px; font-weight: 600; padding: 6px 14px; border: 2px solid var(--teal); border-radius: 10px;
@@ -181,11 +181,38 @@
   #key { font-size: 15px; padding: 0 20px 20px; }
   #saved { margin-top: 6px; font-size: 15px; color: #1e8449; }
   #saved.err { color: #a04000; } #saved.busy { color: #555; }
-  #targets { margin-top: 0; border: 2px solid var(--teal); border-radius: 12px; padding: 6px 12px; font-size: 16px; }
-  #targets summary { font-weight: 700; color: var(--teal); cursor: pointer; font-size: 18px; }
+  #targets { margin-top: 16px; border: 2px solid var(--teal); border-radius: 12px; padding: 6px 12px; font-size: 16px; }
+  #targets > summary { font-weight: 700; color: var(--teal); cursor: pointer; font-size: 18px; }
   .tgt { padding: 8px 0; border-top: 1px solid #ddd; }
   .tgt:first-child { border-top: none; }
-  .tgt.locked { color: #888; }
+  .tgt.locked { color: #888; display: flex; gap: 14px; align-items: center; }
+  .tgt.locked .tpic { opacity: 0.45; }
+  /* the target pictures (2026-12-05) */
+  .tpic { flex: none; width: 150px; padding: 0; border: 1px solid #ddd; border-radius: 8px; background: #fff; cursor: zoom-in; }
+  .tpic svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+  details.tgt > summary { display: flex; gap: 14px; align-items: center; cursor: pointer; list-style: none; }
+  details.tgt > summary::-webkit-details-marker { display: none; }
+  .tmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .tname { font-size: 17px; } .tsay { font-size: 15px; color: #444; }
+  .tbars { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: #555; }
+  .tbars > span { display: flex; align-items: center; gap: 6px; }
+  .tbars .bar { display: inline-block; width: 120px; margin: 0; } .bar.s1 i { background: #1F8A9E; } .bar.s2 i { background: #7B4FA6; }
+  .tmore::before { content: "▸ More"; color: var(--teal); font-weight: 700; font-size: 14px; white-space: nowrap; }
+  details.tgt[open] .tmore::before { content: "▾ Less"; }
+  .tdet { margin: 6px 0 2px 164px; }
+  .tnext { display: flex; gap: 14px; align-items: center; border: 3px solid #E0A800; background: #FFFBEA; border-radius: 10px; padding: 10px 12px; margin: 6px 0 10px; }
+  .tnext .tpic { width: 170px; } .tnBody { flex: 1; min-width: 0; }
+  .tnLab { font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7a5c00; font-size: 14px; }
+  .tnWhy { color: #444; margin: 2px 0 6px; }
+  .tnext .go { margin-top: 8px; font-family: var(--font); font-size: 18px; font-weight: 700; color: #fff; background: var(--teal); border: none; border-radius: 10px; padding: 8px 20px; cursor: pointer; }
+  .tnext .go:disabled { opacity: 0.45; cursor: default; }
+  .tlater { color: #888; border-top: 1px solid #ddd; padding: 8px 0 4px; font-size: 15px; }
+  #tpicBig { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+  #tpicBig[hidden] { display: none; }
+  #tpicBig > div { background: #fff; border-radius: 12px; padding: 12px 16px; width: min(900px, 100%); max-height: 100%; overflow: auto; }
+  #tpicBig svg { display: block; width: 100%; height: auto; }
+  #tpicBig .tpClose { color: #666; font-size: 14px; margin: 4px 0 0; }
+  @media (max-width: 600px) { .tpic { width: 104px; } .tnext { flex-direction: column; align-items: stretch; } .tnext .tpic { width: 100%; } .tdet { margin-left: 0; } .tbars .bar { width: 80px; } .tmore { display: none; } .tsay { font-size: 14px; } details.tgt > summary, .tgt.locked { gap: 10px; } }
   .tgtHead { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
   .steps { display: flex; gap: 8px; margin: 4px 0 2px; }
   .step { flex: 1; border: 3px solid; border-radius: 10px; padding: 4px 8px; font-size: 15px; line-height: 1.35; }
@@ -236,6 +263,15 @@
   #hw .hwT tr.next td { background: #fff; color: #111; }
   #hw .hwT tr.next td:first-child { box-shadow: inset 6px 0 0 var(--teal); }
   #hw .hwT tr.next td.b button, #hw .hwT tr.next td.b a.btn { font-size: 19px; padding: 8px 20px; }
+  @media (max-width: 600px) {   /* phones (2026-12-05): each row wraps instead of the table running off the side */
+    #hw .hwT thead { display: none; } #hw .hwT, #hw .hwT tbody { display: block; width: 100%; }
+    #hw .hwT tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 6px; border-top: 2px solid #ecdca0; }
+    #hw .hwT td, #hw .hwT td.name, #hw .hwT td.mk, #hw .hwT td.b { padding: 0; border-top: none; width: auto; }
+    #hw .hwT td:nth-child(2) { flex: 1 1 55%; }
+    #hw .hwT td.b { margin-left: auto; }
+    #hw .hwT tr.next { background: #fff; box-shadow: inset 6px 0 0 var(--teal); padding-left: 12px; }
+    #hw .hwT tr.next td:first-child { box-shadow: none; }
+  }
   #hw .marks { display: inline-flex; gap: 4px; }
   #hw .marks i { width: 24px; height: 24px; border: 2px solid #c9b46a; border-radius: 6px; background: #fff; font-style: normal;
                  display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; font-weight: 700; }
@@ -292,7 +328,9 @@
   #fbMsg { color: #a04000; margin: 8px 0 0; }
   #fbMsg:empty { display: none; }
   #rv h2 { font-size: 22px; margin: 0 0 6px; }
-  #rv .rate { border-top: 1px solid #ddd; padding: 8px 0; }
+  #rv .rate { padding: 4px 0 8px; }
+  #rv .rateCount { margin: 0; font-size: 15px; color: #666; }
+  #rv .ratePic svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 4px 0 8px; border: 1px solid #ddd; border-radius: 10px; }
   #rv .rateSay { font-size: 17px; color: #444; margin: 2px 0 0; }
   #rv .rateBtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
   #rv .rateBtns button { font-family: var(--font); font-size: 15px; padding: 6px; border: 2px solid #888; border-radius: 10px; background: #fff; cursor: pointer; text-align: left; }
@@ -354,8 +392,8 @@
   <div id="ppCard"></div>
   <div class="cols">
     <details id="lessonsBox"><summary>Lessons: redo one or look ahead</summary><div id="lessons"></div></details>
-    <details id="targets" open><summary>My targets (Unit 3)</summary><div id="tgtList"></div></details>
   </div>
+  <details id="targets" open><summary>My targets (Unit 3)</summary><div id="tgtList"></div></details>
 </section>
 <main>
   <section id="pic"><svg id="svg" viewBox="0 0 900 580" role="img" aria-label="Practice picture"></svg>
@@ -751,6 +789,7 @@ function drawCity(svg, sc, g, letter, withCompass, L) {
   L = L || 32;
   if (withCompass) drawCompass(svg, g);
   el("circle", { cx: g.x, cy: g.y, r: 7, fill: "#d7263d", stroke: "#fff", "stroke-width": 2.5 }, svg);
+  if (letter == null) return;   // the target pictures (2026-12-05) have cities with no letter
   const [bx, by] = bubbleAt(sc, g, withCompass, L);
   el("circle", { cx: bx, cy: by, r: 15, fill: "#fff", stroke: "#222", "stroke-width": 2.5 }, svg);
   text(svg, bx, by + 7, letter, { "text-anchor": "middle", "font-size": 20, "font-weight": 700, fill: "#222" });
@@ -1888,7 +1927,7 @@ const INTRO = [
   { el: "topnav", title: "Welcome!", text: "This is your Earth Science practice site. The buttons at the top take you anywhere: 🏠 Home, your Daily review, and Vocab words." },
   { el: "lessonsBox", title: "Lessons", text: `Do the lessons in order. Skip any that say "Coming soon." Each one is a short tutorial, then ${LESSON_PICS} practice pictures. Finishing a lesson unlocks the next one. You can redo any lesson, any time.` },
   { el: "hw", title: "Your homework", text: `Your homework has two parts. Vocab words: 10 questions a day, ${VOCAB_GOAL} days a week. The daily review: 10 questions a day, ${RV_GOAL_HI} days a week, and it opens after Lesson ${REVIEW_AFTER}: ${TABS[REVIEW_AFTER - 1].label}. This box shows the days you've done each one.` },
-  { el: "targets", title: "My targets", text: `These are the targets from U3 p. 3. The boxes for Level 1 questions and Level 2 questions show how many of your last 10 you got right on the first try, and your streak (how many in a row). Your review gives you more of the questions you need to work on. To do your review only ${RV_GOAL_LO} days a week, get every target you've unlocked to Developing. Each one also needs at least ${GOAL_RIGHT} of the last 10 right and a streak of ${GOAL_STREAK} or more in both boxes.` },
+  { el: "targets", title: "My targets", text: `These are the targets from U3 p. 3, each with a picture of what it's about. The box at the top tells you what to practice next. The bars show how many of your last 10 you got right on the first try. Tap a target to see your numbers and practice just that kind of question. Your review gives you more of the questions you need to work on. To do your review only ${RV_GOAL_LO} days a week, get every target you've unlocked to Developing. Each one also needs at least ${GOAL_RIGHT} of the last 10 right and a streak of ${GOAL_STREAK} or more in both boxes.` },
   { el: null, title: "Ready?", text: () => vocabFirst()
     ? `First, do one vocab practice: click Practice and finish all 10 questions. Then click "Go to Lesson 1" and do Lessons 1 to ${REVIEW_AFTER} in order. Skip any that say "Coming soon." After Lesson ${REVIEW_AFTER}, start your daily review.`
     : `Do Lessons 1 to ${REVIEW_AFTER} in order. Skip any that say "Coming soon." After Lesson ${REVIEW_AFTER}, start your daily review.` }
@@ -2454,6 +2493,53 @@ function merge(r) {   // combine the Sheet's copy with this device's (e.g. the s
   if (theirs && theirs.t) combine(theirs);
   else if (T.updated) dirty = true;   // not in the Sheet yet: send it
 }
+// ---------- a picture for each target (Adam, 2026-12-05: "visuals to go along with each target, to try to help make it more
+// clear what each one is actually about") ----------
+// Used by My targets and the self-rating screens. The 12/2 rule: "picture from the lesson, but if a lesson includes multiple
+// targets, the target needs to be clear from the picture", so each one shows only its own target: no letters, no questions.
+// Drawn once by the page's own engine with fixed settings, then kept as SVG text (ids renamed so copies on one screen don't clash).
+const TPIC_DRAW = {
+  1: svg => drawFrame(svg, null),
+  4: svg => {   // day and night: the lit half, the night half, the spin, the Sun. No compasses (those are Target 5).
+    const sc = mkScene(makeCam(90, 90), true);
+    drawGlobe(svg, sc, { cities: [], spin: true, arrows: true });
+    const d = sc.D([1, 0, 0]), n = Math.hypot(d[0], d[1]) || 1, at = f => [sc.cx + f * 0.58 * sc.R * d[0] / n, sc.cy + f * 0.58 * sc.R * d[1] / n - 70];
+    [[1, "Day"], [-1, "Night"]].forEach(([f, s]) => text(svg, at(f)[0], at(f)[1], s, Object.assign({ "text-anchor": "middle", "font-size": 30, "font-weight": 700, fill: f > 0 ? "#7a5c00" : "#fff" }, f > 0 ? HALO : {})));
+  },
+  5: svg => {   // directions on a globe: cities with their own compasses, no Sun
+    const sc = mkScene(makeCam(0, 90), false);
+    drawGlobe(svg, sc, { cities: [{ lat: 40, al: -60, compass: true }, { lat: 35, al: 70, compass: true }, { lat: 55, al: 170, compass: true }] });
+  },
+  8: svg => {   // where the Sun is: one city in the morning, its compass, the light coming in from the Sun. Taken from the One city
+    // lesson's own pictures (seeded, so always the same one), which are checked so the right compass arm points at the Sun.
+    const tab = TABS.findIndex(t => t.id === 1);
+    for (let s = 1; s < 400; s++) {
+      const p = generate(tab, s), c = p && p.view && p.view.pic.cities[0], e = p && p.view && p.view.sc.cam.e;
+      if (!c || c.cat !== "morning" || !(e >= 25 && e <= 45) || c.lat < 35) continue;
+      drawGlobe(svg, p.view.sc, { cities: [Object.assign({}, c, { letter: null })], arrows: true });
+      return;
+    }
+  },
+  9: svg => drawFlash(svg, [90, 30], null, null)   // direct vs. spread-out light on grid paper (no NYC sky: PP_NOTHUMB)
+};
+const TPIC = {};
+function targetPic(k) {
+  if (k in TPIC) return TPIC[k];
+  if (!TPIC_DRAW[k]) return (TPIC[k] = "");
+  const svg = document.createElementNS(SVGNS, "svg"), keep = [rng, PP_NOTHUMB, LAND_ON, COMPASS_ON, SPIN_H];
+  svg.setAttribute("viewBox", "0 0 900 580"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Target " + k + ": " + P3_TARGETS[k]);
+  try { rng = mulberry32(4242 + +k); PP_NOTHUMB = true; LAND_ON = false; COMPASS_ON = true; SPIN_H = 0; TPIC_DRAW[k](svg); }
+  catch (e) { return (TPIC[k] = ""); }
+  finally { [rng, PP_NOTHUMB, LAND_ON, COMPASS_ON, SPIN_H] = keep; }
+  try {   // crop to what was drawn (inside the 900 x 580 picture), so a globe fills a small picture
+    svg.style.cssText = "position:absolute;left:-9999px;top:0;width:900px;height:580px;visibility:hidden"; document.body.appendChild(svg);
+    const b = svg.getBBox(), x0 = Math.max(0, b.x - 10), y0 = Math.max(0, b.y - 10), x1 = Math.min(900, b.x + b.width + 10), y1 = Math.min(580, b.y + b.height + 10);
+    svg.remove(); svg.removeAttribute("style");
+    if (x1 - x0 > 100 && y1 - y0 > 100) svg.setAttribute("viewBox", `${Math.round(x0)} ${Math.round(y0)} ${Math.round(x1 - x0)} ${Math.round(y1 - y0)}`);
+  } catch (e) { svg.remove(); svg.removeAttribute("style"); }
+  return (TPIC[k] = svg.outerHTML.replace(/\bid="([^"]+)"/g, `id="tp${k}-$1"`).replace(/url\(#([^)]+)\)/g, `url(#tp${k}-$1)`).replace(/href="#([^"]+)"/g, `href="#tp${k}-$1"`));
+}
+
 // "My targets" (Adam, 2026-11-29): U3 p. 3 targets 1-9 by number. For each target the site checks: the rubric word, then
 // a box per question level (called Step 1 and Step 2 until 2026-12-01, Adam): right on the first try out of the last 10, and how many
 // in a row. Border = the step's color; a bar fills toward 10 of the last 10. No "easy"/"tricky" (students who struggle
@@ -2475,28 +2561,66 @@ function stepBox(log, n, k) {
     (x.of ? `<span>${x.right} of last ${x.of} right</span><span>Streak: ${x.streak}</span>` : `<span>Not tried yet</span>`) +
     (weak ? `<span class="pt">Practice this →</span>` : "") + `</${k ? "button" : "div"}>`;
 }
+// The panel (Adam, 2026-12-05; TEACHING-BIBLE § 3.11): a "Practice next" box on top, then one row per target with its picture,
+// "I can" line and two bars (no numbers). Tapping a row opens the numbers, the messages and the practice buttons. Targets with
+// no practice yet share one line at the bottom.
+function practiceNext(open) {   // -> { k, n, why } or null: a weak spot, then a target not tried yet, then Level 2 once Level 1 is solid
+  const logOf = k => T.t[k] ? T.t[k].log : [];
+  const live = Object.keys(TARGETS).filter(k => open.includes(k) || logOf(k).length);
+  let best = null;
+  live.forEach(k => [1, 2].forEach(n => {
+    if (!stepWeak(logOf(k), n)) return;
+    const x = stepStats(logOf(k), n), r = x.of ? x.right / x.of : 1;
+    if (!best || n < best.n || (n === best.n && r < best.r)) best = { k, n, r, why: "This is your weak spot right now." };
+  }));
+  if (best) return best;
+  const fresh = live.find(k => !logOf(k).length);
+  if (fresh) return { k: fresh, n: 1, why: "You haven't tried this one yet." };
+  const up = live.filter(k => tLv(logOf(k), 1).v >= 1 && tLv(logOf(k), 2).v < 2).sort((x, y) => stepStats(logOf(x), 2).right - stepStats(logOf(y), 2).right)[0];
+  return up ? { k: up, n: 2, why: "Level 1 is solid. Try Level 2." } : null;
+}
+function bars(log) {
+  return `<span class="tbars">` + [1, 2].map(n => `<span>Level ${n} <span class="bar s${n}" role="img" aria-label="${stepStats(log, n).right} of 10"><i style="width:${stepStats(log, n).right * 10}%"></i></span></span>`).join("") + `</span>`;
+}
 function drawTargets() {
-  const box = $("tgtList"), day = today(), open = unlockedTargets(metTabs());
-  box.innerHTML = Object.keys(P3_TARGETS).map(k => {
+  const box = $("tgtList"), day = today(), open = unlockedTargets(metTabs()), shut = lockedOut("drill");
+  const nx = practiceNext(open), later = [];
+  let html = "";
+  if (nx) {
+    const log = T.t[nx.k] ? T.t[nx.k].log : [], w = tWatch(log);
+    html += `<div class="tnext"><button class="tpic" data-k="${nx.k}" aria-label="See the picture bigger">${targetPic(nx.k)}</button><div class="tnBody">` +
+      `<div class="tnLab">Practice next</div><b>Target ${nx.k} · ${P3_TARGETS[nx.k]}</b> · Level ${nx.n} questions<div class="tnWhy">${nx.why}</div>` +
+      (w ? `<div class="watch">Watch out for: ${IDEAS[w].watch}</div>` : "") +
+      `<button class="go" id="tnGo" data-k="${nx.k}" data-n="${nx.n}"${shut ? " disabled" : ""}>5 questions →</button></div></div>`;
+  } else {
+    const tried = Object.keys(TARGETS).some(k => T.t[k] && T.t[k].log && T.t[k].log.length);
+    if (tried) html += `<div class="nudge">⭐ No weak spots right now. ${reviewOpen(T.met, KEY) ? "The daily review mix is your best practice." : "Keep going with the lessons."}</div>`;
+  }
+  Object.keys(P3_TARGETS).forEach(k => {
     const name = `<b>Target ${k}</b> ${P3_TARGETS[k]}`;
-    if (!TARGETS[k]) return `<div class="tgt locked"><div class="tgtHead"><span class="tname">${name}</span></div>` +
-      `<div>${BONUS[k] ? "⭐ Bonus (not on the practical): practice coming soon." : `Practice coming soon${TABS.some(t => t.soon === +k) ? ` (Lesson ${TABS.findIndex(t => t.soon === +k) + 1})` : ""}.`}</div></div>`;
+    if (!TARGETS[k]) { later.push(k); return; }
     const log = T.t[k] ? T.t[k].log : [], lv = tLevel(log, day), w = tWatch(log), ul = unlocksIn(k), locked = !log.length && !open.includes(k);
-    if (locked) return `<div class="tgt locked"><div class="tgtHead"><span class="tname">${name}</span></div>` +
-      `<div>🔒 Starts in Lesson ${ul + 1}: ${TABS[ul].label}.</div></div>`;
-    return `<div class="tgt"><div class="tgtHead"><span class="tname">${name} · <span class="rub">${rubricOf(lv)}</span></span></div>` +
-      `<div class="steps">${stepBox(log, 1, k)}${stepBox(log, 2, k)}</div>` +
+    const pic = targetPic(k) ? `<button class="tpic" data-k="${k}" aria-label="See the picture bigger">${targetPic(k)}</button>` : "";
+    if (locked) { html += `<div class="tgt locked">${pic}<div class="tmain"><span class="tname">${name}</span><span class="tsay">🔒 Starts in Lesson ${ul + 1}: ${TABS[ul].label}.</span></div></div>`; return; }
+    html += `<details class="tgt"><summary>${pic}<div class="tmain"><span class="tname">${name} · <span class="rub">${rubricOf(lv)}</span></span>` +
+      (TARGET_SAY[k] ? `<span class="tsay">${TARGET_SAY[k]}</span>` : "") + bars(log) + `</div><span class="tmore" aria-hidden="true"></span></summary>` +
+      `<div class="tdet"><div class="steps">${stepBox(log, 1, k)}${stepBox(log, 2, k)}</div>` +
       (tStale(log, day) ? `<div>⏳ Time for a check: get one right again to bring it back.</div>` : "") +
       // right enough, but all on one day (n - 0.5): say why the level hasn't moved (Adam, 2026-11-29: 9 of 9 still read Beginning)
       (!tStale(log, day) && !tSlipped(log) && lv % 1 === 0.5 ? `<div>📅 Almost! Get them right again on another day to level up.</div>` : "") +
-      (w ? `<div class="watch">Watch out for: ${IDEAS[w].watch}</div>` : "") + `</div>`;
-  }).join("");
-  box.querySelectorAll("button.step").forEach(b => { b.onclick = () => startDrill(b.dataset.k, +b.dataset.n); if (lockedOut("drill")) b.disabled = true; });
-  // steer: practice a weak spot, or the mixed daily review when there isn't one
-  const tried = Object.keys(TARGETS).filter(k => T.t[k] && T.t[k].log && T.t[k].log.length);
-  if (tried.length) box.insertAdjacentHTML("beforeend", tried.some(k => [1, 2].some(n => stepWeak(T.t[k].log, n)))
-    ? `<div class="nudge">Tap a box that says <b>Practice this</b> for 5 questions of just that kind. You can tap any box.</div>`
-    : `<div class="nudge">⭐ No weak spots right now. ${reviewOpen(T.met, KEY) ? "The daily review mix is your best practice." : "Keep going with the lessons."} You can still tap any box for 5 questions of just that kind.</div>`);
+      (w ? `<div class="watch">Watch out for: ${IDEAS[w].watch}</div>` : "") + `</div></details>`;
+  });
+  if (later.length) html += `<div class="tlater">Coming later: ${later.map(k => `${BONUS[k] ? "⭐ " : ""}Target ${k} ${P3_TARGETS[k]}${BONUS[k] ? " (bonus, not on the practical)" : ""}`).join(" · ")}</div>`;
+  box.innerHTML = html;
+  box.querySelectorAll("button.step").forEach(b => { b.onclick = () => startDrill(b.dataset.k, +b.dataset.n); if (shut) b.disabled = true; });
+  if ($("tnGo")) $("tnGo").onclick = () => startDrill($("tnGo").dataset.k, +$("tnGo").dataset.n);
+  box.querySelectorAll("button.tpic").forEach(b => b.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); bigPic(b.dataset.k); });
+}
+function bigPic(k) {   // tap a target's picture: see it big; tap anywhere to close
+  let o = $("tpicBig");
+  if (!o) { o = document.createElement("div"); o.id = "tpicBig"; o.setAttribute("role", "dialog"); document.body.appendChild(o); o.onclick = () => { o.hidden = true; }; }
+  o.innerHTML = `<div><b>Target ${k} · ${P3_TARGETS[k]}</b>${TARGET_SAY[k] ? `<p>${TARGET_SAY[k]}</p>` : ""}${targetPic(k)}<p class="tpClose">Tap anywhere to close.</p></div>`;
+  o.hidden = false;
 }
 
 // ---------- the homework box and the daily review (Adam, 2026-11-29) ----------
@@ -2583,24 +2707,38 @@ function startReview() {
   if (!todayRv() || todayRv().done) T.rv = { d: day, n: 0, N: RV_N, extra: (T.rd || []).includes(day) };
   st.rvPlan = planReview(met, T.t, day, Math.max(1, T.rv.N - T.rv.n), Math.random, null); st.rvIdx = 0; st.rvRated = st.rvRated && T.rv.rated ? st.rvRated : {};
   if (T.rv.rated) return rvPicture();   // came back to a review already rated today
-  const ks = [...new Set(st.rvPlan.flatMap(p => p.questions.map(q => String(q.target))))].sort((a, b) => a - b);
-  st.rvKs = ks;
-  rvScreen(`<h2>${T.rv.extra ? "Extra practice" : "Today's review"}: ${T.rv.N} questions</h2>` +
-    `<p>Before you start: how do you feel about each target in today's review?</p>` +
-    ks.map(k => `<div class="rate" data-k="${k}"><b>Target ${k} · ${TARGETS[k]}</b>${TARGET_SAY[k] ? `<div class="rateSay">${TARGET_SAY[k]}</div>` : ""}<div class="rateBtns">` +
-      [1, 2, 3, 4].map(r => `<button data-r="${r}"><b>${RUBRIC[r]}</b>${RATE_SAY[r]}</button>`).join("") + `</div></div>`).join("") +
-    `<button class="go" id="rvGo" disabled>Start →</button>`);
-  $("rvBody").querySelectorAll(".rate").forEach(row => row.querySelectorAll("button").forEach(b => b.onclick = () => {
-    st.rvRated[row.dataset.k] = +b.dataset.r;
-    row.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
-    $("rvGo").disabled = !ks.every(k => st.rvRated[k]);
-  }));
-  $("rvGo").onclick = () => {
-    T.sr = T.sr || {};
-    ks.forEach(k => { const a = T.sr[k] || (T.sr[k] = []); a.push({ d: day, r: st.rvRated[k] }); if (a.length > 10) T.sr[k] = a.slice(-10); });
-    T.rv.rated = 1; putT(); dirty = true; syncSoon();
-    rvPicture();
-  };
+  // Self-rating before the review (Adam, 2026-12-02, built 12-05): one target per screen, with its picture, at most RATE_MAX of
+  // the targets in today's review, the ones rated least recently (never rated first, then the oldest, then by number).
+  const inReview = [...new Set(st.rvPlan.flatMap(p => p.questions.map(q => String(q.target))))];
+  st.rvKs = toRate(inReview); st.rvRated = {};
+  if (!st.rvKs.length) return saveRatings();
+  rateScreen(0);
+}
+const RATE_MAX = 3;
+function toRate(ks) {
+  const last = k => { const a = (T.sr || {})[k] || []; return a.length ? a[a.length - 1].d : -1; };
+  return ks.slice().sort((a, b) => last(a) - last(b) || a - b).slice(0, RATE_MAX);
+}
+function rateScreen(i) {
+  const ks = st.rvKs, k = ks[i], end = i === ks.length - 1;
+  rvScreen(`<p class="rateCount">${T.rv.extra ? "Extra practice" : "Today's review"}: before you start, ${i + 1} of ${ks.length}</p>` +
+    `<h2>How do you feel about Target ${k}?</h2>` +
+    `<div class="rate" data-k="${k}"><div class="ratePic">${targetPic(k)}</div><b>Target ${k} · ${TARGETS[k]}</b>` +
+    (TARGET_SAY[k] ? `<div class="rateSay">${TARGET_SAY[k]}</div>` : "") + `<div class="rateBtns">` +
+    [1, 2, 3, 4].map(r => `<button data-r="${r}"${st.rvRated[k] === r ? ` class="sel"` : ""}><b>${RUBRIC[r]}</b>${RATE_SAY[r]}</button>`).join("") + `</div></div>` +
+    `<button class="go" id="rvGo"${st.rvRated[k] ? "" : " disabled"}>${end ? "Start the review →" : "Next →"}</button>`);
+  $("rvBody").querySelectorAll(".rateBtns button").forEach(b => b.onclick = () => {
+    st.rvRated[k] = +b.dataset.r;
+    $("rvBody").querySelectorAll(".rateBtns button").forEach(x => x.classList.toggle("sel", x === b));
+    $("rvGo").disabled = false;
+  });
+  $("rvGo").onclick = () => end ? saveRatings() : rateScreen(i + 1);
+}
+function saveRatings() {
+  const day = today(); T.sr = T.sr || {};
+  st.rvKs.forEach(k => { const a = T.sr[k] || (T.sr[k] = []); a.push({ d: day, r: st.rvRated[k] }); if (a.length > 10) T.sr[k] = a.slice(-10); });
+  T.rv.rated = 1; putT(); dirty = true; syncSoon();
+  rvPicture();
 }
 function rvPicture() {   // show the next planned picture
   endTour(); rvScreenOff();
@@ -3841,6 +3979,10 @@ if (live(p0)) st.tab = p0;
 function startPage() {   // Home; ?tab=N opens the lesson with id N - 1 (if it's open); ?clean=1 or ?seed=N shows one picture on its own (paper pages)
   const seed = parseInt(params.get("seed"), 10) || undefined;
   if (params.get("clean") || seed) { st.lesson = null; showView("lesson"); newPicture(seed); return; }
+  if (params.get("pics")) {   // ?pics=1: every target's picture on one page, to check them (2026-12-05)
+    document.body.innerHTML = `<div id="pics">${Object.keys(TPIC_DRAW).map(k => `<figure><figcaption>Target ${k} · ${P3_TARGETS[k]}</figcaption>${targetPic(k)}</figure>`).join("")}</div>`;
+    return;
+  }
   if (live(p0) && canOpen(p0)) return startLesson(p0);
   if (params.get("go") === "review" && T.intro && metTabs().length && reviewOpen(T.met, KEY)) return startReview();   // the vocab page's "Daily review" button
   const goL1 = store.get("go-lesson1", 0);   // the vocab page's "Go to Lesson 1" button leaves the time it was clicked (2026-12-01)

@@ -295,6 +295,10 @@
   #hw button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 3px solid var(--teal);
                background: var(--teal); color: #fff; cursor: pointer; }
   #hw .star { color: #8a6d00; font-weight: 600; }
+  #hw .today { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0 4px; font-size: 18px; }   /* what to do today, in order (2026-12-10) */
+  #hw .today .it { background: #fff; border: 2px solid #c9b46a; border-radius: 10px; padding: 2px 10px; }
+  #hw .today .it.next { border-color: var(--teal); font-weight: 700; } #hw .today .it.ok { background: #e7f5ec; border-color: #1e8449; color: #1e6b34; }
+  #hw .cxDue { font-size: 16px; color: #5a4a00; margin: 2px 0 4px; }
   /* two homework tracks (Adam, 2026-11-29): practice questions and vocab words, each with its own days and goal */
   #hw .hwRow { padding: 6px 0; } #hw .hwRow + .hwRow { border-top: 2px dashed #e3cf86; margin-top: 4px; }
   #hw h3 { font-size: 17px; margin: 0; }
@@ -2197,8 +2201,8 @@ function stepLive(i, d) { for (i += d; i >= 0 && i < TABS.length; i += d) if (li
 const lessonDone = (met, i) => !!(met && live(i) && met[idAt(i)]);
 // Open: the first lesson, the one after a finished lesson (skipping coming-soon ones), and any lesson already finished,
 // started (ls) or open at an earlier save (op: lesson ids), so adding a lesson never locks a student out (2026-11-30).
-let LPX = null;   // the student's marked lab practical (corrections); declared here because lessonOpen checks it (cxHolds)
-const lessonOpen = (met, i, key, ls, op) => live(i) && (!!key || !cxHolds(i)) && (!!key || stepLive(i, -1) === null || lessonDone(met, stepLive(i, -1)) ||
+let LPX = null;   // the student's marked lab practical (corrections)
+const lessonOpen = (met, i, key, ls, op) => live(i) && (!!key || stepLive(i, -1) === null || lessonDone(met, stepLive(i, -1)) ||
   lessonDone(met, i) || !!(ls && ls[idAt(i)]) || (Array.isArray(op) && op.includes(idAt(i))));
 const openIds = (met, ls, op) => [...new Set((Array.isArray(op) ? op : []).concat(TABS.filter((t, i) => lessonOpen(met, i, false, ls, op)).map(t => t.id)))];
 const metPlaces = met => TABS.map((t, i) => i).filter(i => lessonDone(met, i));
@@ -3117,9 +3121,7 @@ function todayRv() { const d = today(); return T.rv && T.rv.d === d ? T.rv : nul
 // Lessons due by now come first, even before vocab: "everyone should have worked through all 7 published 1-8."
 const DUE_THROUGH = 9;   // the live lessons numbered 1 to this are due; bump it when more lessons are due (9 since 2026-12-07: Lesson 9 is homework)
 const PP_BIG_UNTIL = Math.floor(Date.UTC(2026, 11, 9) / 86400000);   // the real practical is 12/7-12/8; from 12/9 the practice practical card is small
-// Before the student's class starts, corrections are locked, so Lesson 9 (held behind them) isn't due yet: otherwise a student done
-// with Lessons 1-8 had nothing they could open (Lesson 9 held, the review and vocab locked behind it). Adam, 2026-12-09 21:28.
-const dueLessons = () => TABS.map((t, i) => i).filter(i => live(i) && i < DUE_THROUGH && !(idAt(i) === 8 && cxLocked()));
+const dueLessons = () => TABS.map((t, i) => i).filter(i => live(i) && i < DUE_THROUGH);
 function hwState() {
   const day = today(), due = dueLessons(), left = due.filter(i => !lessonDone(T.met, i));
   const vDays = vocabDays(VS), vToday = vDays.includes(day), vOk = !!(ONLINE && CTX.url);
@@ -3149,21 +3151,35 @@ function drawHomework() {
   const box = $("hw"); if (!HW_ON) { box.hidden = true; return; }
   const s = hwState(), goal = reviewGoal(T.t, metTabs(), s.day);
   box.innerHTML = `<h2>${s.allDone ? "Homework today: done ✓" : "Homework today"}</h2>` +
-    `<table class="hwT"><thead><tr><th></th><th></th><th>This week</th><th></th></tr></thead><tbody>` +
+    todayHTML(s) + `<table class="hwT"><thead><tr><th></th><th></th><th>This week</th><th></th></tr></thead><tbody>` +
     (s.left.length ? lessonRowHTML(s) : "") + vocabRowHTML(s) + reviewRowHTML(s, goal) + `</tbody></table>` +
     (s.rOpen && goal === RV_GOAL_LO ? `<div class="star">⭐ Daily review: only ${RV_GOAL_LO} days this week. You earned it.</div>` : "");
   box.hidden = false;
   if ($("hwGo")) $("hwGo").onclick = startReview;
   if ($("hwLesson")) $("hwLesson").onclick = () => lessonFromHome(s.lesson);
-  if ($("hwCx")) $("hwCx").onclick = cxGoNext;
+}
+// Adam, 2026-12-10: "a clear, concise addition to the hw box ... to show the students what they are expected to do today, not just
+// the weekly checkboxes". Today's steps in the order the page makes them do them (hwState), ✓ when done; then the corrections, due 12/17.
+const CX_DUE = "Thu 12/17";   // Adam, 2026-12-10 (U3L10 First Five: "Corrections due Thursday 12/17")
+function todayHTML(s) {
+  const L = s.left.map(i => i + 1), it = [];
+  const fin = s.due.filter(i => T.met && T.met[idAt(i)] === s.day).map(i => i + 1);   // finished today: stays on the list with a ✓
+  const say = a => a.length === 1 ? `Lesson ${a[0]}` : `Lessons ${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+  if (L.length) it.push(["lesson", say(L), false]); else if (fin.length) it.push(["lesson", say(fin), true]);
+  if (s.vOk) it.push(["vocab", "Vocab words", s.vToday]);
+  if (s.rOpen || REVIEW_AFTER - 1 <= Math.max(-1, ...s.due)) it.push(["review", "Daily review", s.rToday]);
+  if (s.next === "vocab" && s.left.length) { const v = it.findIndex(x => x[0] === "vocab"); if (v > 0) it.unshift(...it.splice(v, 1)); }   // never done any vocab: the page sends them there first (vocabFirst)
+  const row = it.map(([k, t, ok], n) => `<span class="it${ok ? " ok" : s.next === k ? " next" : ""}">${ok ? "✓" : n + 1 + "."} ${t}</span>`).join(" → ");
+  let cx = "";
+  if (LPX && LPX.locked) cx = `🛠 Lab practical corrections: open in class (${escH(LPX.label || "")}), due ${CX_DUE}.`;
+  else if (LPX && LPX.of) { const ts = cxTargets(), d = ts.filter(t => t.done).length;
+    if (d < ts.length) cx = `🛠 Lab practical corrections: ${d} of ${ts.length} targets done, due ${CX_DUE}.`; }
+  return (it.length ? `<div class="today"><b>Today:</b> ${row}</div>` : "") + (cx ? `<div class="cxDue">${cx}</div>` : "");
 }
 const marks = (n, of) => `<span class="marks" role="img" aria-label="${n} of ${of} days">${Array.from({ length: of }, (_, i) => `<i class="${i < n ? "on" : ""}">${i < n ? "✓" : ""}</i>`).join("")}</span>`;
 const hwRow = (key, s, name, status, mk, btn) => `<tr class="${s.next === key ? "next" : ""}"><td class="name">${name}</td><td>${status}</td><td class="mk">${mk}</td><td class="b">${btn}</td></tr>`;
 function lessonRowHTML(s) {   // only while a due lesson isn't done
   const i = s.lesson, run = runs()[idAt(i)] || null;
-  if (s.next === "lesson" && !canOpen(i) && cxHolds(i))   // only Lesson 9 left, and it waits for the corrections
-    return hwRow("lesson", s, "Lessons", `<b>Lesson ${i + 1}:</b> ${TABS[i].label} · opens when your lab practical corrections are done`, "",
-      cxLocked() ? `<span class="lock">🔒 Corrections open in class (${escH(LPX.label || "")})</span>` : `<button id="hwCx">Corrections →</button>`);
   return hwRow("lesson", s, "Lessons", `<b>Lesson ${i + 1}:</b> ${TABS[i].label} · ${s.left.length} left`, "",
     s.next === "lesson" ? `<button id="hwLesson">${run ? "Keep going →" : "Start →"}</button>`
       : `<span class="lock">🔒 After your ${s.next === "vocab" ? "first vocab practice" : "first daily review"}</span>`);
@@ -3536,15 +3552,11 @@ function cxScore() {   // in points: the marked score, and now (with corrections
   const of = Number(LPX.of) || 0, base = Number(LPX.score) || 0;
   return { of, base, now: base + [4, 5, 8, 9].reduce((m, k) => { const t = cxTargetScore(k); return m + t.now - t.base; }, 0) };
 }
-// Adam, 2026-12-09 14:18: "I think we lock lesson 9 behind completing corrections, even if a student is above an 80% for a target
-// (unless they aced it)." Lesson 9 (id 8) stays shut while any target with a missed question isn't corrected; ?key=1 still opens it.
-// No marked practical (LPX empty, e.g. absent) = no lock. Corrections themselves are never locked (Adam, 14:05).
+// Adam, 2026-12-10 06:41: "Corrections should be separate." Lesson 9 no longer waits for the corrections (the 2026-12-09 14:18 hold
+// is undone), and the corrections never wait on lessons (Adam, 2026-12-09 14:05).
 // Adam, 2026-12-09 20:45: corrections and scores open when the student's class starts, then stay open. Before that the Sheet sends
-// only { locked, opens, label } (Code.gs cxOpens_): no score, no questions. Lesson 9 is held then too (corrections are still to come).
-function cxLocked() { return !!(LPX && LPX.locked); }   // a function, not a const: the self-test reaches cxLeft before this line runs
-function cxLeft() { return cxLocked() || (!!(LPX && LPX.of) && cxTargets().some(t => !t.done)); }
-function cxHolds(i) { return idAt(i) === 8 && cxLeft(); }
-function cxGoNext() { if (cxLocked()) return goHome(); const ts = cxTargets().filter(t => !t.done), sv = T.cxp || {}; if (ts.length) startCx((ts.find(t => sv[t.k]) || ts[0]).k); }
+// only { locked, opens, label } (Code.gs cxOpens_): no score, no questions.
+function cxLocked() { return !!(LPX && LPX.locked); }
 const cxPct = (x, of) => of ? Math.round(100 * x / of) : 0;
 function cxTargets() {   // the targets with a missed question: [{ k, qs, of, miss, tier, done }]
   const qs = (LPX && LPX.qs) || [], done = T.cx || {};
@@ -3575,15 +3587,15 @@ function drawCxCard() {
   const ts = cxTargets(), left = ts.filter(t => !t.done), sv = T.cxp || {};
   box.hidden = false;
   // No score, points or 80% cap on the page (Adam, 2026-12-08): shown per question, students stop at the cap.
-  // Corrections are everyone's classwork; what isn't finished in class is homework; finishing them leads on to Lesson 9.
+  // Corrections are everyone's classwork; what isn't finished in class is homework; finishing them is its own thing (no lesson waits on them).
   // But students do see how they did (Adam, 2026-12-08 12:30: "we lost telling the students their initial results entirely,
   // which does need to happen"): each target's right-out-of, and each missed question with what they wrote.
   // Adam, 2026-12-09 14:05: "Students need to see their overall score and the score on each target, but it should start hidden and
   // they have to click to show it." -> the total (and, once corrections raise it, the score now) and each target's right-out-of sit
   // behind "Show my scores", hidden again each time the page opens. No lock: corrections never wait on lessons (same message).
-  const say = !ts.length ? "You got every question right. Nothing to correct! Go on to Lesson 9."
-    : !left.length ? "You've corrected every question you missed. Lesson 9 is open."
-    : "Today's classwork: correct the questions you missed, one target at a time. Whatever you don't finish in class is homework. <b>Lesson 9 opens when they're all done.</b> Each target can go up to 80%.";
+  const say = !ts.length ? "You got every question right. Nothing to correct!"
+    : !left.length ? "You've corrected every question you missed."
+    : "Today's classwork: correct the questions you missed, one target at a time. Whatever you don't finish in class is homework. Each target can go up to 80%.";
   const half = v => v % 1 ? (Math.floor(v) || "") + "½" : String(v);
   const rows = [4, 5, 8, 9].map(k => {
     const t = ts.find(x => x.k === k), sc = cxTargetScore(k), of = sc.of, right = sc.base;
@@ -3834,7 +3846,7 @@ function cxDone() {
     return `<li><b>Q${n}</b> (Station ${LP_QS[n][0]}): ${escH(LP_QS[n][3])} The answer was <b>${escH(lpSay(n, x.key))}</b>. You wrote ${escH(lpSay(n, x.said))}.</li>`; }).join("");
   rvScreen(`<h2>Target ${c.k} · ${TARGETS[c.k]}: corrected ✓</h2><p>${c.need} in a row right. You corrected:</p><ul>${fixed}</ul>` +
     (next ? `<p>${ts.length - ts.filter(t => !t.done).length} of ${ts.length} targets corrected.</p><button class="go" id="cxMore">Next: Target ${next.k} →</button> `
-      : `<p><b>You've corrected every question you missed.</b> Go on to Lesson 9.</p>`) +
+      : `<p><b>You've corrected every question you missed.</b></p>`) +
     `<button class="go alt" id="cxHome">🏠 Home</button>`);
   if ($("cxMore")) $("cxMore").onclick = () => startCx(next.k);
   $("cxHome").onclick = goHome;
@@ -3880,7 +3892,7 @@ function drawLessons() {
   $("lessons").innerHTML = TABS.map((t, i) => {
     if (t.soon) return `<div class="lesson locked"><div><b>Lesson ${i + 1}</b> ${t.label}<small>Target ${t.soon}</small></div><span class="lstate">Coming soon</span></div>`;
     const done = lessonDone(T.met, i), open = canOpen(i), run = runs()[idAt(i)] || null;
-    const state = run ? `In progress: ${run.tour ? `picture ${run.pics + 1} of ${LESSON_PICS}` : "tutorial"}` : done ? "✓ Done" : open && i >= REVIEW_AFTER && reviewIsNext(T.met, T.rd, KEY) ? "After your first daily review" : open ? "▶ Up next" : cxHolds(i) && lessonDone(T.met, stepLive(i, -1)) ? "🔒 Finish your lab practical corrections first" : `🔒 Finish Lesson ${stepLive(i, -1) + 1} first`;
+    const state = run ? `In progress: ${run.tour ? `picture ${run.pics + 1} of ${LESSON_PICS}` : "tutorial"}` : done ? "✓ Done" : open && i >= REVIEW_AFTER && reviewIsNext(T.met, T.rd, KEY) ? "After your first daily review" : open ? "▶ Up next" : `🔒 Finish Lesson ${stepLive(i, -1) + 1} first`;
     const label = run ? "Keep going →" : done ? "Redo" : "Start →";
     return `<div class="lesson ${run || (open && !done) ? "open" : done ? "done" : "locked"}"><div><b>Lesson ${i + 1}</b> ${t.label}` +
       `<small>Target${tt[i].length > 1 ? "s" : ""} ${tt[i].slice().sort((a, b) => a - b).join(", ")} · ${t.st}</small></div><span class="lstate">${state}</span>` +
@@ -3923,24 +3935,20 @@ function lessonPictureDone() {   // the last question of a lesson picture was an
   const todo = first ? TABS.findIndex((t, j) => j > i && canOpen(j) && !lessonDone(T.met, j)) : -1, go = todo >= 0 ? todo : nxt; drawTargets(); drawHomework();
   drawWhere(); const rvOk = reviewOpen(T.met, KEY); $("navReview").disabled = !rvOk; $("navReview").title = rvOk ? "" : `Opens after Lesson ${REVIEW_AFTER}`; drawLocks();
   // 2026-12-09 (found by test): with Lesson 9 due, finishing Lesson 8 unlocks the review on paper, but a student still behind on
-  // lessons can't open it (lockedOut), so the screen doesn't offer it: the corrections (Lesson 9 held) or Lesson 9 come first.
+  // lessons can't open it (lockedOut), so the screen doesn't offer it: Lesson 9 comes first.
   const rvLock = lockedOut("review");
   const push = !rvLock && reviewIsNext(T.met, T.rd, KEY) && (go == null || go >= REVIEW_AFTER);   // the first daily review is the next thing to do
-  const held = go != null && !canOpen(go) && cxHolds(go);   // Lesson 9 waits for the corrections
   rvScreen(`<h2>Lesson ${i + 1} done! ✓</h2>` +
-    (held ? `<p>🔒 <b>Lesson ${go + 1}: ${TABS[go].label}</b> opens when your lab practical corrections are done.${cxLocked() ? ` Your corrections open in class (${escH(LPX.label || "")}).` : ""}</p>` : "") +
-    (!push && !held && first && nxt != null && !had ? `<p>🔓 <b>Lesson ${nxt + 1}: ${TABS[nxt].label}</b> is unlocked.</p>` : "") +
+    (!push && first && nxt != null && !had ? `<p>🔓 <b>Lesson ${nxt + 1}: ${TABS[nxt].label}</b> is unlocked.</p>` : "") +
     (first && i === REVIEW_AFTER - 1 && rvLock ? `<p>Your daily review opens when your lessons are done.</p>`
       : first && i === REVIEW_AFTER - 1 ? `<p>🔓 <b>Your daily review is unlocked!</b> It mixes questions from every lesson you've finished. Do it now. The other lessons come after it.</p>`
       : push ? `<p><b>Next: your first daily review.</b> The other lessons come after it.</p>`
       : `<p>${!first ? "Nice work. These answers count toward your targets." : !reviewOpen(T.met, KEY) ? `Your daily review opens after Lesson ${REVIEW_AFTER}.` : "These questions are now part of your daily review."}</p>`) +
     (push || (i === REVIEW_AFTER - 1 && reviewOpen(T.met, KEY) && !rvLock) ? `<button class="go" id="lsReview">${(T.rd || []).length ? "Start today's review →" : "Start your first daily review →"}</button> ` : "") +
-    (held && !push && !cxLocked() ? `<button class="go" id="lsCx">Next: your corrections →</button> ` : "") +
-    (go != null && !push && !held ? `<button class="go" id="lsNext"${i === REVIEW_AFTER - 1 ? ' style="background:#fff;color:var(--teal)"' : ""}>Next: Lesson ${go + 1} →</button> ` : "") +
+    (go != null && !push ? `<button class="go" id="lsNext"${i === REVIEW_AFTER - 1 ? ' style="background:#fff;color:var(--teal)"' : ""}>Next: Lesson ${go + 1} →</button> ` : "") +
     `<button class="go" id="lsMore" style="background:#fff;color:var(--teal)">More practice</button> ` +
     `<button class="go" id="lsHome" style="background:#fff;color:var(--teal)">🏠 Home</button>`);
   if ($("lsNext")) $("lsNext").onclick = () => startLesson(go);
-  if ($("lsCx")) $("lsCx").onclick = cxGoNext;
   if ($("lsReview")) $("lsReview").onclick = startReview;
   $("lsMore").onclick = () => startLesson(i, true); if (lockedOut("lesson", i, true)) $("lsMore").hidden = true;
   $("lsHome").onclick = goHome;
@@ -5622,16 +5630,21 @@ function rtPicStart(pic, tab, title, land) {   // a reteach picture with no ques
   st.tab = p.tab; st.prob = p; st.qi = 0; setupPicture(); drawWhere();
   $("qtext").innerHTML = ""; $("choices").innerHTML = ""; $("feedback").innerHTML = ""; $("next").hidden = true; $("check").hidden = true; $("sky").innerHTML = "";
 }
+// In the U3L10 slides (a frame, ?teach=1), Done on a last step and Back on a first step go to the next / previous slide, not Home
+// (Adam, 2026-12-10: "when I click done on the end of the last step on a slide, it should bring me to the next slide").
+const toSlides = d => { try { window.parent.postMessage({ clicker: d }, "*"); } catch (er) {} };
+const teachDone = () => IN_FRAME && TEACH ? toSlides("next") : goHome();
 function freeStart() {
   rtSolo("free"); rtPicStart(RT_LAT, 4, "Explore: Earth and the sky", true);
-  startTour({ steps: [rtFreeStep()], head: "Explore", next: "Done ✓", done: goHome, end: true });
+  startTour({ steps: [rtFreeStep()], head: "Explore", next: "Done ✓", done: teachDone, end: true });
 }
-function teachRt(k, r, full) {   // ?teach=1: one part of a target's reteach, every step open; parts run on one after another
-  const parts = CX_RETEACH[k] || [], P = parts[r]; if (!P) return goHome();
+function teachRt(k, r, full, only) {   // ?teach=1: one part of a target's reteach, every step open; parts run on one after another
+  // only (?only=1): this part alone, so the U3L10 slides can put free mode between part 1 and part 2 (Adam, 2026-12-10)
+  const parts = CX_RETEACH[k] || [], P = parts[r]; if (!P) return teachDone();
   rtSolo("rt"); st.free.k = k; rtPicStart(P.pic, P.tab, P.title, P.land);
-  const runs = j => full || parts[j].teach !== false, more = r + 1 < parts.length && runs(r + 1), of = full ? parts.length : parts.filter((Q, j) => runs(j)).length;   // teach: false = left out of the teacher run
+  const runs = j => full || parts[j].teach !== false, more = !only && r + 1 < parts.length && runs(r + 1), of = full ? parts.length : parts.filter((Q, j) => runs(j)).length;   // teach: false = left out of the teacher run
   startTour({ steps: P.teach && !full ? P.teach() : P.teachShort && !full ? P.teachShort() : P.steps(), head: `Reteach: ${P.title} (part ${r + 1} of ${Math.max(of, r + 1)})`, next: more ? "Next part →" : "Done ✓", end: !more,
-    done: () => more ? teachRt(k, r + 1, full) : goHome() });
+    done: () => more ? teachRt(k, r + 1, full) : teachDone() });
 }
 function drawFreeCard() {
   $("freeCard").innerHTML = `<div class="hwTop"><h3>🌍 Explore: Earth and the sky</h3><button id="freeGo">Open →</button></div>` +
@@ -5689,7 +5702,7 @@ function tourStep() {
     A.querySelectorAll(".dchip").forEach(ch => dragChip(ch, $("tourSlot"), v => tourTyped(v)));
     document.body.classList.remove("rtwatch"); rtWatchSync();
   }
-  $("tourBack").disabled = tour.i === 0;
+  $("tourBack").disabled = tour.i === 0 && !(IN_FRAME && TEACH);
   $("tourNext").textContent = S.last ? (tour.cx ? tour.cx.next : "Start the questions →") : "Next →";
   $("tourNext").disabled = !tour.ok && !TEACH;   // ?teach=1: every step open
   rvNoteSync(); render(); rtZoomBtn();
@@ -5791,7 +5804,7 @@ function tourPaint(svg) {   // runs after every redraw: dim all but the spotligh
 }
 $("tourBtn").onclick = () => startTour();   // not startTour itself: the click event would be taken for a reteach part (12/8 bug, found 12/9)
 $("tourSkip").onclick = () => { lessonTourDone(); endTour(!!st.prob.heat && !st.done); };   // Sunlight adds heat: its explorer could show an open question's answer, so a new picture
-$("tourBack").onclick = () => { if (tour.i > 0) { tour.i--; tourStep(); } };
+$("tourBack").onclick = () => { if (tour.i > 0) { tour.i--; tourStep(); } else if (IN_FRAME && TEACH) toSlides("back"); };   // the first step in the slides: the previous slide
 // A slide clicker works here as in the lesson files (Adam, 2026-12-08: "I thought a slide clicker was supposed to work with these htmls?"):
 // PageDown / → / Space = Next, PageUp / ← = Back. In a text box only PageDown/PageUp count (arrows and Space are for typing).
 // A step that still needs an answer doesn't move on: the clicker says so, or plays the day on a Play step.
@@ -5926,7 +5939,9 @@ function startPage() {   // Home; ?tab=N opens the lesson with id N - 1 (if it's
   }
   if (params.get("go") === "free") return freeStart();   // free mode (the U3L10 lesson file opens it in a frame with ?teach=1)
   const goRt = TEACH && /^rt([4589])(full)?(\.\d)?$/.exec(params.get("go") || "");   // ?teach=1&go=rt4 (or rt4.2 = part 2; rt4full = the students' full version, every step open; rt5 / rt8 / rt9 = those targets')
-  if (goRt) return teachRt(+goRt[1], goRt[3] ? +goRt[3].slice(1) - 1 : 0, !!goRt[2] || goRt[1] !== "4");
+  if (goRt) { teachRt(+goRt[1], goRt[3] ? +goRt[3].slice(1) - 1 : 0, !!goRt[2] || goRt[1] !== "4", !!params.get("only"));
+    if (params.get("at") === "end" && tour) { tour.i = tour.steps.length - 1; tourStep(); }   // the slides came back to it: its last step
+    return; }
   if (live(p0) && canOpen(p0)) return startLesson(p0);
   if (params.get("go") === "review" && T.intro && metTabs().length && reviewOpen(T.met, KEY)) return startReview();   // the vocab page's "Daily review" button
   const goL1 = store.get("go-lesson1", 0);   // the vocab page's "Go to Lesson 1" button leaves the time it was clicked (2026-12-01)

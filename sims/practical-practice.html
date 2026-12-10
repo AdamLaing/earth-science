@@ -3117,7 +3117,9 @@ function todayRv() { const d = today(); return T.rv && T.rv.d === d ? T.rv : nul
 // Lessons due by now come first, even before vocab: "everyone should have worked through all 7 published 1-8."
 const DUE_THROUGH = 9;   // the live lessons numbered 1 to this are due; bump it when more lessons are due (9 since 2026-12-07: Lesson 9 is homework)
 const PP_BIG_UNTIL = Math.floor(Date.UTC(2026, 11, 9) / 86400000);   // the real practical is 12/7-12/8; from 12/9 the practice practical card is small
-const dueLessons = () => TABS.map((t, i) => i).filter(i => live(i) && i < DUE_THROUGH);
+// Before the student's class starts, corrections are locked, so Lesson 9 (held behind them) isn't due yet: otherwise a student done
+// with Lessons 1-8 had nothing they could open (Lesson 9 held, the review and vocab locked behind it). Adam, 2026-12-09 21:28.
+const dueLessons = () => TABS.map((t, i) => i).filter(i => live(i) && i < DUE_THROUGH && !(idAt(i) === 8 && cxLocked()));
 function hwState() {
   const day = today(), due = dueLessons(), left = due.filter(i => !lessonDone(T.met, i));
   const vDays = vocabDays(VS), vToday = vDays.includes(day), vOk = !!(ONLINE && CTX.url);

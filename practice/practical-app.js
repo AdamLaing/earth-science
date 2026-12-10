@@ -2992,11 +2992,15 @@ function lpSay(n, v) {   // a key or a marked answer, in the answer sheet's word
 // Adam, 2026-12-09 14:18: "There should be a percent for each target, and we'll allow each target to be corrected up to an 80%."
 // So the cap is per target (was 80% of the whole practical): a target's score with corrections never goes past 80% of that target
 // (rounded down to a half point) and never below its marked score. The whole practical = its marked score + what each target gains.
-const cxCapOf = of => Math.floor(CX_CAP * of * 2) / 2;
+// 2026-12-10 (Adam: "each target ... up to 80%", graded by target): exactly 80% of the target (rounding down to a half point kept every
+// target under 80%: T4 77, T5 78, T8 79, T9 75). Same rule in Code.gs cxByTarget_.
+const cxCapOf = of => CX_CAP * of;
 function cxTargetScore(k) {   // { of, base, now } for target k, in points
   const of = LP_TARGET.filter(t => t === k).length, done = T.cx || {}, mine = ((LPX && LPX.qs) || []).filter(x => LP_TARGET[x.n - 1] === k);
-  const base = of - mine.reduce((m, x) => m + 1 - (Number(x.pts) || 0), 0), back = mine.filter(x => done[x.n]).reduce((m, x) => m + 1 - (Number(x.pts) || 0), 0);
-  return { of, base, now: Math.max(base, Math.min(cxCapOf(of), base + back)) };
+  // Adam, 2026-12-10 12:39: "either get the corrections points for hitting the streak, or they don't": all or nothing per target
+  // (hitting the streak marks every missed question in it). Same rule in Code.gs cxByTarget_.
+  const base = of - mine.reduce((m, x) => m + 1 - (Number(x.pts) || 0), 0), hit = mine.length > 0 && mine.every(x => done[x.n]);
+  return { of, base, now: hit ? Math.max(base, cxCapOf(of)) : base };
 }
 function cxScore() {   // in points: the marked score, and now (with corrections: each target capped at 80% of itself)
   const of = Number(LPX.of) || 0, base = Number(LPX.score) || 0;
@@ -3046,7 +3050,7 @@ function drawCxCard() {
   const say = !ts.length ? "You got every question right. Nothing to correct!"
     : !left.length ? "You've corrected every question you missed."
     : "Today's classwork: correct the questions you missed, one target at a time. Whatever you don't finish in class is homework. Each target can go up to 80%.";
-  const half = v => v % 1 ? (Math.floor(v) || "") + "½" : String(v);
+  const half = v => v % 1 === 0.5 ? (Math.floor(v) || "") + "½" : String(Math.round(v * 10) / 10);   // 8.8 (an 80% cap) shows as 8.8, not 8½
   const rows = [4, 5, 8, 9].map(k => {
     const t = ts.find(x => x.k === k), sc = cxTargetScore(k), of = sc.of, right = sc.base;
     const mine = t ? `<details class="cxmine"><summary>${t.qs.map(x => `Q${x.n}`).join(", ")}: what you wrote</summary><ul>${t.qs.map(x => { const Q = LP_QS[x.n];

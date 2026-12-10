@@ -3896,7 +3896,7 @@ function drawLessons() {
   $("lessons").innerHTML = TABS.map((t, i) => {
     if (t.soon) return `<div class="lesson locked"><div><b>Lesson ${i + 1}</b> ${t.label}<small>Target ${t.soon}</small></div><span class="lstate">Coming soon</span></div>`;
     const done = lessonDone(T.met, i), open = canOpen(i), run = runs()[idAt(i)] || null;
-    const state = run ? `In progress: ${run.tour ? `picture ${run.pics + 1} of ${LESSON_PICS}` : "tutorial"}` : done ? "✓ Done" : open && i >= REVIEW_AFTER && reviewIsNext(T.met, T.rd, KEY) ? "After your first daily review" : open ? "▶ Up next" : `🔒 Finish Lesson ${stepLive(i, -1) + 1} first`;
+    const state = run ? `In progress: ${run.tour ? `picture ${run.pics + 1} of ${LESSON_PICS}` : "tutorial"}` : done ? "✓ Done" : open && i >= REVIEW_AFTER && reviewIsNext(T.met, T.rd, KEY) && !lockedOut("review") ? "After your first daily review" : open ? "▶ Up next" : `🔒 Finish Lesson ${stepLive(i, -1) + 1} first`;
     const label = run ? "Keep going →" : done ? "Redo" : "Start →";
     return `<div class="lesson ${run || (open && !done) ? "open" : done ? "done" : "locked"}"><div><b>Lesson ${i + 1}</b> ${t.label}` +
       `<small>Target${tt[i].length > 1 ? "s" : ""} ${tt[i].slice().sort((a, b) => a - b).join(", ")} · ${t.st}</small></div><span class="lstate">${state}</span>` +
@@ -3906,7 +3906,8 @@ function drawLessons() {
     if (lockedOut("lesson", +b.dataset.l)) { b.disabled = true; b.textContent = "🔒"; b.title = "Finish your lessons first"; } });
 }
 function lessonFromHome(i) {   // a new lesson past the review's: point to the first review, but don't lock the lesson
-  if (i < REVIEW_AFTER || !reviewIsNext(T.met, T.rd, KEY) || runs()[idAt(i)] || lessonDone(T.met, i)) return startLesson(i);
+  // 2026-12-10 (Adam: a loop): a student behind on due lessons can't open the review (lockedOut), so don't send them there.
+  if (i < REVIEW_AFTER || !reviewIsNext(T.met, T.rd, KEY) || lockedOut("review") || runs()[idAt(i)] || lessonDone(T.met, i)) return startLesson(i);
   st.review = false; st.lesson = null; st.drill = null; st.cx = null; showView("lesson");   // Home hides the panel this screen uses
   rvScreen(`<h2>Do your daily review first</h2><p>Your daily review is open. Do it now, then come back for Lesson ${i + 1}.</p>` +
     `<button class="go" id="rfReview">Start your first daily review →</button> ` +
@@ -3962,7 +3963,7 @@ let intro = null;
 function introNextStep() {   // the main thing to do next: the first open lesson not done, else the review
   const i = TABS.findIndex((t, j) => canOpen(j) && !lessonDone(T.met, j));
   if (i >= 0 && !lessonDone(T.met, REVIEW_AFTER - 1)) return { label: `Start Lesson ${i + 1} →`, go: () => startLesson(i) };
-  if (reviewOpen(T.met, KEY) && metTabs().length) return { label: "Start today's review →", go: startReview };
+  if (reviewOpen(T.met, KEY) && metTabs().length && !lockedOut("review")) return { label: "Start today's review →", go: startReview };   // 2026-12-10: not while behind on lessons
   if (i >= 0) return { label: `Start Lesson ${i + 1} →`, go: () => startLesson(i) };
   return { label: "Got it", go: () => {} };
 }

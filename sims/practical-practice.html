@@ -4970,7 +4970,9 @@ function rtTick(now) {
     else if (now >= z.t0) {
       if (!z.go) { z.go = true; const c = v.pic.pop && v.pic.cities.find(c => c.letter === v.pic.pop);   // the two cameras matched as the zoom starts
         if (c && z.to === 1 && k0 === 0) { const sk = rtSkyFrom(v.cur.cam, c);
-          if (sk.e < 8 || sk.e > RT_SKY_EMAX) { sk.e = Math.max(15, Math.min(RT_SKY_EMAX, sk.e)); rtPanTo(rtGlobeFrom(sk, c), true, 700); z.go = false; z.t0 = now + 300; }   // too near the globe's edge (or straight above): turn just enough first
+          if ((sk.e < 8 || sk.e > RT_SKY_EMAX) && !z.fixed) { sk.e = Math.max(15, Math.min(RT_SKY_EMAX - 5, sk.e)); rtPanTo(rtGlobeFrom(sk, c), true, 700); z.fixed = true; z.go = false; z.t0 = now + 300; }   // too near the globe's edge (or straight above): turn just enough first
+          // 2026-12-10 fix (students: "the zoom hangs; panning fixes it"): the turn aimed at exactly RT_SKY_EMAX and often landed at 50.00000000000001,
+          // so it turned again (a no-op under 0.5°) forever. Now it aims 5° inside and turns at most once, then zooms regardless.
           else { RT.sky = sk; RT.skyRot = -rtRollCap(rtRoll(v.cur.cam, c, sk)); } }   // the sky turned to match the globe (up to RT_ROLL_MAX)
         if (c && z.to === 0 && k0 === 1) { const g = rtGlobeFrom(RT.sky, c); v.cur = rescene(v.sc, g[0], g[1]); } }
       if (z.go) { const dk = dt / RT_ZOOM_MS; v.pic.zk = z.to > k0 ? Math.min(z.to, k0 + dk) : Math.max(z.to, k0 - dk); if (v.pic.zk === z.to) RT.zoom = null; } } }

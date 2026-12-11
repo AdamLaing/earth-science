@@ -409,7 +409,7 @@
     // CER 1 embed only, for now (Adam, 12/6 12:54 + 13:11 Q1; the standalone page's change is deferred): the Sun is large and
     // only a piece of it shows at the left edge, a sunlight arrow points at NYC while it's on the day side, NYC carries the
     // kit's local compass (N toward the North Pole), and the caption says rotate/rotation.
-    const EMB = !SR && new URLSearchParams(location.search).get("embed") === "1";
+    const EMB = !SR && new URLSearchParams(window.SIM_Q || location.search).get("embed") === "1";
     if (EMB) {
       // Round 5 (Adam, 12/7 07:10: "the shape of this sun doesn't make it clear why the light is all parallel"): no spikes
       // pointing every which way; the sunlight arrows start at the Sun and cross a "very far away" break (drawn below), since
@@ -689,7 +689,7 @@
   }
 
   // ---------- one clock, many panes ----------
-  const cfg = { sunRight: new URLSearchParams(location.search).get("sun") === "right" };
+  const cfg = { sunRight: new URLSearchParams(window.SIM_Q || location.search).get("sun") === "right" };
   let panes = [];
   function buildPanes() {
     ["paneRot", "paneSide", "paneGraph", "paneEnergy", "paneFlat", "pane3d"].forEach((id) => $(id).replaceChildren());
@@ -697,7 +697,7 @@
              makeEnergyPane($("paneEnergy")), makeFlatPane($("paneFlat")), make3DPane($("pane3d"), cfg)];
   }
   buildPanes();
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(window.SIM_Q || location.search);
   const has = (k) => params.has(k);
   let t = has("t") ? Math.min(24, Math.max(0, parseFloat(params.get("t")) || 0)) : 0;
   let playing = false, speed = 1.2, skipNight = false;

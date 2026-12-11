@@ -473,7 +473,11 @@ function classWindow() {
   return [(pn ? pn[0] : n - 3600000) - 600000, pn ? pn[1] : n + 3600000];   // a save outside a period: an hour either side
 }
 function noteOpen() { if (!GATE) return; (S.opens = S.opens || []).push(Date.now()); if (S.opens.length > 40) S.opens.splice(1, 1); }
+// Adam, 12/11 14:52 (after Orange P6): "that was a hot mess as soon as they started trying to do it on their own. Turn off the CER on
+// the website and we'll need to regroup." Off: a student sees a paused screen; nothing of theirs changes (no mode, no saves). Teacher unaffected.
+const CER_OFF = true;
 function autoMode() {   // decide once, when the class's night frame is first there
+  if (GATE && CER_OFF) return;
   fixNote();
   if (!GATE || S.mode || !clsReady()) return;
   const [a, b] = classWindow(); S.mode = (S.opens || []).some(t => t >= a && t <= b) ? "class" : "self";
@@ -504,7 +508,10 @@ function save() {
 }
 const clsKey = sec => "cer-class-" + String(sec).toLowerCase();
 const CLASS_FRAMES = ["night"], clsReady = () => CLASS_FRAMES.every(p => CLS[p]);
-function classGate() {   // Round 12: in class, each student rebuilds the class's Night frame (shown as their target), then builds Day
+function classGate() {   // Round 12 (does nothing while CER_OFF, for students)
+  if (GATE && CER_OFF) return;
+  classGateOn(); }
+function classGateOn() {   // Round 12: in class, each student rebuilds the class's Night frame (shown as their target), then builds Day
   if (!CLASSED() || !clsReady()) return;
   ["night", "day"].forEach(p => { const a = S.A[p];   // Round 10 copied the class's frames in as the student's own (Blue, 12/11 P1): undo that
     if ((a && a.cls) || (S.done[p] && !(a && a.boardDone))) { if (a && a.cls) delete S.A[p]; delete S.done[p]; } });
@@ -535,7 +542,7 @@ function loadCer(then) {
   google.script.run.withSuccessHandler(r => {
     r = r || {}; CLS = r.cls || {}; if (r.sections && r.sections.length) SECTIONS = r.sections;
     if (!TEACH) { SEC = r.section || ""; const mine = r.mine ? JSON.parse(r.mine) : null; if (mine && (mine.updated || 0) > (S.updated || 0)) { S = mine; store.set(S); } }
-    loaded = true; loadErr = ""; if (!TEACH) { noteOpen(); autoMode(); } classGate(); if (!TEACH) save(); then && then();
+    loaded = true; loadErr = ""; const off = GATE && CER_OFF; if (!TEACH && !off) { noteOpen(); autoMode(); } classGate(); if (!TEACH && !off) save(); then && then();   // off: nothing of theirs is touched
   }).withFailureHandler(er => { loadErr = String((er && er.message) || er); loaded = true; then && then(); }).getCer(TEACH ? SEC : "");
 }
 function saveClassFrame(part, ok, bad) {   // the teacher's Done on the class's board
@@ -552,6 +559,8 @@ function gateScreen() {   // loading, the teacher's class pick, or a student wai
     $("card").innerHTML = body; $("controls").innerHTML = btns || ""; $("back").disabled = true; light("work"); };
   $("who").hidden = !TEACH; $("who").textContent = TEACH ? `Teacher · ${SEC || "pick a class"}${DEMO ? " · student view" : ""}` : "";
   if (!loaded) { show("CER 1", "Loading your work…"); return true; }
+  if (GATE && CER_OFF) { show("CER 1 is paused", "Your teacher has paused CER 1 for now. Your work is saved. Your teacher will tell you when it's back.<br><br>Go back to the Home page and work on your <b>homework</b>, any <b>corrections</b>, and any lessons you still need to finish.",
+    `<button class="btn" id="offHome">🏠 Back to Home →</button>`); $("offHome").onclick = () => { if (ONLINE && CTX.url) window.open(CTX.url, "_top"); }; return true; }
   if (TEACH && !SEC) {
     show("Teacher", "Which class is building the night frame with you on the board?", `<div class="secpick">${SECTIONS.map(x => `<button class="btn" data-sec="${esc(x)}">${esc(x)}</button>`).join("")}</div>`);
     $("controls").querySelectorAll("[data-sec]").forEach(b => b.onclick = () => pickSection(b.dataset.sec)); return true; }

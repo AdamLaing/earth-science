@@ -5676,7 +5676,7 @@ function teachRt(k, r, full, only) {   // ?teach=1: one part of a target's retea
 // CER 1 on the site (Adam, 2026-12-10): its own page, /exec?page=cer (cer-practice.html in the vault). The class builds the night
 // frame with Adam on the board (Round 12); each student rebuilds it, then builds Day their own way (One day dropped 12/11 12:59). Only on the school page (it saves through Code.gs).
 function drawCerCard() {
-  const box = $("cerCard"); if (!(ONLINE && CTX.url) || !(CTX.teacher || (CER && CER.open))) { box.hidden = true; return; }   // Round 12: not before the class's CER 1
+  const box = $("cerCard"); if (!(ONLINE && CTX.url) || !(CTX.teacher || (CER && CER.open && !CER_OFF))) { box.hidden = true; return; }   // Round 12: not before the class's CER 1
   box.innerHTML = `<div class="hwTop"><h3>🧠 CER 1: Why is it warmer in the day than at night?</h3><a href="${CTX.url}?page=cer" target="_top">Open →</a></div>` +
     `<div>Your class builds the night frame together. Then you build your own <b>night</b> and <b>day</b> frames. Missed class? You'll start at the beginning.</div>`;
   box.hidden = false;
@@ -6056,7 +6056,8 @@ let CER = null;
 // night frame is saved (or the student has started). The class builds only Night together now; CER 1 is done when Day is done
 // (One day is a challenge). A night/day copied in from the class (Round 10, Blue 12/11 P1, a.cls) doesn't count as theirs.
 const CER1_START = { Blue: "2026-12-11T08:20:00", Orange: "2026-12-11T13:30:00" };
-const CER_FIXED = { Blue: false };   // Round 12: turned on once the sims are seen loading (the CER page's FIXED; Blue's were blocked in class)
+const CER_FIXED = { Blue: false };
+const CER_OFF = true;   // Adam 12/11 14:52: "Turn off the CER on the website and we'll need to regroup." Students: no HW row, no Home card   // Round 12: turned on once the sims are seen loading (the CER page's FIXED; Blue's were blocked in class)
 function cerFrom(r) {
   if (!r) return null; let m = null; try { m = r.mine ? JSON.parse(r.mine) : null; } catch (e) { }
   const cls = r.cls || {}, A = (m && m.A) || {}, own = p => A[p] && !A[p].cls && A[p].bf && A[p].bf.shapes && A[p].bf.shapes.length;
@@ -6064,7 +6065,7 @@ function cerFrom(r) {
   const open = !!cls.night || started || done || !!(at && Date.now() >= new Date(at).getTime());
   return { open, due: open && !!cls.night && !done, wait: open && !cls.night && !done, done, started, fixed: !!CER_FIXED[r.section] && !started };
 }
-if (ONLINE && CTX.url && !CTX.teacher) google.script.run.withSuccessHandler(r => { CER = cerFrom(r); if (st.view === "home") { drawHomework(); drawCerCard(); } }).withFailureHandler(() => { }).getCer("");
+if (ONLINE && CTX.url && !CTX.teacher && !CER_OFF) google.script.run.withSuccessHandler(r => { CER = cerFrom(r); if (st.view === "home") { drawHomework(); drawCerCard(); } }).withFailureHandler(() => { }).getCer("");
 if (!ONLINE && params.get("cer")) { const c = params.get("cer"); CER = c === "none" ? { open: false } : { open: true, due: c === "new" || c === "going", wait: c === "wait", done: c === "done", started: c === "going" }; }
 if (!ONLINE) { vocabLoad(null); startPage(); }
 else {

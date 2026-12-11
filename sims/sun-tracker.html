@@ -46,6 +46,15 @@
   body.embed header { padding: 6px 14px 0; justify-content: flex-start; }
   body.embed .readout div { padding: 2px 10px; } body.embed .readout .a { font-size: 20px; }
   body.embed .bar input[type=range] { width: min(560px, 70vw); height: 34px; }
+  /* embedded (the CER page): Time / Direction / How high? stack down the left side, so the dome gets the height (Adam, 12/11:
+     "on the chromebook ... the sun tracker at the beginning is small and hard to see") */
+  body.embed { display: grid; grid-template-columns: 132px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  body.embed header { grid-column: 1; grid-row: 1; padding: 8px 0 0 8px; flex-direction: column; align-items: stretch; }
+  body.embed main { grid-column: 2; grid-row: 1; padding: 0 8px 0 6px; }
+  body.embed .bar { grid-column: 1 / -1; grid-row: 2; }
+  body.embed .readout { flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+  body.embed .readout div { flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 10px; }
+  body.embed .readout .q { font-size: 14px; } body.embed .readout .a { font-size: 19px; min-width: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }   /* fixed column: a changing time width made the dome quiver (Adam, 12/11) */
   /* focus on the energy view: everything else darkens (Adam, 12/6: "pull visual focus to the energy balance") */
   header, #paneDome, .bar { position: relative; }
   body.focusE header::after, body.focusE #paneDome::after, body.focusE .bar::after { content: ""; position: absolute; inset: 0; z-index: 5; background: rgba(20, 24, 30, 0.62); pointer-events: none; }
@@ -526,15 +535,18 @@
   // ---------- render + controls ----------
   function render() {
     const pos = sunPos((st.min)), pinPos = st.pin == null ? null : sunPos((st.pin));
+    // The dome and the readout count the Sun as up from true sunrise to true sunset (−0.83°: refraction + the Sun's radius), drawn
+    // sitting on the horizon; so at 6:00 AM the Sun shows rising in the east, not "down" (Adam, 12/11). The energy views keep pos.
+    const seen = pos.alt > -0.833 && pos.alt <= 0 ? Object.assign({}, pos, { alt: 0.01 }) : pos;
     $("rTime").textContent = clockText(st.min);
     $("clock").textContent = clockText(st.min);
-    const up = pos.alt > 0;
+    const up = seen.alt > 0;
     $("rDir").textContent = st.answers ? (up ? dirLabel(pos.az) : "down") : "?";
     $("rHigh").textContent = st.answers ? (up ? Math.round(pos.alt) + "°" : "—") : "?";
     $("rDir").classList.toggle("hidden", !st.answers); $("rHigh").classList.toggle("hidden", !st.answers);
     $("slider").value = st.min;
     document.querySelectorAll("button.per").forEach((b) => b.classList.toggle("on", Math.abs(+b.dataset.min - st.min) < 0.5));
-    renderDome(pos, pinPos);
+    renderDome(seen, pinPos);
     if (st.energy) renderEnergy(pos); else if (st.direct) renderDirect(pos, pinPos);
     if (window.parent !== window) window.parent.postMessage({ src: "suntracker", min: st.min }, "*");
   }

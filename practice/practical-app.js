@@ -2630,17 +2630,15 @@ function todayHTML(s) {
 }
 const marks = (n, of) => `<span class="marks" role="img" aria-label="${n} of ${of} days">${Array.from({ length: of }, (_, i) => `<i class="${i < n ? "on" : ""}">${i < n ? "✓" : ""}</i>`).join("")}</span>`;
 const hwRow = (key, s, name, status, mk, btn) => `<tr class="${s.next === key ? "next" : ""}"><td class="name">${name}</td><td>${status}</td><td class="mk">${mk}</td><td class="b">${btn}</td></tr>`;
-// CER 1 (Adam, 2026-12-11: "If students did not do the CER in class, it should end up in their HW box"): once the student's class
-// has saved both its night and day frames (getCer's cls), a One day cycle that isn't done is homework, first in the box, until it is.
-// It isn't part of the homework grade (Practice + Vocab) and doesn't lock anything. Before the frames are saved (Adam, 12/11: "If it's
-// during the class period and they're on the site, the CER should be at the top"), the same row says it's done in class (CER.wait);
-// it isn't homework yet, so it doesn't stop "Homework today: done". ⚠ The page can't tell which period a class meets, so a class that
-// hasn't had CER 1 yet sees the in-class row too.
+// CER 1 (Adam, 2026-12-11: "If students did not do the CER in class, it should end up in their HW box"): from the start of the
+// student's class's CER 1 period (cerFrom, Round 12), a CER 1 row is first in the box. Before the class's night frame is saved it
+// says it's done in class (CER.wait) and isn't homework yet; after, unfinished night and day frames are homework until Day is done.
+// It isn't part of the homework grade (Practice + Vocab) and doesn't lock anything.
 function cerRowHTML() {
   const href = CTX.url ? CTX.url + "?page=cer" : "";
-  if (CER.wait) return `<tr class="next"><td class="name">CER 1</td><td><b>In class:</b> your class builds Night and Day together, then you build One day</td><td class="mk"></td>` +
+  if (CER.wait) return `<tr class="next"><td class="name">CER 1</td><td><b>In class:</b> your class builds the night frame together, then you build your own night and day frames</td><td class="mk"></td>` +
     `<td class="b">${href ? `<a class="btn" href="${href}" target="_top">Open →</a>` : `<button disabled>Open →</button>`}</td></tr>`;
-  return `<tr class="next"><td class="name">CER 1</td><td><b>${CER.started ? "Finish" : "Build"} your One day cycle</b> · not done in class</td><td class="mk"></td>` +
+  return `<tr class="next"><td class="name">CER 1</td><td>${CER.fixed ? "<b>Fixed:</b> the part that was blocked in class works now. Work through CER 1 on your own" : `<b>${CER.started ? "Finish" : "Build"} your night and day frames</b> · not finished in class`}</td><td class="mk"></td>` +
     `<td class="b">${href ? `<a class="btn" href="${href}" target="_top">${CER.started ? "Keep going →" : "Start →"}</a>` : `<button disabled>Start →</button>`}</td></tr>`;
 }
 function lessonRowHTML(s) {   // only while a due lesson isn't done
@@ -5122,11 +5120,11 @@ function teachRt(k, r, full, only) {   // ?teach=1: one part of a target's retea
     done: () => more ? teachRt(k, r + 1, full) : teachDone() });
 }
 // CER 1 on the site (Adam, 2026-12-10): its own page, /exec?page=cer (cer-practice.html in the vault). The class builds the night
-// and day frames with Adam on the board (Round 10); each student builds One day there. Only on the school page (it saves through Code.gs).
+// frame with Adam on the board (Round 12); each student rebuilds it, then builds Day their own way (One day dropped 12/11 12:59). Only on the school page (it saves through Code.gs).
 function drawCerCard() {
-  const box = $("cerCard"); if (!(ONLINE && CTX.url)) { box.hidden = true; return; }
+  const box = $("cerCard"); if (!(ONLINE && CTX.url) || !(CTX.teacher || (CER && CER.open))) { box.hidden = true; return; }   // Round 12: not before the class's CER 1
   box.innerHTML = `<div class="hwTop"><h3>🧠 CER 1: Why is it warmer in the day than at night?</h3><a href="${CTX.url}?page=cer" target="_top">Open →</a></div>` +
-    `<div>Your class builds the night and day frames together. Then you build <b>One day</b> on your own. Missed class? You'll build all three yourself.</div>`;
+    `<div>Your class builds the night frame together. Then you build your own <b>night</b> and <b>day</b> frames. Missed class? You'll start at the beginning.</div>`;
   box.hidden = false;
 }
 function drawFreeCard() {
@@ -5499,13 +5497,21 @@ if (!ONLINE && params.get("cx"))   // a made-up marked practical, to try correct
   LPX = params.get("cx") === "lock" ? { locked: true, opens: Date.now() + 1000 * (Number(params.get("cxin")) || 5), label: "Thu 11:00" } : CX_FAKE[params.get("cx")] || null;
 // CER 1 for the HW box (12/11): the student's CER row and their class's frames, from the CER page's own getCer. ?cer=new|going|done offline.
 let CER = null;
+// Round 12 (Adam, 12/11): nothing about CER 1 shows until the student's class's CER 1 period starts ("it was showing up in the HW
+// box for purple today, which is just confusing"). Start times by class (5 minutes early); a class not listed shows it once its
+// night frame is saved (or the student has started). The class builds only Night together now; CER 1 is done when Day is done
+// (One day is a challenge). A night/day copied in from the class (Round 10, Blue 12/11 P1, a.cls) doesn't count as theirs.
+const CER1_START = { Blue: "2026-12-11T08:20:00", Orange: "2026-12-11T13:30:00" };
+const CER_FIXED = { Blue: false };   // Round 12: turned on once the sims are seen loading (the CER page's FIXED; Blue's were blocked in class)
 function cerFrom(r) {
   if (!r) return null; let m = null; try { m = r.mine ? JSON.parse(r.mine) : null; } catch (e) { }
-  const cls = r.cls || {}, done = !!(m && m.done && m.done.circle);
-  return { due: !!(cls.night && cls.day) && !done, wait: !(cls.night && cls.day) && !done, done, started: !!(m && m.A && m.A.circle && m.A.circle.bf && m.A.circle.bf.shapes && m.A.circle.bf.shapes.length) };
+  const cls = r.cls || {}, A = (m && m.A) || {}, own = p => A[p] && !A[p].cls && A[p].bf && A[p].bf.shapes && A[p].bf.shapes.length;
+  const done = !!(m && m.done && m.done.day && own("day")), started = !!(own("night") || own("day")), at = CER1_START[r.section];
+  const open = !!cls.night || started || done || !!(at && Date.now() >= new Date(at).getTime());
+  return { open, due: open && !!cls.night && !done, wait: open && !cls.night && !done, done, started, fixed: !!CER_FIXED[r.section] && !started };
 }
-if (ONLINE && CTX.url && !CTX.teacher) google.script.run.withSuccessHandler(r => { CER = cerFrom(r); if (st.view === "home") drawHomework(); }).withFailureHandler(() => { }).getCer("");
-if (!ONLINE && params.get("cer")) { const c = params.get("cer"); CER = { due: c === "new" || c === "going", wait: c === "wait", done: c === "done", started: c === "going" }; }
+if (ONLINE && CTX.url && !CTX.teacher) google.script.run.withSuccessHandler(r => { CER = cerFrom(r); if (st.view === "home") { drawHomework(); drawCerCard(); } }).withFailureHandler(() => { }).getCer("");
+if (!ONLINE && params.get("cer")) { const c = params.get("cer"); CER = c === "none" ? { open: false } : { open: true, due: c === "new" || c === "going", wait: c === "wait", done: c === "done", started: c === "going" }; }
 if (!ONLINE) { vocabLoad(null); startPage(); }
 else {
   $("qtext").textContent = "Loading…";

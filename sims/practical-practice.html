@@ -213,6 +213,9 @@
   #rvBox button, #rvDlg button { font-family: var(--font); font-size: 15px; padding: 5px 12px; border-radius: 8px; border: 2px solid #444; background: #fff; cursor: pointer; }
   #rvDlg { width: min(760px, calc(100vw - 32px)); border: 3px solid #1F8A9E; border-radius: 12px; font-family: var(--font); }
   #rvDlg textarea { width: 100%; box-sizing: border-box; height: 50vh; font-family: ui-monospace, Menlo, monospace; font-size: 13px; margin: 8px 0; }
+  #cerCard { border: 3px solid #e0b800; border-radius: 14px; background: #fff8d6; padding: 10px 16px; margin: 0 0 16px; font-size: 17px; }
+  #cerCard .hwTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 4px; } #cerCard h3 { margin: 0; font-size: 20px; }
+  #cerCard a { font-size: 17px; font-weight: 700; padding: 6px 16px; border-radius: 10px; border: 3px solid #b08900; background: #fff; color: #5a4600; text-decoration: none; }
   #freeCard { border: 3px solid #7A5230; border-radius: 14px; background: #f7f1ea; padding: 10px 16px; margin: 0 0 16px; font-size: 17px; }
   #teachCard { border: 3px dashed #1F8A9E; border-radius: 14px; background: #eef8fa; padding: 10px 16px; margin: 0 0 16px; font-size: 17px; }
   #teachCard[hidden] { display: none; }
@@ -459,7 +462,7 @@
 </style>
 </head>
 <body>
-<div id="siteNav" role="navigation" style="flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:6px 12px;background:#f1f4f8;border-bottom:1px solid #d5dbe3;font:15px/1.2 var(--font, system-ui, sans-serif);"><a href="../index.html" style="color:#1a4f8b;text-decoration:none;font-weight:600;padding:4px 10px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;">&larr; Home</a><span style="color:#555;">Earth Science &middot; U3 Practical Practice</span></div>
+<div id="siteNav" role="navigation" style="flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:6px 12px;background:#f1f4f8;border-bottom:1px solid #d5dbe3;font:15px/1.2 var(--font, system-ui, sans-serif);"><a href="../index.html" style="color:#1a4f8b;text-decoration:none;font-weight:600;padding:4px 10px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;">&larr; Home</a><span style="color:#555;">Earth Science &middot; U3 Practical Practice</span></div><script>if(window.self!==window.top){var n=document.getElementById("siteNav");if(n)n.remove();}</script>
 <header>
   <nav id="topnav"><button id="navHome">🏠 Home</button><button id="navReview">Daily review</button><a id="navVocab" hidden target="_top">Vocab words →</a><span id="where"></span><button id="navFb" hidden>🚩 Report a problem</button></nav>
 </header>
@@ -474,6 +477,7 @@
   <div id="cxCard" hidden></div>
   <div id="hw" hidden></div>
   <div id="ppCard"></div>
+  <div id="cerCard" hidden></div>
   <div id="freeCard"></div>
   <div id="teachCard" hidden></div>
   <div class="cols">
@@ -3876,7 +3880,7 @@ function showView(v) {
 function goHome() {
   ppStop(); lookQuiet(); endTour(); rvScreenOff(); st.review = false; st.lesson = null; st.drill = null; st.cx = null;   // a review or lesson in progress keeps its place (T.rv, T.ls)
   if (st.free) { LAND_ON = st.free.land0; landLabel(); st.free = null; }   // free mode / a teacher run: continents back how they were
-  showView("home"); drawHomework(); drawCxCard(); drawPPCard(); drawFreeCard(); drawTeachCard(); drawLessons(); drawTargets();
+  showView("home"); drawHomework(); drawCxCard(); drawPPCard(); drawCerCard(); drawFreeCard(); drawTeachCard(); drawLessons(); drawTargets();
   $("lessonsBox").open = !HW_ON; $("targets").open = !HW_ON || hwState().allDone;   // homework first (Adam, 2026-12-04)
 }
 function drawWhere() {
@@ -5652,6 +5656,14 @@ function teachRt(k, r, full, only) {   // ?teach=1: one part of a target's retea
   const runs = j => full || parts[j].teach !== false, more = !only && r + 1 < parts.length && runs(r + 1), of = full ? parts.length : parts.filter((Q, j) => runs(j)).length;   // teach: false = left out of the teacher run
   startTour({ steps: P.teach && !full ? P.teach() : P.teachShort && !full ? P.teachShort() : P.steps(), head: `Reteach: ${P.title} (part ${r + 1} of ${Math.max(of, r + 1)})`, next: more ? "Next part →" : "Done ✓", end: !more,
     done: () => more ? teachRt(k, r + 1, full) : teachDone() });
+}
+// CER 1 on the site (Adam, 2026-12-10): its own page, /exec?page=cer (cer-practice.html in the vault). The class builds the night
+// and day frames with Adam on the board (Round 10); each student builds One day there. Only on the school page (it saves through Code.gs).
+function drawCerCard() {
+  const box = $("cerCard"); if (!(ONLINE && CTX.url)) { box.hidden = true; return; }
+  box.innerHTML = `<div class="hwTop"><h3>🧠 CER 1: Why is it warmer in the day than at night?</h3><a href="${CTX.url}?page=cer" target="_top">Open →</a></div>` +
+    `<div>Your class builds the night and day frames together. Then you build <b>One day</b> on your own. Missed class? You'll build all three yourself.</div>`;
+  box.hidden = false;
 }
 function drawFreeCard() {
   $("freeCard").innerHTML = `<div class="hwTop"><h3>🌍 Explore: Earth and the sky</h3><button id="freeGo">Open →</button></div>` +

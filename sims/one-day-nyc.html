@@ -44,7 +44,7 @@
 </style>
 </head>
 <body>
-<div id="siteNav" role="navigation" style="flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:6px 12px;background:#f1f4f8;border-bottom:1px solid #d5dbe3;font:15px/1.2 var(--font, system-ui, sans-serif);"><a href="../index.html" style="color:#1a4f8b;text-decoration:none;font-weight:600;padding:4px 10px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;">&larr; Home</a><span style="color:#555;">Earth Science &middot; One Day in NYC</span></div>
+<div id="siteNav" role="navigation" style="flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:6px 12px;background:#f1f4f8;border-bottom:1px solid #d5dbe3;font:15px/1.2 var(--font, system-ui, sans-serif);"><a href="../index.html" style="color:#1a4f8b;text-decoration:none;font-weight:600;padding:4px 10px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;">&larr; Home</a><span style="color:#555;">Earth Science &middot; One Day in NYC</span></div><script>if(window.self!==window.top){var n=document.getElementById("siteNav");if(n)n.remove();}</script>
 
 <header>
   <h1>One Day in NYC</h1>
@@ -395,6 +395,9 @@
 
   // ---------- pane: Earth from space (U3 p. 5), looking down on the North Pole ----------
   // Sun on the right = the same picture turned 180° (still counterclockwise, still accurate).
+  // CER 1's Tokyo step (12/7): the parent page can turn on a Tokyo marker with postMessage({city: "tokyo"}). var, not let:
+  // the panes are built before this line runs.
+  var showCity = null;
   function makeRotationPane(host, cfg) {
     const svg = el("svg", {viewBox: "0 0 800 640", preserveAspectRatio: "xMidYMid meet"}, host);
     const SR = !!cfg.sunRight, PX = 400, PY = 340;          // turn about the pane centre
@@ -403,14 +406,27 @@
     el("rect", {x: 640, y: 14, width: 150, height: 34, rx: 6, fill: "#fff", stroke: "#555", "stroke-width": 2}, svg);
     txt(svg, 715, 37, "NOT TO SCALE", {"font-size": 15, "font-weight": 600, fill: "#555", "text-anchor": "middle", "letter-spacing": 1.2});
     const scene = el("g", {transform: SR ? `rotate(180 ${PX} ${PY})` : ""}, svg);
+    // CER 1 embed only, for now (Adam, 12/6 12:54 + 13:11 Q1; the standalone page's change is deferred): the Sun is large and
+    // only a piece of it shows at the left edge, a sunlight arrow points at NYC while it's on the day side, NYC carries the
+    // kit's local compass (N toward the North Pole), and the caption says rotate/rotation.
+    const EMB = !SR && new URLSearchParams(location.search).get("embed") === "1";
+    if (EMB) {
+      // Round 5 (Adam, 12/7 07:10: "the shape of this sun doesn't make it clear why the light is all parallel"): no spikes
+      // pointing every which way; the sunlight arrows start at the Sun and cross a "very far away" break (drawn below), since
+      // the light reaching Earth is parallel because the Sun is so far away. Claude's design.
+      // 12/7 ~07:28 (Adam): "The sun should also look bigger than the Earth" — radius 420 vs. Earth's 180, edge still at x = 55.
+      const bg = el("g", {transform: "translate(-365,340)"}, scene), BR = 420;
+      el("circle", {r: BR, fill: "#FFC20E", stroke: "#C99700", "stroke-width": 3}, bg);
+      txt(svg, 34, 600, "Sun", {"font-size": 22, "font-weight": 700, fill: "#7a5c00"});
+    } else {
     const sg = el("g", {transform: "translate(80,340)"}, scene);
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a), px = -s, py = c;
       el("polygon", {fill: "#FFC20E", points: `${f(40*c + 8*px)},${f(40*s + 8*py)} ${f(40*c - 8*px)},${f(40*s - 8*py)} ${f(58*c)},${f(58*s)}`}, sg); }
     el("circle", {r: 32, fill: "#FFC20E"}, sg);
-    [255, 340, 425].forEach((y) => {
-      el("line", {x1: 155, y1: y, x2: 238, y2: y, stroke: "#F28C28", "stroke-width": 7}, scene);
-      el("polygon", {points: `270,${y} 234,${y - 16} 234,${y + 16}`, fill: "#F28C28"}, scene);
-    });
+    }
+    const beams = [255, 340, 425].map((y) => { const bg = el("g", {}, scene);
+      el("line", {x1: EMB ? 62 : 155, y1: y, x2: 238, y2: y, stroke: "#F28C28", "stroke-width": 7}, bg);
+      el("polygon", {points: `270,${y} 234,${y - 16} 234,${y + 16}`, fill: "#F28C28"}, bg); return [bg, y]; });
     const clipId = "globeClipRot";
     const defs = el("defs", {}, svg); const cp = el("clipPath", {id: clipId}, defs); el("circle", {cx: CX, cy: CY, r: R}, cp);
     el("circle", {cx: CX, cy: CY, r: R, fill: "#3B82C4"}, scene);
@@ -422,8 +438,19 @@
     el("circle", {cx: CX, cy: CY, r: 60, fill: "none", stroke: "#7B3FA0", "stroke-width": 6}, scene);
     el("polygon", {points: `${CX - 26},${CY - 60} ${CX - 6},${CY - 71} ${CX - 6},${CY - 49}`, fill: "#7B3FA0"}, scene);
     el("circle", {cx: CX, cy: CY, r: 8, fill: "#fff"}, scene);
+    const ray = EMB ? el("g", {}, scene) : null;             // the sunlight arrow to NYC (embed)
+    if (EMB) {   // the "very far away" break across every sunlight arrow (drawn over them)
+      const zz = (x) => { const p = []; for (let y = 175, i = 0; y <= 505; y += 15, i++) p.push(`${x + (i % 2 ? 7 : -7)},${y}`); return p; };
+      const L = zz(100), Rt = zz(124);
+      el("polygon", {points: [...L, ...Rt.reverse()].join(" "), fill: "#fff"}, scene);
+      [zz(100), zz(124)].forEach((p) => el("polyline", {points: p.join(" "), fill: "none", stroke: "#777", "stroke-width": 2.5}, scene));
+      txt(svg, 112, 530, "very far", {"font-size": 17, "font-weight": 700, "text-anchor": "middle", fill: "#555"});
+      txt(svg, 112, 551, "away", {"font-size": 17, "font-weight": 700, "text-anchor": "middle", fill: "#555"});
+    }
     const nyc = el("path", {fill: "#C2185B", stroke: "#fff", "stroke-width": 2}, scene);
     const fig = makeFigure(scene, 7);
+    const rose = EMB ? el("g", {}, svg) : null;              // NYC's local compass (embed)
+    const city = EMB ? el("g", {}, svg) : null;              // Tokyo, when the parent asks for it (embed)
     // labels stay upright: place them at the turned positions
     const lab = (x, y, s, h, anchor) => [txt(svg, x, y, s, {"font-size": 21, "font-weight": 700, "text-anchor": anchor}), h];
     const GX = SR ? 2 * PX - CX : CX;                        // globe centre after the turn
@@ -431,7 +458,7 @@
       lab(SR ? 2 * PX - 212 : 212, 318, "noon", 12, "middle"), lab(SR ? GX - R - 12 : GX + R + 12, CY + 8, "midnight", 0, SR ? "end" : "start")];
     bubble(svg, 130, 100, ["Looking down on", "the North Pole"]);
     const cap = el("g", {"font-size": 19, "text-anchor": "middle", fill: "#444", "font-style": "italic"}, svg);
-    txt(cap, 400, 596, "Earth spins once a day (purple ring). The spin carries NYC (★)");
+    txt(cap, 400, 596, EMB ? "Earth rotates once a day (purple ring). Its rotation carries NYC (★)" : "Earth spins once a day (purple ring). The spin carries NYC (★)");
     txt(cap, 400, 622, "from night into day and back.");
     // 3D → screen for this view (camera above the North Pole): X right, Y up the screen, Z toward the viewer
     const proj = (v) => [CX + R * v[0], CY - R * v[1]];
@@ -441,6 +468,34 @@
       meridians.forEach((m, k) => { const b = a + k * Math.PI / 6; m.setAttribute("x2", CX + R * Math.cos(b)); m.setAttribute("y2", CY - R * Math.sin(b)); });
       const p = [Math.cos(LAT) * Math.cos(a), Math.cos(LAT) * Math.sin(a), Math.sin(LAT)];
       const [sx, sy] = proj(p); nyc.setAttribute("d", starPath(sx, sy, 13, 5.5));
+      if (EMB) {
+        ray.replaceChildren();
+        const lit = sx < CX + 0.5;   // includes sunrise and sunset themselves (Adam, 12/7 07:10)
+        beams.forEach(([bg, y]) => bg.style.display = lit && Math.abs(y - sy) < 36 ? "none" : "");   // no arrow drawn on top of another
+        if (lit) {   // NYC on the day side: sunlight comes in parallel to the other arrows and lands on the ★
+          // the tip stops just outside the compass (12/7), so it no longer covers the S arm at noon or the E/W arms at sunrise/sunset
+          const tx = sx - 60;
+          el("line", {x1: 62, y1: sy, x2: tx - 20, y2: sy, stroke: "#F28C28", "stroke-width": 8}, ray);
+          el("polygon", {points: `${f(tx)},${f(sy)} ${f(tx - 25)},${f(sy - 15)} ${f(tx - 25)},${f(sy + 15)}`, fill: "#F28C28", stroke: "#fff", "stroke-width": 1.5}, ray);
+        }
+        city.replaceChildren();
+        if (showCity === "tokyo") {   // Tokyo: 35.7° N, 139.7° E, so its Sun time is about 14¼ h ahead of NYC's
+          const ak = angle(t + 14.25), LK = 35.7 * Math.PI / 180, [kx, ky] = proj([Math.cos(LK) * Math.cos(ak), Math.cos(LK) * Math.sin(ak), Math.sin(LK)]);
+          el("circle", {cx: f(kx), cy: f(ky), r: 10, fill: "#FFC20E", stroke: "#222", "stroke-width": 3}, city);
+          const right = kx >= CX;   // the label goes on the outside of the globe
+          txt(city, f(kx + (right ? 16 : -16)), f(ky + 6), "Tokyo", {"font-size": 20, "font-weight": 700, "text-anchor": right ? "start" : "end", fill: "#fff", stroke: "#222", "stroke-width": 4, "paint-order": "stroke"});
+        }
+        rose.replaceChildren();   // N points to the North Pole (the centre); E is the way Earth rotates NYC
+        const n = [CX - sx, CY - sy], nl = Math.hypot(n[0], n[1]) || 1, N = [n[0] / nl, n[1] / nl], E = [-N[1], N[0]], L = 34;   // E = N turned clockwise, seen from above
+        [[N, "N"], [E, "E"], [[-N[0], -N[1]], "S"], [[-E[0], -E[1]], "W"]].forEach(([v, k]) => {
+          const tip = [sx + v[0] * L, sy + v[1] * L], red = k === "N";
+          el("line", {x1: f(sx + v[0] * 15), y1: f(sy + v[1] * 15), x2: f(tip[0]), y2: f(tip[1]), stroke: red ? "#D7263D" : "#fff", "stroke-width": red ? 4.5 : 3.5}, rose);
+          if (red) el("polygon", {points: `${f(tip[0] + v[0] * 9)},${f(tip[1] + v[1] * 9)} ${f(tip[0] - v[1] * 7)},${f(tip[1] + v[0] * 7)} ${f(tip[0] + v[1] * 7)},${f(tip[1] - v[0] * 7)}`, fill: "#D7263D"}, rose);
+          // S is pushed sideways (toward E): the stick figure stands along the S arm in this top-down view and hid it (12/7)
+          const off = k === "S" ? 26 : 0;
+          txt(rose, f(sx + v[0] * (L + 18) + E[0] * off), f(sy + v[1] * (L + 18) + E[1] * off + 6), k, {"font-size": 17, "font-weight": 700, "text-anchor": "middle", fill: red ? "#D7263D" : "#fff", stroke: "#222", "stroke-width": red ? 0 : 3.5, "paint-order": "stroke"});
+        });
+      }
       fig(proj, p, p, faceSide([1, 0, 0], p), 0.34, 1);
       labs.forEach(([e, h]) => e.setAttribute("fill", Math.abs(((t - h + 36) % 24) - 12) < 0.5 ? "#C2185B" : "#222"));
       cap.style.display = o.captions ? "" : "none";
@@ -748,6 +803,12 @@
   document.addEventListener("click", (e) => { if (!e.target.closest("details.menu")) menus.forEach((d) => d.open = false); });
   document.querySelectorAll("[data-jump], [data-speed], [data-path]").forEach((b) =>
     b.addEventListener("click", () => b.closest("details").open = false));
+  // Embedded in the CER page (?embed=1, 2026-12-06): no title or controls; the page sets the time with postMessage({setT}).
+  if (params.get("embed") === "1") {
+    document.querySelector("header").style.display = "none"; document.querySelector(".bar").style.display = "none";
+    window.addEventListener("message", (e) => { const m = e.data || {}; if ("city" in m) { showCity = m.city || null; render(); } if (typeof m.setT === "number") { setPlaying(false); t = Math.min(24, Math.max(0, m.setT)); render(); } });
+    if (window.parent !== window) window.parent.postMessage({ src: "oneday", ready: true }, "*");
+  }
   render();
   if (params.get("play") === "1") setPlaying(true);
 })();

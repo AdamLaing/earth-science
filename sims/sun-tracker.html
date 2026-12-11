@@ -41,10 +41,20 @@
   .bar .clock { font-weight: 700; font-size: 18px; min-width: 88px; }
   .bar .eq { font-weight: 700; color: #9a7400; border: 2px solid #E0A800; border-radius: 8px; padding: 5px 10px; }
   .bar .sep { width: 1px; height: 28px; background: #ccc; margin: 0 4px; }
+  body.embed h1, body.embed .bar .eq, body.embed .bar .sep, body.embed #periods, body.embed #play, body.embed #ansBtn,
+  body.embed #fistBtn, body.embed #pathBtn, body.embed #dirBtn, body.embed #pinBtn, body.embed #fsBtn, body.embed #viewBtn { display: none !important; }
+  body.embed header { padding: 6px 14px 0; justify-content: flex-start; }
+  body.embed .readout div { padding: 2px 10px; } body.embed .readout .a { font-size: 20px; }
+  body.embed .bar input[type=range] { width: min(560px, 70vw); height: 34px; }
+  /* focus on the energy view: everything else darkens (Adam, 12/6: "pull visual focus to the energy balance") */
+  header, #paneDome, .bar { position: relative; }
+  body.focusE header::after, body.focusE #paneDome::after, body.focusE .bar::after { content: ""; position: absolute; inset: 0; z-index: 5; background: rgba(20, 24, 30, 0.62); pointer-events: none; }
+  body.focusE #paneDome { overflow: hidden; }
+  body.focusE #paneDirect svg { outline: 4px solid #FFC20E; outline-offset: -4px; border-radius: 12px; }
 </style>
 </head>
 <body>
-<div id="siteNav" role="navigation" style="flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:6px 12px;background:#f1f4f8;border-bottom:1px solid #d5dbe3;font:15px/1.2 var(--font, system-ui, sans-serif);"><a href="../index.html" style="color:#1a4f8b;text-decoration:none;font-weight:600;padding:4px 10px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;">&larr; Home</a><span style="color:#555;">Earth Science &middot; Sun Tracker Simulation</span></div>
+<div id="siteNav" role="navigation" style="flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:6px 12px;background:#f1f4f8;border-bottom:1px solid #d5dbe3;font:15px/1.2 var(--font, system-ui, sans-serif);"><a href="../index.html" style="color:#1a4f8b;text-decoration:none;font-weight:600;padding:4px 10px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;">&larr; Home</a><span style="color:#555;">Earth Science &middot; Sun Tracker Simulation</span></div><script>if(window.self!==window.top){var n=document.getElementById("siteNav");if(n)n.remove();}</script>
 
 <header>
   <h1>Sun Tracker</h1>
@@ -110,6 +120,7 @@
   }
   function halves(x) { const k = Math.round(x * 2) / 2, w = Math.floor(k); return (w ? w : "") + (k - w > 0.01 ? "½" : "") || "0"; }
   function clockText(min) {
+    min = ((min % 1440) + 1440) % 1440;
     const h = Math.floor(min / 60), m = Math.floor(min % 60);
     return ((h + 11) % 12 + 1) + ":" + String(m).padStart(2, "0") + (h < 12 ? " AM" : " PM");
   }
@@ -130,8 +141,18 @@
     direct: params.get("direct") === "on",
     pin: parseHM(params.get("pin")),
     playing: false,
-    cam: { a: 0, e: 20 }                        // the dome's camera: a = walked around (0 = behind the student), e = how high
+    cam: { a: 0, e: 20 },                       // the dome's camera: a = walked around (0 = behind the student), e = how high
+    energy: params.get("energy") === "on",
+    full: params.get("day") === "full",
+    long: params.get("day") === "36",
+    count: null,
+    embed: params.get("embed") === "1"
   };
+  const LO = st.long ? 1080 : st.full ? 0 : 360, HI = st.long ? 3240 : st.full ? 1440 : 1080;
+  if (st.long) { $("slider").min = LO; $("slider").max = HI; st.min = Math.max(LO, Math.min(HI, st.min < LO ? st.min + 1440 : st.min)); }
+  if (st.embed) { document.body.classList.add("embed"); st.fists = false; $("slider").step = 5; }   // 5-minute jumps (Adam, 12/6)
+  if (st.full) { $("slider").min = 0; $("slider").max = 1440; }
+  if (st.full && params.get("time") == null) st.min = 120;
   const HOME = { a: 0, e: 20 }, clampE = (e) => Math.max(5, Math.min(80, e));
   const pv = (params.get("view") || "").split(",").map(Number);
   if (pv.length === 2 && pv.every(Number.isFinite)) st.cam = { a: pv[0], e: clampE(pv[1]) };
@@ -292,8 +313,7 @@
       }
       // the Sun's angle at the student's feet: the line to the Sun, and an arc up to it from the ground
       const dx = o[0] - q[0], dy = o[1] - q[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
-      if (st.direct) [-16, 0, 16].forEach((w) => el("line", {x1: f(q[0] + ux * 34 - uy * w), y1: f(q[1] + uy * 34 + ux * w),
-        x2: f(o[0] - ux * 4 - uy * w), y2: f(o[1] - uy * 4 + ux * w), stroke: "#F28C28", "stroke-width": 4, "marker-end": "url(#arrD)"}, layer));
+      if (st.direct || st.energy) beam((x, y, zz) => at(x, y, zz), th * rad, pos, far, layer);
       else el("line", {class: "toSun", x1: f(q[0]), y1: f(q[1]), x2: f(o[0]), y2: f(o[1]), stroke: "#F28C28", "stroke-width": 4}, layer);
       curve(range(0, pos.alt, 1).concat([pos.alt]).map((h) => Q(th, h, 0.36)), {class: "sunAngle", stroke: "#222", "stroke-width": 3}, layer);
       sunSymbol(layer, q[0], q[1], 18);
@@ -347,16 +367,37 @@
           "text-anchor": right ? "start" : "end"});
       }
     }
-    if (st.direct) {                            // three parallel arrows from the Sun to the person's feet (Adam, 2026-11-23)
-      const tgt = [CX, CY], dx = tgt[0] - s[0], dy = tgt[1] - s[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
-      [-16, 0, 16].forEach((o) => el("line", {x1: f(s[0] + ux * 34 - uy * o), y1: f(s[1] + uy * 34 + ux * o),
-        x2: f(tgt[0] - ux * 4 - uy * o), y2: f(tgt[1] - uy * 4 + ux * o), stroke: "#F28C28", "stroke-width": 4, "marker-end": "url(#arrD)"}, dyn));
-    }
+    if (st.direct || st.energy) beam((x, y, z) => [CX + R * x, CY - R * (y * cE + z * sE)], warp(th) * rad, pos, dyn, dyn);
     sunSymbol(dyn, s[0], s[1], 18);
     if (st.fists && st.answers) {
       const right = th < 0;
       txt(dynTop, s[0] + (right ? 40 : -40), s[1] - 26, fistText(pos.alt), {"font-size": 18, "font-weight": 700, fill: "#9a7400",
         "text-anchor": right ? "start" : "end"});
+    }
+  }
+
+  // ---------- sunlight at the student's feet, on the dome (Adam, 12/6 12:04) ----------
+  // Always 5 parallel arrows (the most on the energy balance), in the same view whether or not the dome was dragged, landing
+  // on a row of ground squares under the student. The squares are coloured like the How direct? strip: straight overhead the
+  // same sunlight would cover 2 squares at full colour; lower, it spreads over more squares and each one is paler.
+  // H(x, y, z): x = west, y = up, z = south (1 = the dome's radius) -> screen. a: the Sun's direction as this view draws it.
+  function beam(H, a, pos, patchLayer, arrowLayer) {
+    // a strip of squares 3 wide (the beam's width) and N long, toward the Sun; the beam covers 2 squares lengthwise when
+    // straight overhead and 2 / sin(height) when lower
+    const sh = Math.sin(pos.alt * rad), chh = Math.cos(pos.alt * rad), N = 9, b = 0.085, Fp = 2 * b / Math.max(sh, 0.02);
+    const d = [Math.sin(a), Math.cos(a)], pp = [Math.cos(a), -Math.sin(a)];
+    const pt = (sa, w) => H(d[0] * sa + pp[0] * w, 0, d[1] * sa + pp[1] * w);
+    for (let i = 0; i < N; i++) for (let jw = -1.5; jw < 1.5; jw++) {
+      const s0 = (i - (N - 1) / 2) * b - b / 2, w0 = jw * b, cov = Math.max(0, Math.min(s0 + b, Fp / 2) - Math.max(s0, -Fp / 2)) / b;
+      const c = [pt(s0, w0), pt(s0 + b, w0), pt(s0 + b, w0 + b), pt(s0, w0 + b)];
+      el("polygon", {points: c.map((q) => f(q[0]) + "," + f(q[1])).join(" "), fill: mix(cov * sh), stroke: "#7A5230", "stroke-width": 1.5}, patchLayer);
+    }
+    // 5 parallel arrows landing across the lit part, spread mostly across its width so they stay apart in any view
+    const u = [chh * Math.sin(a), sh, chh * Math.cos(a)], span = Math.min(Fp * 0.8, N * b);
+    for (let k = 0; k < 5; k++) {
+      const sa = (k / 4 - 0.5) * span * 0.6, wa = (k / 4 - 0.5) * b * 2.6, e = [d[0] * sa + pp[0] * wa, 0, d[1] * sa + pp[1] * wa];
+      const A0 = H(e[0] + 0.8 * u[0], 0.8 * u[1], e[2] + 0.8 * u[2]), B0 = H(e[0] + 0.02 * u[0], 0.02 * u[1], e[2] + 0.02 * u[2]);
+      el("line", {x1: f(A0[0]), y1: f(A0[1]), x2: f(B0[0]), y2: f(B0[1]), stroke: "#F28C28", "stroke-width": 4, "marker-end": "url(#arrD)"}, arrowLayer);
     }
   }
 
@@ -418,6 +459,70 @@
     }
   }
 
+  // ---------- energy at the ground (Lesson 9's model and arrows; ?energy=on) ----------
+  // NYC on the equinox, hours by the Sun. Sunlight in goes with the Sun's height (noon = 1). Heat out = 0.15 x the ground's
+  // temperature, which changes by in - out; run for 40 days so every day is the same. Coldest about 6:20 AM, warmest about 3:30 PM.
+  const sunIn = (t) => Math.max(0, Math.cos(Math.PI * (t - 12) / 12));
+  const heatOut = (() => {
+    const RATE = 0.15, N = 960, dt = 24 / N; let T = 0.32 / RATE, a = [];
+    for (let d = 0; d < 40; d++) { a = []; for (let i = 0; i < N; i++) { a.push(T); T += dt * (sunIn(i * dt) - RATE * T); } }
+    a.push(a[0]);
+    return (t) => { t = ((t % 24) + 24) % 24; const i = Math.min(N - 1, Math.floor(t / dt)); return RATE * (a[i] + (a[i + 1] - a[i]) * (t / dt - i)); };
+  })();
+  const arrowsFor = (x) => Math.round(x / 0.2 + 1e-9);
+  function heatAt(min) { const t = min / 60; return { in: arrowsFor(sunIn(t)), out: Math.max(1, arrowsFor(heatOut(t))) }; }
+  function wavyUp(parent, x, y1, y2) {
+    const head = 24, end = y2 + head * 0.8, n = 6, h = (y1 - end) / n; let d = `M${x},${y1}`;
+    for (let i = 0; i < n; i++) d += ` Q${f(x + (i % 2 ? -2 : 2) * 8)},${f(y1 - h * (i + 0.5))} ${x},${f(y1 - h * (i + 1))}`;
+    el("path", {d, fill: "none", stroke: "#D7263D", "stroke-width": 6, "stroke-linejoin": "round"}, parent);
+    el("polygon", {points: `${x},${y2} ${f(x - head * 0.45)},${f(end + 2)} ${f(x + head * 0.45)},${f(end + 2)}`, fill: "#D7263D"}, parent);
+  }
+  function renderEnergy(pos) {
+    dsvg.querySelectorAll(":scope > g").forEach((n) => n.remove());
+    const g = el("g", {}, dsvg), h = heatAt(st.min), up = pos.alt > 0;
+    txt(g, 28, 46, "Energy at the ground in NYC", {"font-size": 30, "font-weight": 700, fill: "#333"});
+    txt(g, 28, 80, "More arrows = more energy", {"font-size": 19, fill: "#555"});
+    const B = {x: 24, y: 100, w: 652, h: 560}, gy = B.y + B.h - 80, mid = B.x + B.w / 2;
+    // the Sun's side gets the sunlight: east (left) before noon, west (right) after
+    const inLeft = ((st.min % 1440) + 1440) % 1440 < 720, inX = inLeft ? B.x : mid, outX = inLeft ? mid : B.x, half = B.w / 2;
+    el("rect", {x: B.x, y: B.y, width: B.w, height: B.h, rx: 16, fill: up ? "#fff" : "#E3E6EE"}, g);
+    el("rect", {x: B.x, y: gy, width: B.w, height: B.y + B.h - gy, fill: "#7A5230"}, g);
+    txt(g, mid, B.y + B.h - 26, "ground", {"font-size": 22, "font-weight": 600, fill: "#fff", "text-anchor": "middle"});
+    el("line", {x1: mid, y1: B.y + 12, x2: mid, y2: gy, stroke: "#999", "stroke-width": 2, "stroke-dasharray": "6 7"}, g);
+    txt(g, inX + half / 2, B.y + 40, "Sunlight IN", {"font-size": 26, "font-weight": 700, fill: "#A8500A", "text-anchor": "middle"});
+    txt(g, outX + half / 2, B.y + 40, "Heat OUT", {"font-size": 26, "font-weight": 700, fill: "#B3152B", "text-anchor": "middle"});
+    const top = B.y + 64;
+    if (up && h.in) {
+      const id = "clipE" + (++clipN);
+      el("rect", {x: inX + 4, y: top, width: half - 8, height: gy - top + 2}, el("clipPath", {id}, el("defs", {}, g)));
+      const cg = el("g", {"clip-path": `url(#${id})`}, g), a = Math.max(pos.alt, 4) * rad, dx = (inLeft ? 1 : -1) * Math.cos(a), dy = Math.sin(a);
+      const L = 900;
+      for (let k = 0; k < h.in; k++) {
+        const x = inX + half * (0.5 + (k - (h.in - 1) / 2) * 0.17), tip = [x, gy + 2];
+        el("line", {x1: f(tip[0] - dx * L), y1: f(tip[1] - dy * L), x2: f(tip[0] - dx * 18), y2: f(tip[1] - dy * 18), stroke: "#F28C28", "stroke-width": 7}, cg);
+        const p = (r, t) => f(tip[0] + r * Math.cos(t)) + "," + f(tip[1] + r * Math.sin(t)), ang = Math.atan2(dy, dx);
+        el("polygon", {points: [tip[0] + "," + tip[1], p(24, ang + Math.PI - 0.42), p(24, ang + Math.PI + 0.42)].join(" "), fill: "#F28C28"}, cg);
+      }
+    }
+    for (let k = 0; k < h.out; k++) wavyUp(g, Math.round(outX + half * (0.5 + (k - (h.out - 1) / 2) * 0.22)), gy, top);
+    if (!up) txt(g, inX + half / 2, (top + gy) / 2, "Sun not up", {"font-size": 22, fill: "#666", "text-anchor": "middle"});
+    el("rect", {x: B.x, y: B.y, width: B.w, height: B.h, rx: 16, fill: "none", stroke: "#444", "stroke-width": 4}, g);
+    if (st.count) {   // counting: the counted side is outlined, the other side fades (Adam, 12/6 12:54)
+      const cx = st.count === "in" ? inX : outX, ox = st.count === "in" ? outX : inX;
+      el("rect", {x: ox, y: B.y, width: half, height: B.h, fill: "#fff", opacity: 0.78}, g);
+      el("rect", {x: cx + 4, y: B.y + 4, width: half - 8, height: B.h - 8, rx: 14, fill: "none", stroke: "#FFC20E", "stroke-width": 9}, g);
+    }
+  }
+  let locked = false;                           // the page around it can freeze the time while a student counts
+  window.addEventListener("message", (e) => {
+    const m = e.data || {};
+    if (m.setMin != null) { setPlaying(false); let v = +m.setMin; if (st.long && v < LO) v += 1440; st.min = Math.max(LO, Math.min(HI, v)); render(); }
+    if ("count" in m) { st.count = m.count || null; if (st.energy) render(); }
+    if ("energy" in m) { st.energy = !!m.energy; layout(); render(); }
+    if ("focus" in m) document.body.classList.toggle("focusE", !!m.focus);
+    if ("lock" in m) { $("slider").disabled = !!m.lock; locked = !!m.lock; }
+  });
+
   // ---------- render + controls ----------
   function render() {
     const pos = sunPos((st.min)), pinPos = st.pin == null ? null : sunPos((st.pin));
@@ -430,11 +535,12 @@
     $("slider").value = st.min;
     document.querySelectorAll("button.per").forEach((b) => b.classList.toggle("on", Math.abs(+b.dataset.min - st.min) < 0.5));
     renderDome(pos, pinPos);
-    if (st.direct) renderDirect(pos, pinPos);
+    if (st.energy) renderEnergy(pos); else if (st.direct) renderDirect(pos, pinPos);
+    if (window.parent !== window) window.parent.postMessage({ src: "suntracker", min: st.min }, "*");
   }
   function layout() {
-    $("paneDirect").hidden = !st.direct;
-    $("main").classList.toggle("two", st.direct);
+    $("paneDirect").hidden = !(st.direct || st.energy);
+    $("main").classList.toggle("two", st.direct || st.energy);
     $("dirBtn").classList.toggle("on", st.direct);
     $("ansBtn").classList.toggle("on", st.answers);
     $("fistBtn").classList.toggle("on", st.fists);
@@ -471,7 +577,7 @@
   let last = null;
   function frame(ts) {
     if (!st.playing) return;
-    if (last != null) { st.min += (ts - last) / 1000 * 20; if (st.min > 1080) st.min = 360; }   // 20 minutes of sky per second
+    if (last != null) { st.min += (ts - last) / 1000 * 20; if (st.min > HI) st.min = LO; }   // 20 minutes of sky per second
     last = ts; render(); requestAnimationFrame(frame);
   }
   function setPlaying(p) {
@@ -481,10 +587,10 @@
   }
   $("play").addEventListener("click", () => setPlaying(!st.playing));
   document.addEventListener("keydown", (e) => {
-    if (e.target.tagName === "INPUT") return;
+    if (e.target.tagName === "INPUT" || locked) return;
     if (e.key === " ") { e.preventDefault(); setPlaying(!st.playing); }
-    else if (e.key === "ArrowRight") { setPlaying(false); st.min = Math.min(1080, st.min + 5); render(); }
-    else if (e.key === "ArrowLeft") { setPlaying(false); st.min = Math.max(360, st.min - 5); render(); }
+    else if (e.key === "ArrowRight") { setPlaying(false); st.min = Math.min(HI, st.min + 5); render(); }
+    else if (e.key === "ArrowLeft") { setPlaying(false); st.min = Math.max(LO, st.min - 5); render(); }
     else if (e.key === "f" || e.key === "F") toggleFs();
   });
 

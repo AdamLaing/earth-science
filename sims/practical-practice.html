@@ -3154,9 +3154,10 @@ function drawLocks() {   // the top bar while behind
 function drawHomework() {
   const box = $("hw"); if (!HW_ON) { box.hidden = true; return; }
   const s = hwState(), goal = reviewGoal(T.t, metTabs(), s.day);
-  box.innerHTML = `<h2>${s.allDone ? "Homework today: done ✓" : "Homework today"}</h2>` +
+  const cerDue = !!(CER && CER.due);
+  box.innerHTML = `<h2>${s.allDone && !cerDue ? "Homework today: done ✓" : "Homework today"}</h2>` +
     todayHTML(s) + `<table class="hwT"><thead><tr><th></th><th></th><th>This week</th><th></th></tr></thead><tbody>` +
-    (s.left.length ? lessonRowHTML(s) : "") + vocabRowHTML(s) + reviewRowHTML(s, goal) + `</tbody></table>` +
+    (CER && (CER.due || CER.wait) ? cerRowHTML() : "") + (s.left.length ? lessonRowHTML(s) : "") + vocabRowHTML(s) + reviewRowHTML(s, goal) + `</tbody></table>` +
     (s.rOpen && goal === RV_GOAL_LO ? `<div class="star">⭐ Daily review: only ${RV_GOAL_LO} days this week. You earned it.</div>` : "");
   box.hidden = false;
   if ($("hwGo")) $("hwGo").onclick = startReview;
@@ -3170,6 +3171,7 @@ function todayHTML(s) {
   const fin = s.due.filter(i => T.met && T.met[idAt(i)] === s.day).map(i => i + 1);   // finished today: stays on the list with a ✓
   const say = a => a.length === 1 ? `Lesson ${a[0]}` : `Lessons ${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
   if (L.length) it.push(["lesson", say(L), false]); else if (fin.length) it.push(["lesson", say(fin), true]);
+  if (CER && CER.due) it.push(["cer", "CER 1", false]);
   if (s.vOk) it.push(["vocab", "Vocab words", s.vToday]);
   if (s.rOpen || REVIEW_AFTER - 1 <= Math.max(-1, ...s.due)) it.push(["review", "Daily review", s.rToday]);
   if (s.next === "vocab" && s.left.length) { const v = it.findIndex(x => x[0] === "vocab"); if (v > 0) it.unshift(...it.splice(v, 1)); }   // never done any vocab: the page sends them there first (vocabFirst)
@@ -3182,6 +3184,19 @@ function todayHTML(s) {
 }
 const marks = (n, of) => `<span class="marks" role="img" aria-label="${n} of ${of} days">${Array.from({ length: of }, (_, i) => `<i class="${i < n ? "on" : ""}">${i < n ? "✓" : ""}</i>`).join("")}</span>`;
 const hwRow = (key, s, name, status, mk, btn) => `<tr class="${s.next === key ? "next" : ""}"><td class="name">${name}</td><td>${status}</td><td class="mk">${mk}</td><td class="b">${btn}</td></tr>`;
+// CER 1 (Adam, 2026-12-11: "If students did not do the CER in class, it should end up in their HW box"): once the student's class
+// has saved both its night and day frames (getCer's cls), a One day cycle that isn't done is homework, first in the box, until it is.
+// It isn't part of the homework grade (Practice + Vocab) and doesn't lock anything. Before the frames are saved (Adam, 12/11: "If it's
+// during the class period and they're on the site, the CER should be at the top"), the same row says it's done in class (CER.wait);
+// it isn't homework yet, so it doesn't stop "Homework today: done". ⚠ The page can't tell which period a class meets, so a class that
+// hasn't had CER 1 yet sees the in-class row too.
+function cerRowHTML() {
+  const href = CTX.url ? CTX.url + "?page=cer" : "";
+  if (CER.wait) return `<tr class="next"><td class="name">CER 1</td><td><b>In class:</b> your class builds Night and Day together, then you build One day</td><td class="mk"></td>` +
+    `<td class="b">${href ? `<a class="btn" href="${href}" target="_top">Open →</a>` : `<button disabled>Open →</button>`}</td></tr>`;
+  return `<tr class="next"><td class="name">CER 1</td><td><b>${CER.started ? "Finish" : "Build"} your One day cycle</b> · not done in class</td><td class="mk"></td>` +
+    `<td class="b">${href ? `<a class="btn" href="${href}" target="_top">${CER.started ? "Keep going →" : "Start →"}</a>` : `<button disabled>Start →</button>`}</td></tr>`;
+}
 function lessonRowHTML(s) {   // only while a due lesson isn't done
   const i = s.lesson, run = runs()[idAt(i)] || null;
   return hwRow("lesson", s, "Lessons", `<b>Lesson ${i + 1}:</b> ${TABS[i].label} · ${s.left.length} left`, "",
@@ -3920,14 +3935,14 @@ function lessonFromHome(i) {   // a new lesson past the review's: point to the f
   $("rfReview").onclick = startReview; $("rfHome").onclick = goHome; $("rfLesson").onclick = () => startLesson(i);
 }
 function startLesson(i, more) {
-  if (!canOpen(i) || lockedOut("lesson", i, more)) return goHome();
+  if ((!canOpen(i) && !TEACH) || lockedOut("lesson", i, more)) return goHome();   // the teacher may open any lesson (12/11)
   ppStop();
   endTour(); rvScreenOff(); histReset(); st.review = false; st.drill = null; st.cx = null;
   st.tab = i; st.lesson = i; st.more = !!more;
   if (!more && !runs()[idAt(i)]) { runs()[idAt(i)] = { tour: 0, pics: 0 }; saveT(); }
   showView("lesson");
   newPicture();
-  if (!more && !runs()[idAt(i)].tour && TOURS[idAt(i)]) startTour();
+  if (!more && (!runs()[idAt(i)].tour || TEACH) && TOURS[idAt(i)]) startTour();   // the teacher always gets the tutorial (U3L11 slides, 12/11)
   else if (!more && !runs()[idAt(i)].tour) lessonTourDone();
 }
 // T.ls: { lesson id: { tour: 1 once the tutorial is done, pics: practice pictures done } } for each lesson in progress
@@ -5645,6 +5660,9 @@ function rtPicStart(pic, tab, title, land) {   // a reteach picture with no ques
 // (Adam, 2026-12-10: "when I click done on the end of the last step on a slide, it should bring me to the next slide").
 const toSlides = d => { try { window.parent.postMessage({ clicker: d }, "*"); } catch (er) {} };
 const teachDone = () => IN_FRAME && TEACH ? toSlides("next") : goHome();
+// ?teach=1&tab=9&tour=only (U3L11 slides; Adam, 12/11: "the L9 review should stop at the practice questions, it's just running
+// through the tutorial together"): the tutorial's last step says Done and goes back to the slides (or Home), not to the questions.
+const TOUR_ONLY = TEACH && params.get("tour") === "only";
 function freeStart() {
   rtSolo("free"); rtPicStart(RT_LAT, 4, "Explore: Earth and the sky", true);
   startTour({ steps: [rtFreeStep()], head: "Explore", next: "Done ✓", done: teachDone, end: true });
@@ -5722,7 +5740,7 @@ function tourStep() {
     document.body.classList.remove("rtwatch"); rtWatchSync();
   }
   $("tourBack").disabled = tour.i === 0 && !(IN_FRAME && TEACH);
-  $("tourNext").textContent = S.last ? (tour.cx ? tour.cx.next : "Start the questions →") : "Next →";
+  $("tourNext").textContent = S.last ? (tour.cx ? tour.cx.next : TOUR_ONLY ? "Done ✓" : "Start the questions →") : "Next →";
   $("tourNext").disabled = !tour.ok && !TEACH;   // ?teach=1: every step open
   rvNoteSync(); render(); rtZoomBtn();
 }
@@ -5846,6 +5864,7 @@ document.addEventListener("keydown", e => {
 });
 $("tourNext").onclick = () => { if (!tour.ok && !TEACH) return;
   if (tour.steps[tour.i].last && tour.cx) { const then = tour.cx.done || cxNext; endTour("cx"); then(); return; }
+  if (tour.steps[tour.i].last && TOUR_ONLY) { endTour(); teachDone(); return; }   // the slides' run-through stops before the questions
   if (tour.steps[tour.i].last) { lessonTourDone(); endTour(true); } else { tour.i++; tourStep(); } };
 // ---------- review notes (Adam, 2026-12-09: "a notes function ... like on the presentations") ----------
 // On an offline copy or with ?teach=1 (never on the students' page): a Note on any tutorial or reteach step, saved on this
@@ -5961,7 +5980,7 @@ function startPage() {   // Home; ?tab=N opens the lesson with id N - 1 (if it's
   if (goRt) { teachRt(+goRt[1], goRt[3] ? +goRt[3].slice(1) - 1 : 0, !!goRt[2] || goRt[1] !== "4", !!params.get("only"));
     if (params.get("at") === "end" && tour) { tour.i = tour.steps.length - 1; tourStep(); }   // the slides came back to it: its last step
     return; }
-  if (live(p0) && canOpen(p0)) return startLesson(p0);
+  if (live(p0) && (canOpen(p0) || TEACH)) return startLesson(p0);   // the teacher opens any live lesson (U3L11 slides: ?teach=1&tab=9, 12/11)
   if (params.get("go") === "review" && T.intro && metTabs().length && reviewOpen(T.met, KEY)) return startReview();   // the vocab page's "Daily review" button
   const goL1 = store.get("go-lesson1", 0);   // the vocab page's "Go to Lesson 1" button leaves the time it was clicked (2026-12-01)
   if (goL1) store.set("go-lesson1", 0);      // used once; an old one is ignored
@@ -6032,6 +6051,15 @@ const CX_FAKE = ({
 if (!ONLINE && params.get("cx"))   // a made-up marked practical, to try corrections without the Sheet. ?cx=lock: before class
   // (opens in ?cxin seconds, default 5), and then the page gets ?cx=4's practical, as it would from the Sheet (getLp)
   LPX = params.get("cx") === "lock" ? { locked: true, opens: Date.now() + 1000 * (Number(params.get("cxin")) || 5), label: "Thu 11:00" } : CX_FAKE[params.get("cx")] || null;
+// CER 1 for the HW box (12/11): the student's CER row and their class's frames, from the CER page's own getCer. ?cer=new|going|done offline.
+let CER = null;
+function cerFrom(r) {
+  if (!r) return null; let m = null; try { m = r.mine ? JSON.parse(r.mine) : null; } catch (e) { }
+  const cls = r.cls || {}, done = !!(m && m.done && m.done.circle);
+  return { due: !!(cls.night && cls.day) && !done, wait: !(cls.night && cls.day) && !done, done, started: !!(m && m.A && m.A.circle && m.A.circle.bf && m.A.circle.bf.shapes && m.A.circle.bf.shapes.length) };
+}
+if (ONLINE && CTX.url && !CTX.teacher) google.script.run.withSuccessHandler(r => { CER = cerFrom(r); if (st.view === "home") drawHomework(); }).withFailureHandler(() => { }).getCer("");
+if (!ONLINE && params.get("cer")) { const c = params.get("cer"); CER = { due: c === "new" || c === "going", wait: c === "wait", done: c === "done", started: c === "going" }; }
 if (!ONLINE) { vocabLoad(null); startPage(); }
 else {
   $("qtext").textContent = "Loading…";

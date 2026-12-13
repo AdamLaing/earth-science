@@ -2600,13 +2600,14 @@ function drawLocks() {   // the top bar while behind
 function drawHomework() {
   const box = $("hw"); if (!HW_ON) { box.hidden = true; return; }
   const s = hwState(), goal = reviewGoal(T.t, metTabs(), s.day);
-  const cerDue = !!(CER && CER.due);
-  box.innerHTML = `<h2>${s.allDone && !cerDue ? "Homework today: done ✓" : "Homework today"}</h2>` +
+  const cerDue = !!(CER && CER.due), svDue = surveyOpen() && !surveyDone();
+  box.innerHTML = `<h2>${s.allDone && !cerDue && !svDue ? "Homework today: done ✓" : "Homework today"}</h2>` +
     todayHTML(s) + `<table class="hwT"><thead><tr><th></th><th></th><th>This week</th><th></th></tr></thead><tbody>` +
-    (CER && (CER.due || CER.wait) ? cerRowHTML() : "") + (s.left.length ? lessonRowHTML(s) : "") + vocabRowHTML(s) + reviewRowHTML(s, goal) + `</tbody></table>` +
+    (surveyOpen() ? surveyRowHTML() : "") + (CER && (CER.due || CER.wait) ? cerRowHTML() : "") + (s.left.length ? lessonRowHTML(s) : "") + vocabRowHTML(s) + reviewRowHTML(s, goal) + `</tbody></table>` +
     (s.rOpen && goal === RV_GOAL_LO ? `<div class="star">⭐ Daily review: only ${RV_GOAL_LO} days this week. You earned it.</div>` : "");
   box.hidden = false;
   if ($("hwGo")) $("hwGo").onclick = startReview;
+  if ($("svDone")) $("svDone").onclick = () => { try { localStorage.setItem(SURVEY_KEY, "1"); } catch (e) { } drawHomework(); };
   if ($("hwLesson")) $("hwLesson").onclick = () => lessonFromHome(s.lesson);
 }
 // Adam, 2026-12-10: "a clear, concise addition to the hw box ... to show the students what they are expected to do today, not just
@@ -2617,6 +2618,7 @@ function todayHTML(s) {
   const fin = s.due.filter(i => T.met && T.met[idAt(i)] === s.day).map(i => i + 1);   // finished today: stays on the list with a ✓
   const say = a => a.length === 1 ? `Lesson ${a[0]}` : `Lessons ${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
   if (L.length) it.push(["lesson", say(L), false]); else if (fin.length) it.push(["lesson", say(fin), true]);
+  if (surveyOpen()) it.push(["survey", "Survey", surveyDone()]);
   if (CER && CER.due) it.push(["cer", "CER 1", false]);
   if (s.vOk) it.push(["vocab", "Vocab words", s.vToday]);
   if (s.rOpen || REVIEW_AFTER - 1 <= Math.max(-1, ...s.due)) it.push(["review", "Daily review", s.rToday]);
@@ -2634,6 +2636,25 @@ const hwRow = (key, s, name, status, mk, btn) => `<tr class="${s.next === key ? 
 // student's class's CER 1 period (cerFrom, Round 12), a CER 1 row is first in the box. Before the class's night frame is saved it
 // says it's done in class (CER.wait) and isn't homework yet; after, unfinished night and day frames are homework until Day is done.
 // It isn't part of the homework grade (Practice + Vocab) and doesn't lock anything.
+// Survey (Adam, 2026-12-13): the anonymous mid-year survey (Google Form) in the HW box, from the start of the student's class on Mon 12/14
+// (exactly when class starts, Adam 15:24; not before) until the end of Fri 12/18. The class comes from getCer (read-only; it works with CER_OFF). Class not known yet:
+// the latest start (Purple). "I submitted it" is kept in this browser only and sent nowhere: the survey stays anonymous.
+// ?survey=1 shows it on a copy, for testing.
+const SURVEY_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeA5Jiu0qwv8sBUKOQPmChiJj-sYNOflI1S6Z0bSPajfqfrjw/viewform?usp=header";
+const SURVEY_FROM = { Green: "2026-12-14T09:20:00", Orange: "2026-12-14T10:15:00", Blue: "2026-12-14T11:00:00", Purple: "2026-12-14T12:40:00" };   // period start times (SCHEDULE.md)
+const SURVEY_UNTIL = "2026-12-19T00:00:00", SURVEY_KEY = "esSurveyDec2026";
+let MY_SEC = null;
+function surveyOpen() {
+  if (params.get("survey")) return true;
+  const t = Date.now(), at = SURVEY_FROM[MY_SEC] || SURVEY_FROM.Purple;
+  return t >= new Date(at).getTime() && t < new Date(SURVEY_UNTIL).getTime();
+}
+const surveyDone = () => { try { return localStorage.getItem(SURVEY_KEY) === "1"; } catch (e) { return false; } };
+function surveyRowHTML() {
+  const d = surveyDone();
+  return `<tr class="${d ? "" : "next"}"><td class="name">Survey</td><td>${d ? "<b>Submitted.</b> Thank you!" : "<b>Anonymous:</b> help me see what's working in science and what isn't"}</td><td class="mk">${d ? "✓" : ""}</td>` +
+    `<td class="b">${d ? "" : `<a class="btn" href="${SURVEY_URL}" target="_blank" rel="noopener">Open survey ↗</a> <button id="svDone">I submitted it</button>`}</td></tr>`;
+}
 function cerRowHTML() {
   const href = CTX.url ? CTX.url + "?page=cer" : "";
   if (CER.wait) return `<tr class="next"><td class="name">CER 1</td><td><b>In class:</b> your class builds the night frame together, then you build your own night and day frames</td><td class="mk"></td>` +
@@ -5511,6 +5532,7 @@ function cerFrom(r) {
   const open = !!cls.night || started || done || !!(at && Date.now() >= new Date(at).getTime());
   return { open, due: open && !!cls.night && !done, wait: open && !cls.night && !done, done, started, fixed: !!CER_FIXED[r.section] && !started };
 }
+if (ONLINE && CTX.url && !CTX.teacher) google.script.run.withSuccessHandler(r => { MY_SEC = (r && r.section) || null; if (st.view === "home") drawHomework(); }).withFailureHandler(() => { }).getCer("");   // survey timing (above)
 if (ONLINE && CTX.url && !CTX.teacher && !CER_OFF) google.script.run.withSuccessHandler(r => { CER = cerFrom(r); if (st.view === "home") { drawHomework(); drawCerCard(); } }).withFailureHandler(() => { }).getCer("");
 if (!ONLINE && params.get("cer")) { const c = params.get("cer"); CER = c === "none" ? { open: false } : { open: true, due: c === "new" || c === "going", wait: c === "wait", done: c === "done", started: c === "going" }; }
 if (!ONLINE) { vocabLoad(null); startPage(); }

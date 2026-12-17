@@ -22,7 +22,12 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
-   "overlaps": [],
+   "overlaps": [
+    "absorb",
+    "release",
+    "direct sunlight",
+    "spread-out (indirect) sunlight"
+   ],
    "meaning": "What makes things happen or change.",
    "example": "Sunlight is energy",
    "say": "en·er·gy",
@@ -285,7 +290,9 @@ window.VOCAB["u3"] = {
     "rotates",
     "rotating"
    ],
-   "overlaps": [],
+   "overlaps": [
+    "tilt"
+   ],
    "meaning": "Spinning around itself.",
    "example": "Earth rotates once a day. This makes day and night.",
    "say": "ro·ta·tion",
@@ -618,6 +625,7 @@ window.VOCAB["u3"] = {
    "example": "The North Pole is 90º N.",
    "say": "North Pole",
    "confusable": "South Pole",
+   "called": "the North Pole",
    "recall": "The end of Earth's axis at 90° N.",
    "situation": "You are standing at a spot where every direction you can walk is south. Where are you?",
    "explains": [
@@ -682,6 +690,7 @@ window.VOCAB["u3"] = {
    "example": "The South Pole is 90º S.",
    "say": "South Pole",
    "confusable": "North Pole",
+   "called": "the South Pole",
    "recall": "The end of Earth's axis at 90° S.",
    "situation": "You are standing at a spot where every direction you can walk is north. Where are you?",
    "explains": [
@@ -741,13 +750,16 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
-   "overlaps": [],
+   "overlaps": [
+    "latitude"
+   ],
    "meaning": "An imaginary line around the middle of Earth, halfway between the poles.",
    "example": "The equator is 0º latitude, exactly halfway between the poles",
    "say": "e·qua·tor",
    "parts": "related word: equal",
    "tip": "The equator cuts Earth into two equal halves.",
    "confusable": "axis",
+   "called": "the equator",
    "situation": "Quito, Ecuador is at 0° latitude, halfway between the poles. What line is Quito on?",
    "explains": [
     {
@@ -814,6 +826,7 @@ window.VOCAB["u3"] = {
    "say": "hem·i·sphere",
    "parts": "hemi (half) + sphere (ball)",
    "confusable": "equator",
+   "recall": "Half of Earth.",
    "situation": "NYC is north of the equator. NYC is in the Northern ___.",
    "explains": [
     {
@@ -872,7 +885,10 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
-   "overlaps": [],
+   "overlaps": [
+    "equator",
+    "hemisphere"
+   ],
    "meaning": "Lines that run east and west around Earth. They tell how far north or south of the equator a place is.",
    "example": "Latitude lines are like the streets of Manhattan – they run East-West, but they are numbered North-South",
    "say": "lat·i·tude",
@@ -936,7 +952,9 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
-   "overlaps": [],
+   "overlaps": [
+    "hemisphere"
+   ],
    "meaning": "Lines that run from the North Pole to the South Pole. They tell how far east or west a place is.",
    "example": "Longitude lines are like the avenues of Manhattan – they run North-South, but they are numbered East-West",
    "say": "lon·gi·tude",
@@ -1070,6 +1088,7 @@ window.VOCAB["u3"] = {
    "example": "Horizontal is named after the horizon",
    "say": "ho·ri·zon",
    "parts": "related word: horizontal",
+   "called": "the horizon",
    "situation": "At sunrise, the Sun first peeks up where the sky seems to meet the ground. Where is the Sun?",
    "explains": [
     {

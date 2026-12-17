@@ -177,7 +177,12 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
-   "overlaps": [],
+   "overlaps": [
+    "absorb",
+    "release",
+    "direct sunlight",
+    "spread-out (indirect) sunlight"
+   ],
    "meaning": "What makes things happen or change.",
    "example": "Sunlight is energy",
    "say": "en·er·gy",
@@ -440,7 +445,9 @@ window.VOCAB["u3"] = {
     "rotates",
     "rotating"
    ],
-   "overlaps": [],
+   "overlaps": [
+    "tilt"
+   ],
    "meaning": "Spinning around itself.",
    "example": "Earth rotates once a day. This makes day and night.",
    "say": "ro·ta·tion",
@@ -773,6 +780,7 @@ window.VOCAB["u3"] = {
    "example": "The North Pole is 90º N.",
    "say": "North Pole",
    "confusable": "South Pole",
+   "called": "the North Pole",
    "recall": "The end of Earth's axis at 90° N.",
    "situation": "You are standing at a spot where every direction you can walk is south. Where are you?",
    "explains": [
@@ -837,6 +845,7 @@ window.VOCAB["u3"] = {
    "example": "The South Pole is 90º S.",
    "say": "South Pole",
    "confusable": "North Pole",
+   "called": "the South Pole",
    "recall": "The end of Earth's axis at 90° S.",
    "situation": "You are standing at a spot where every direction you can walk is north. Where are you?",
    "explains": [
@@ -896,13 +905,16 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
-   "overlaps": [],
+   "overlaps": [
+    "latitude"
+   ],
    "meaning": "An imaginary line around the middle of Earth, halfway between the poles.",
    "example": "The equator is 0º latitude, exactly halfway between the poles",
    "say": "e·qua·tor",
    "parts": "related word: equal",
    "tip": "The equator cuts Earth into two equal halves.",
    "confusable": "axis",
+   "called": "the equator",
    "situation": "Quito, Ecuador is at 0° latitude, halfway between the poles. What line is Quito on?",
    "explains": [
     {
@@ -969,6 +981,7 @@ window.VOCAB["u3"] = {
    "say": "hem·i·sphere",
    "parts": "hemi (half) + sphere (ball)",
    "confusable": "equator",
+   "recall": "Half of Earth.",
    "situation": "NYC is north of the equator. NYC is in the Northern ___.",
    "explains": [
     {
@@ -1027,7 +1040,10 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
-   "overlaps": [],
+   "overlaps": [
+    "equator",
+    "hemisphere"
+   ],
    "meaning": "Lines that run east and west around Earth. They tell how far north or south of the equator a place is.",
    "example": "Latitude lines are like the streets of Manhattan – they run East-West, but they are numbered North-South",
    "say": "lat·i·tude",
@@ -1091,7 +1107,9 @@ window.VOCAB["u3"] = {
     }
    ],
    "answers": [],
-   "overlaps": [],
+   "overlaps": [
+    "hemisphere"
+   ],
    "meaning": "Lines that run from the North Pole to the South Pole. They tell how far east or west a place is.",
    "example": "Longitude lines are like the avenues of Manhattan – they run North-South, but they are numbered East-West",
    "say": "lon·gi·tude",
@@ -1225,6 +1243,7 @@ window.VOCAB["u3"] = {
    "example": "Horizontal is named after the horizon",
    "say": "ho·ri·zon",
    "parts": "related word: horizontal",
+   "called": "the horizon",
    "situation": "At sunrise, the Sun first peeks up where the sky seems to meet the ground. Where is the Sun?",
    "explains": [
     {
@@ -1747,12 +1766,13 @@ function frayer(w, d, hide, sort) {
     : `<div class="fx ${cls}"><h4>${title}</h4>${inner}</div>`;
   const list = (arr, id) => sort ? `<ul id="${id}"></ul><p class="empty" id="${id}Empty">Sort the cards below.</p>`
     : arr.length ? `<ul>${arr.map(t => `<li>${esc(T(t))}</li>`).join("")}</ul>` : `<p class="empty">none yet</p>`;
-  return `<div class="frayer">${box("def", "fdef", "Definition", `<div>${esc(T(w.meaning))}</div>`)}` +
+  const def = hide === "word" ? clueOf(w) : w.meaning;   // word hidden: the short clue, so "hemi = half" can't give it away (2026-12-17)
+  return `<div class="frayer">${box("def", "fdef", "Definition", `<div>${esc(T(def))}</div>`)}` +
     box("pic", "fpic", "Picture", symOf(w) || `<p class="empty">no picture yet</p>`) +
     `<div class="fword${hide === "word" ? " hid" : ""}"><span>${hide === "word" ? "?" : esc(w.word)}</span></div>` +
     box("ex", "fex", "Examples", list(d.ex, "fxEx")) + box("non", "fnon", "Non-examples", list(d.non.map(n => n.text), "fxNon")) + `</div>`;
 }
-const frayerSay = (w, d, hide) => sentences([hide !== "def" && hide !== "word" ? "Definition: " + w.meaning : hide === "word" ? "Definition: " + maskLeaks(w.meaning, w) : "",
+const frayerSay = (w, d, hide) => sentences([hide !== "def" && hide !== "word" ? "Definition: " + w.meaning : hide === "word" ? "Definition: " + maskLeaks(clueOf(w), w) : "",
   hide !== "ex" && d.ex.length ? "Examples: " + d.ex.map(t => hide === "word" ? maskLeaks(t, w) : t).join(". ") : "",
   hide !== "non" && d.non.length ? "Non-examples: " + d.non.map(n => hide === "word" ? maskLeaks(n.text, w) : n.text).join(". ") : ""]);
 // the boxes a "What goes here?" question can hide for this word (each needs 2 other words that have something to show)
@@ -1781,14 +1801,14 @@ function makeItem(w, type) {
     const c = confusableOf(w);
     const fromC = c.yes.length && (!w.yes.length || Math.random() < 0.5);
     const ans = fromC ? c : w, cue = pick(ans.yes);
-    return { type, w, ask: "Which word fits?", big: cue,
+    return { type, w, ans, ask: "Which word fits?", big: cue,
       choices: shuffle([w, c].map(x => ({ text: x.word, ok: x === ans, why: meaningWhy(x) }))) };
   }
   if (type === "yn") {
     const useYes = w.yes.length && (!w.no.length || Math.random() < 0.5);
     const ex = useYes ? { text: pick(w.yes), why: "" } : pick(w.no);
-    const right = useYes ? `Yes. ${ex.text}: that is ${w.word}. ${meaningWhy(w)}` : `No. ${whyOK(ex.why, w) ? ex.why[0].toUpperCase() + ex.why.slice(1) + "." : ""} ${meaningWhy(w)}`;
-    return { type, w, ask: `Is this an example of ${w.word}?`, big: ex.text, yn: true,
+    const right = useYes ? `Yes. ${ex.text}: that is ${w.called || w.word}. ${meaningWhy(w)}` : `No. ${whyOK(ex.why, w) ? ex.why[0].toUpperCase() + ex.why.slice(1) + "." : ""} ${meaningWhy(w)}`;
+    return { type, w, ask: w.called ? `Is this ${w.called}?` : `Is this an example of ${w.word}?`, big: ex.text, yn: true,
       choices: [{ text: "Yes", ok: !!useYes, why: right }, { text: "No", ok: !useYes, why: right }] };
   }
   if (type === "apply") {
@@ -2019,7 +2039,7 @@ function showMeet(w) {
   const cards = shuffle([...d.ex.map(t => ({ text: t, ex: true, why: "" })), ...d.non.map(n => ({ text: n.text, ex: false, why: n.why }))]);
   $("app").innerHTML = `<div class="top"><span class="tag">New word</span><span class="prog"></span></div>
     <div class="card meet">${meetHTML(w)}${frayer(w, d, null, true)}
-    ${cards.length ? `<p><b>Sort each card:</b> is it an example of ${esc(w.word)}, or not?</p>` : ""}
+    ${cards.length ? `<p><b>Sort each card:</b> ${w.called ? `is it ${esc(w.called)}` : `is it an example of ${esc(w.word)}`}, or not?</p>` : ""}
     <div class="sortcards">${cards.map((c, i) => `<div class="scard" id="sc${i}"><p>${esc(c.text)}</p>
       <button class="act soft" data-i="${i}" data-ex="1">✓ Example</button> <button class="act soft" data-i="${i}" data-ex="0">✗ Not an example</button>
       <p class="why" hidden></p></div>`).join("")}</div></div>
@@ -2065,9 +2085,10 @@ function showItem(it) {
     }
     if (sess.i + 1 < sess.queue.length) keepPlace(sess.i + 1); else countSession();
     $("fb").className = "fb " + (ok ? "ok" : "bad"); $("fb").innerHTML = msg; $("fbRow").hidden = false;
-    // the whole Frayer model: a Frayer question fills in its ? box in place; any other question shows it under Next
+    // the whole Frayer model: a Frayer question fills in its ? box in place; any other question shows it under Next.
+    // A "Which one?" question shows the right answer's model, which may be the partner word (tilt for axis) (2026-12-17)
     if (it.frayer) document.querySelector(".card .frayer").outerHTML = frayer(it.w, it.fd);
-    else $("after").innerHTML = `<div class="after"><p>The whole Frayer model:</p>${frayer(it.w, frayerData(it.w))}</div>`;
+    else { const fw = it.ans || it.w; $("after").innerHTML = `<div class="after"><p>The whole Frayer model:</p>${frayer(fw, frayerData(fw))}</div>`; }
     $("next").hidden = false; $("next").focus();
     $("next").onclick = () => { sess.i++; next(); };
   };
@@ -2285,6 +2306,7 @@ function selftest() {
             if (it.hide === "ex" && it.choices.some(c => !c.ok && w.yes.some(t => c.text.includes(t)))) bad.push(`${k} ${w.word} fb: a wrong choice is one of its own examples`);
           }
           if (["mw", "recall", "apply"].includes(type) && leaks(it.big, w)) bad.push(`${k} ${w.word} ${type}: the prompt gives the word away: "${it.big}"`);
+          if (type === "pair" && !it.choices.some(c => c.ok && c.text === it.ans.word)) bad.push(`${k} ${w.word} pair: the Frayer shown after would not be the right answer's`);
           if (it.typed) continue;
           const texts = it.choices.map(c => c.text);
           if (it.choices.filter(c => c.ok).length !== 1) bad.push(`${k} ${w.word} ${type}: ${it.choices.filter(c => c.ok).length} right answers`);

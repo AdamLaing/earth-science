@@ -447,6 +447,13 @@
   pre#st { font-size: 13px; padding: 20px; }
 
   /* Practice practical (Adam, 2026-12-04) */
+  #newCard { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; border: 3px solid #2f9e44; border-radius: 14px; background: #ebfbee; padding: 10px 16px; margin: 0 0 16px; }
+  #newCard h3 { margin: 0; font-size: 20px; }
+  #newCard button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 16px; border-radius: 10px; border: 3px solid #2f9e44; background: #fff; color: #1e6b34; cursor: pointer; }
+  #newCard button:hover { background: #d3f9d8; }
+  #cxCard details.cxfold > summary { list-style: none; display: flex; align-items: center; gap: 12px; margin: 0; }
+  #cxCard details.cxfold > summary::-webkit-details-marker { display: none; }
+  #cxCard details.cxfold > summary::before { content: "▸"; color: #7a3e0c; } #cxCard details.cxfold[open] > summary::before { content: "▾"; }
   #cxCard { border: 3px solid #b5651d; border-radius: 14px; background: #fdf3e8; padding: 10px 16px; margin: 0 0 16px; font-size: 17px; }
   #cxCard .hwTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 4px; }
   #cxCard h3 { margin: 0; font-size: 20px; }
@@ -514,7 +521,7 @@
   <div class="row"><span id="rvMsg"></span><button id="rvCopyBtn">Copy</button><button id="rvClear">Clear all notes</button><button id="rvDlgClose">Close</button></div></dialog>
 <section id="home" hidden>
   <div class="homeHead"><h1>Earth Science Practice</h1><button id="introBtn">How this site works</button></div>
-  <div id="hw" hidden></div>  <div id="cxCard" hidden></div>
+  <div id="newCard" hidden></div>  <div id="hw" hidden></div>  <div id="cxCard" hidden></div>
   <div id="ppCard"></div>
   <div id="cerCard" hidden></div>
   <div id="freeCard"></div>
@@ -6117,7 +6124,7 @@ function cxHasL1(n) {   // does question n's kind come in level 1 questions? (as
 }
 const cxPlan = t => { const r = CX_TIERS[t.tier], n = t.qs.length, re = r.ex && cxParts(t.k, t.qs.map(x => x.n)).length;
   return `${re ? "A step-by-step reteach, then look" : "Look"} again at ${n === 1 ? "the question" : `the ${n} questions`}${r.ex ? ", see worked examples" : ""}, then get <b>${r.need} in a row</b> right${r.l1 ? " (level 1 questions first)" : ""}`; };
-let CX_SHOW = false;   // the scores start hidden every time the page opens
+let CX_SHOW = false, CX_OPEN = false;   // the scores start hidden every time the page opens; so does a finished (folded) corrections card
 function drawCxCard() {
   const box = $("cxCard");
   if (cxLocked()) { box.hidden = false; box.innerHTML = `<div class="hwTop"><h3>🛠 Lab practical corrections</h3></div><div>Your lab practical corrections open in class (${escH(LPX.label || "")}).</div>`; return; }
@@ -6142,12 +6149,17 @@ function drawCxCard() {
     return `<tr><td class="n">Target ${k}</td><td>${TARGETS[k]}${mine}</td><td class="res">${CX_SHOW ? `${half(right)} of ${of} right (${cxPct(right, of)}%)${t ? "" : ` <span class="ok">✓</span>`}` +
       (sc.now > sc.base ? `<br><span class="cxnow">with corrections: ${half(sc.now)} (${cxPct(sc.now, of)}%)</span>` : "") : ""}</td>` +
       `<td>${!t ? `<span class="ok">Nothing to correct</span>` : t.done ? `<span class="ok">✓ Corrected</span>` : `${cxPlan(t)}<br><button data-cx="${t.k}">${sv[t.k] ? "Keep going" : "Start"} →</button>`}</td></tr>`; }).join("");
-  box.innerHTML = `<div class="hwTop"><h3>🛠 Lab practical corrections</h3>${left.length ? `<button id="cxGo">${left.length === ts.length && !left.some(t => sv[t.k]) ? "Start" : "Keep going"} →</button>` : ""}</div>` +
+  const head = `<div class="hwTop"><h3>🛠 Lab practical corrections</h3>${left.length ? `<button id="cxGo">${left.length === ts.length && !left.some(t => sv[t.k]) ? "Start" : "Keep going"} →</button>` : ""}</div>` +
     `<div>${say}</div>` +
     `<div class="cxres"><b>Your lab practical, target by target</b>${ts.length ? ` · ${ts.length - left.length} of ${ts.length} targets corrected` : ""} <button id="cxShow">${CX_SHOW ? "Hide my scores" : "Show my scores"}</button></div>` +
     (CX_SHOW ? (S => `<div class="cxtot">Your score on the practical: <b>${half(S.base)} of ${S.of}</b> (${cxPct(S.base, S.of)}%)` +
       (S.now > S.base ? ` · with your corrections so far: <b>${half(S.now)} of ${S.of}</b> (${cxPct(S.now, S.of)}%)` : "") + `</div>`)(cxScore()) : "") +
     `<table>${rows}</table>`;
+  // Finished (or nothing to correct): folded to one line, open on a click (Adam, 12/16 19:18: "completed lab practical corrections
+  // should get collapsed"). It stays as the student left it while the page is open (CX_OPEN).
+  box.innerHTML = left.length ? head : `<details class="cxfold"${CX_OPEN ? " open" : ""}><summary><h3>🛠 Lab practical corrections</h3><span class="ok">✓ Done</span></summary>` +
+    head.replace(/^<div class="hwTop"><h3>[^<]*<\/h3>/, '<div class="hwTop">') + `</details>`;
+  if (box.querySelector("details.cxfold")) box.querySelector("details.cxfold").ontoggle = e => { CX_OPEN = e.target.open; };
   $("cxShow").onclick = () => { CX_SHOW = !CX_SHOW; drawCxCard(); };
   if ($("cxGo")) $("cxGo").onclick = () => startCx((left.find(t => sv[t.k]) || left[0]).k);
   box.querySelectorAll("[data-cx]").forEach(b => b.onclick = () => startCx(+b.dataset.cx));
@@ -6410,7 +6422,7 @@ function showView(v) {
 function goHome() {
   ppStop(); lookQuiet(); endTour(); rvScreenOff(); st.review = false; st.lesson = null; st.drill = null; st.cx = null;   // a review or lesson in progress keeps its place (T.rv, T.ls)
   if (st.free) { LAND_ON = st.free.land0; landLabel(); st.free = null; }   // free mode / a teacher run: continents back how they were
-  showView("home"); drawHomework(); drawCxCard(); drawPPCard(); drawCerCard(); drawFreeCard(); drawTeachCard(); drawLessons(); drawTargets();
+  showView("home"); drawNewCard(); drawHomework(); drawCxCard(); drawPPCard(); drawCerCard(); drawFreeCard(); drawTeachCard(); drawLessons(); drawTargets();
   $("lessonsBox").open = !HW_ON; $("targets").open = !HW_ON || hwState().allDone;   // homework first (Adam, 2026-12-04)
 }
 function drawWhere() {
@@ -6428,6 +6440,18 @@ function drawWhere() {
 // Lessons tabbed by unit (Adam, 2026-12-16): a tab per unit; the list shows the picked unit's lessons only. Opens on the
 // unit of the first lesson still to do, else Unit 3.
 let lsUnit = null;
+// Newly posted review lessons from past units (Adam, 12/16 19:18: "some kind of banner at the top guiding students to the newly
+// posted review material from past units"). One line and one button (TEACHING-BIBLE 3.11): the button opens that unit's tab in
+// Lessons. Shows once the unit's lessons are open, until the student has started or finished one of them.
+function drawNewCard() {
+  const box = $("newCard"), r = runs();
+  const u = [1].find(U => { const is = TABS.map((t, i) => i).filter(i => tabUnit(i) === U && live(i));
+    return is.length && !is.some(i => lessonDone(T.met, i) || r[idAt(i)]); });
+  if (u == null) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<h3>🆕 New: Unit ${u} review lessons</h3><button id="newGo">See them →</button>`;
+  $("newGo").onclick = () => { lsUnit = u; $("lessonsBox").open = true; drawLessons(); $("lessonsBox").scrollIntoView({ behavior: "smooth", block: "start" }); };
+}
 function drawLessons() {
   const tt = tabTargets(), all = TABS.map((t, i) => i);
   const todo = all.find(i => live(i) && canOpen(i) && !lessonDone(T.met, i));
@@ -8907,7 +8931,7 @@ setInterval(() => {
     if (r === undefined) return;   // couldn't reach the Sheet: ask again in 5 minutes
     LPX = r || null;
     if (cxLocked()) return;
-    drawLocks(); if (st.view === "home") { drawHomework(); drawCxCard(); drawLessons(); }
+    drawLocks(); if (st.view === "home") { drawNewCard(); drawHomework(); drawCxCard(); drawLessons(); }
   });
 }, ONLINE ? 15000 : 500);
 })();

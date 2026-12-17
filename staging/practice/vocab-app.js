@@ -1520,7 +1520,7 @@ function recordResult(r) {
   const log = store.get("vocab-log", []); log.push(r); store.set("vocab-log", log.slice(-500));
   if (!ONLINE) return;
   if (r.type === "session") Q.sessions.push({ unit: r.unit, n: r.n, right: r.right, at: r.at });
-  else Q.answers.push({ unit: r.unit, word: r.word, step: r.type, ok: !!r.ok, hinted: !!r.hinted, at: r.at });
+  else Q.answers.push(Object.assign({ unit: r.unit, word: r.word, step: r.type, ok: !!r.ok, hinted: !!r.hinted, at: r.at }, r.pick ? { pick: r.pick } : {}));
   store.set("vocab-queue", Q); syncSoon();
 }
 
@@ -1840,7 +1840,9 @@ function grade(it, ok, hinted) {
     else if (ok) { s.due = t + Math.min(1, INTERVAL[s.box]); }
     else { s.box = Math.min(s.box, 1); s.due = t; again = true; }
   }
-  recordResult({ unit: unit.key, word: it.w.word, type: it.type, ok, hinted: !!hinted, day: t, at: NOW() });
+  // a typed answer's wrong tries go to the Sheet's Picked column, so real misspellings can be looked at (Adam, 2026-12-17)
+  const pick = (it.missed || []).join(" | ");
+  recordResult({ unit: unit.key, word: it.w.word, type: it.type, ok, hinted: !!hinted, day: t, at: NOW(), ...(pick ? { pick } : {}) });
   save();
   return again;
 }
@@ -2094,6 +2096,7 @@ function showItem(it) {
     const r = judge(it.w, $("ans").value);
     if (!r) { $("ans").focus(); return; }
     tries++;
+    if (!r.ok) (it.missed || (it.missed = [])).push($("ans").value.trim().slice(0, 40));
     if (r.ok) {
       $("ans").disabled = $("check").disabled = $("hint").disabled = true;
       return finish(true, hinted, `✓ Right${r.exact ? "" : `. It's spelled: <b>${esc(target)}</b>`}. ${esc(meaningWhy(it.w))}`);
@@ -2102,6 +2105,7 @@ function showItem(it) {
       showHint();
       $("fb").className = "fb info";
       $("fb").innerHTML = r.other ? `"${esc($("ans").value)}" is a different word: ${esc(meaningWhy(r.other))}<br>Try once more.` : "Not quite. Here's a hint. Try once more.";
+      $("fb").innerHTML += `<br><span class="muted">🎤 Hard to spell? You can say it with dictation.</span>`;
       $("fbRow").hidden = false; $("ans").select();
       return;
     }

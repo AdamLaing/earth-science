@@ -449,6 +449,8 @@
   /* Practice practical (Adam, 2026-12-04) */
   #newCard { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; border: 3px solid #2f9e44; border-radius: 14px; background: #ebfbee; padding: 10px 16px; margin: 0 0 16px; }
   #newCard h3 { margin: 0; font-size: 20px; }
+  #testCard { border: 2px dashed #868e96; border-radius: 12px; padding: 8px 14px; margin: 16px 0 0; font-size: 15px; color: #444; }
+  #testCard button { font-family: var(--font); font-size: 15px; padding: 4px 12px; margin: 4px 8px 0 0; border-radius: 8px; border: 2px solid #868e96; background: #fff; cursor: pointer; }
   #newCard button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 16px; border-radius: 10px; border: 3px solid #2f9e44; background: #fff; color: #1e6b34; cursor: pointer; }
   #newCard button:hover { background: #d3f9d8; }
   #cxCard details.cxfold > summary { list-style: none; display: flex; align-items: center; gap: 12px; margin: 0; }
@@ -530,7 +532,7 @@
     <details id="lessonsBox"><summary>Lessons: redo one or look ahead</summary><div id="lessons"></div></details>
   </div>
   <details id="targets" open><summary>My targets</summary><div id="tgtList"></div></details>
-</section>
+  <div id="testCard" hidden></div></section>
 <main>
   <section id="pic"><svg id="svg" viewBox="0 0 900 580" role="img" aria-label="Practice picture"></svg>
     <div id="skylab" hidden>
@@ -6422,7 +6424,7 @@ function showView(v) {
 function goHome() {
   ppStop(); lookQuiet(); endTour(); rvScreenOff(); st.review = false; st.lesson = null; st.drill = null; st.cx = null;   // a review or lesson in progress keeps its place (T.rv, T.ls)
   if (st.free) { LAND_ON = st.free.land0; landLabel(); st.free = null; }   // free mode / a teacher run: continents back how they were
-  showView("home"); drawNewCard(); drawHomework(); drawCxCard(); drawPPCard(); drawCerCard(); drawFreeCard(); drawTeachCard(); drawLessons(); drawTargets();
+  showView("home"); drawNewCard(); drawTestCard(); drawHomework(); drawCxCard(); drawPPCard(); drawCerCard(); drawFreeCard(); drawTeachCard(); drawLessons(); drawTargets();
   $("lessonsBox").open = !HW_ON; $("targets").open = !HW_ON || hwState().allDone;   // homework first (Adam, 2026-12-04)
 }
 function drawWhere() {
@@ -6443,6 +6445,20 @@ let lsUnit = null;
 // Newly posted review lessons from past units (Adam, 12/16 19:18: "some kind of banner at the top guiding students to the newly
 // posted review material from past units"). One line and one button (TEACHING-BIBLE 3.11): the button opens that unit's tab in
 // Lessons. Shows once the unit's lessons are open, until the student has started or finished one of them.
+// Teacher test tools (Adam, 12/16 19:23: "my test account on my email doesn't have the corrections completed or the u3 lessons
+// finished. can you fix that?"). The signed-in teacher only (CTX.teacher comes from Code.gs, so a student can't turn it on), or
+// ?teach=1 offline. Changes only that account's own progress, saved the usual way. Adds only: nothing here can be undone, since
+// the Sheet's copy is merged back in.
+function drawTestCard() {
+  const box = $("testCard"); box.hidden = !(ONLINE ? CTX.teacher : TEACH); if (box.hidden) return;
+  const u3 = TABS.map((t, i) => i).filter(i => tabUnit(i) === 3 && live(i)), u3left = u3.filter(i => !lessonDone(T.met, i));
+  const cxLeft = cxTargets().filter(t => !t.done).length;
+  box.innerHTML = `<b>Teacher test tools</b> (only your account sees this; it changes only your own progress)<br>` +
+    `<button id="tstU3"${u3left.length ? "" : " disabled"}>Mark Unit 3 lessons done${u3left.length ? ` (${u3left.length} left)` : " ✓"}</button>` +
+    `<button id="tstCx"${cxLeft ? "" : " disabled"}>${LPX && LPX.of ? `Mark my corrections done${cxLeft ? "" : " ✓"}` : "No marked practical for this account"}</button>`;
+  $("tstU3").onclick = () => { T.met = T.met || {}; u3left.forEach(i => { T.met[idAt(i)] = today(); delete runs()[idAt(i)]; }); saveT(); goHome(); };
+  $("tstCx").onclick = () => { T.cx = T.cx || {}; ((LPX && LPX.qs) || []).forEach(x => { if (!T.cx[x.n]) T.cx[x.n] = today(); }); T.cxp = {}; saveT(); goHome(); };
+}
 function drawNewCard() {
   const box = $("newCard"), r = runs();
   const u = [1].find(U => { const is = TABS.map((t, i) => i).filter(i => tabUnit(i) === U && live(i));
@@ -8931,7 +8947,7 @@ setInterval(() => {
     if (r === undefined) return;   // couldn't reach the Sheet: ask again in 5 minutes
     LPX = r || null;
     if (cxLocked()) return;
-    drawLocks(); if (st.view === "home") { drawNewCard(); drawHomework(); drawCxCard(); drawLessons(); }
+    drawLocks(); if (st.view === "home") { drawNewCard(); drawTestCard(); drawHomework(); drawCxCard(); drawLessons(); }
   });
 }, ONLINE ? 15000 : 500);
 })();

@@ -1840,7 +1840,8 @@ function grade(it, ok, hinted) {
     else if (ok) { s.due = t + Math.min(1, INTERVAL[s.box]); }
     else { s.box = Math.min(s.box, 1); s.due = t; again = true; }
   }
-  // a typed answer's wrong tries go to the Sheet's Picked column, so real misspellings can be looked at (Adam, 2026-12-17)
+  // a typed answer's tries that weren't spelled exactly (wrong ones, and misspellings that were accepted) go to the Sheet's
+  // Picked column, so real misspellings can be looked at (Adam, 2026-12-17). When Right is TRUE, the last one was accepted.
   const pick = (it.missed || []).join(" | ");
   recordResult({ unit: unit.key, word: it.w.word, type: it.type, ok, hinted: !!hinted, day: t, at: NOW(), ...(pick ? { pick } : {}) });
   save();
@@ -2096,7 +2097,7 @@ function showItem(it) {
     const r = judge(it.w, $("ans").value);
     if (!r) { $("ans").focus(); return; }
     tries++;
-    if (!r.ok) (it.missed || (it.missed = [])).push($("ans").value.trim().slice(0, 40));
+    if (!r.exact) (it.missed || (it.missed = [])).push($("ans").value.trim().slice(0, 40));   // wrong, or accepted but misspelled
     if (r.ok) {
       $("ans").disabled = $("check").disabled = $("hint").disabled = true;
       return finish(true, hinted, `✓ Right${r.exact ? "" : `. It's spelled: <b>${esc(target)}</b>`}. ${esc(meaningWhy(it.w))}`);

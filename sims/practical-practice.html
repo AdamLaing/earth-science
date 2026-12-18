@@ -153,6 +153,18 @@
   #choices button.right { border-color: #1e8449; background: #1e8449; color: #fff; }
   #choices button.right small { color: #e8f8ee; }
   #choices button:disabled { cursor: default; }
+  /* pick-one answers are dragged into the box under the question; a tap does nothing (Adam, 2026-12-18) */
+  #ansRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; } #ansRow[hidden] { display: none; }
+  #ansRow .dhint { font-size: 16px; color: #555; }
+  #ansSlot { min-width: 220px; min-height: 52px; padding: 6px 14px; border: 3px dashed #b08900; border-radius: 12px; background: #fff; font-size: 22px; font-weight: 700;
+             display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #ansSlot.hot { background: #fff6cf; border-style: solid; }
+  #ansSlot.no { border: 3px solid #c0392b; background: #fdecea; color: #c0392b; text-decoration: line-through; }
+  #ansSlot.set { border: 3px solid #1e8449; background: #1e8449; color: #fff; } #ansSlot.set small { color: #e8f8ee; }
+  #ansSlot small, button.ghost small { display: block; font-size: 14px; font-weight: 400; } #ansSlot svg { display: block; width: 160px; height: auto; }
+  #choices button.drag { cursor: grab; touch-action: none; user-select: none; } #choices button.drag:disabled { cursor: default; } #choices button.lift { opacity: .35; }
+  button.ghost { position: fixed; z-index: 9999; pointer-events: none; cursor: grabbing; box-shadow: 0 6px 14px rgba(0,0,0,.25); font-family: var(--font); font-size: 22px; font-weight: 700;
+                 padding: 6px 14px; border: 3px solid #444; border-radius: 12px; background: #fff; color: #222; margin: 0; } button.ghost svg { display: block; width: 100%; height: auto; }
   #feedback { min-height: 30px; margin: 14px 0 8px; font-size: 19px; }
   #feedback.try { color: #a04000; }
   #feedback.done { background: #f4f9f5; border-left: 6px solid #1e8449; padding: 8px 12px; border-radius: 6px; }
@@ -216,6 +228,7 @@
   #tourBtns button.rvn.has, #tourBtns button.rvn.on { background: #FFF4D6; border-color: #E0A800; color: #222; }
   #tourBtns button.rvn[hidden] { display: none; }
   #rvBar { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: flex; gap: 8px; } #rvBar[hidden] { display: none; }
+  body.staged #rvBar { bottom: 48px; } body.staged #rvBox { bottom: 92px; }   /* above the school page's red 'Staging copy' badge */
   #rvBox { position: fixed; left: 16px; bottom: 60px; width: min(440px, calc(100vw - 32px)); background: #FFFBEA; border: 3px solid #E0A800; border-radius: 12px; padding: 10px; z-index: 50; box-shadow: 0 4px 18px rgba(0,0,0,.2); }
   #rvBox[hidden] { display: none; }
   #rvBox textarea { width: 100%; box-sizing: border-box; height: 130px; font-family: var(--font); font-size: 16px; margin-top: 6px; }
@@ -241,7 +254,7 @@
   #freeCard button, #teachCard button { font-family: var(--font); font-size: 17px; font-weight: 700; padding: 6px 16px; border-radius: 10px; border: 3px solid #7A5230; background: #fff; color: #7A5230; cursor: pointer; margin: 4px 6px 0 0; }
   #teachCard button { border-color: #1F8A9E; color: #145f6d; }
   #tourBtns #tourSkip { margin-left: auto; background: none; border: none; color: #666; font-size: 15px; font-weight: 400; text-decoration: underline; padding: 4px; }
-  body.touring #intro, body.touring #qcount, body.touring #qtext, body.touring #choices, body.touring #feedback,
+  body.touring #intro, body.touring #qcount, body.touring #qtext, body.touring #ansRow, body.touring #choices, body.touring #feedback,
   body.touring #sky, body.touring #next, body.touring #score, body.touring #tourBtn { display: none; }
   .sayrow { display: flex; gap: 10px; align-items: flex-start; }
   .sayrow > :first-child { flex: 1; min-width: 0; }
@@ -442,7 +455,7 @@
   #rv .go { font-family: var(--font); font-size: 18px; font-weight: 700; padding: 8px 18px; margin-top: 10px; border-radius: 10px; border: 3px solid var(--teal);
             background: var(--teal); color: #fff; cursor: pointer; }
   #rv .go:disabled { opacity: 0.35; cursor: default; }
-  body.rvscreen #introRow, body.rvscreen #qcount, body.rvscreen #qrow, body.rvscreen #choices, body.rvscreen #check,
+  body.rvscreen #introRow, body.rvscreen #qcount, body.rvscreen #qrow, body.rvscreen #ansRow, body.rvscreen #choices, body.rvscreen #check,
   body.rvscreen #fbrow, body.rvscreen #sky, body.rvscreen #next, body.rvscreen #score, body.rvscreen #tourBtn, body.rvscreen #tour { display: none; }
   pre#st { font-size: 13px; padding: 20px; }
 
@@ -576,6 +589,7 @@
     <div class="sayrow" id="introRow"><p id="intro"></p><button class="say" id="sayIntro"></button></div>
     <div id="qcount"></div>
     <div class="sayrow" id="qrow"><div id="qtext"></div><button class="say" id="sayQ"></button></div>
+    <div id="ansRow" hidden><span class="dhint">Drag one into the box:</span><div id="ansSlot" class="dslot" aria-label="Drop your answer here"></div></div>
     <div id="choices"></div>
     <button id="check" hidden disabled>Check my answer</button>
     <div id="ppNav" hidden><button id="ppPrev">← Back</button><button id="ppNext">Next →</button><button id="ppScr" hidden>Back to the scramble</button></div>
@@ -4056,7 +4070,9 @@ function phaseProb(qs, intro) {
 // try was wrong (Adam, 12/16)
 const TC_WATER = { x: 31, y: 92, s: 0.95 };
 function phaseFrame(prob, q) {
-  const want = q.frame ? "graph" : q.hintFrame && st.tries > 0 && !st.done ? "water" : q.hintFrame && st.done && prob.frameOn === "water" && !q.watchAfter ? "water" : null;   // watchAfter: the answer runs the step, so the water must show
+  // a predict question (watchAfter) hides the graph, so its hint frame goes over the graph and the water stays in view
+  // (student report 12/17: "when the changes frame pops up, I can't replay the molecules"; Adam: "an actual issue")
+  const want = q.frame ? "graph" : q.hintFrame && st.tries > 0 && !st.done ? (q.watchAfter ? "graph" : "water") : q.hintFrame && st.done && prob.frameOn === "water" && !q.watchAfter ? "water" : null;   // watchAfter: the answer runs the step, so the water must show
   if ((prob.frameOn || null) !== want) { prob.frameOn = want; render(); }
 }
 // Unit 1 pictures (Adam, 12/16: the same which-picture question came up two pictures in a row, "Probably no repeats is better"):
@@ -4083,11 +4099,14 @@ function phaseShow(prob, q, on) {
   if (s.predict && !on) {
     // waits at the step's start; a phase change with sim.watch runs over and over while they predict, with the answer covered
     // (Adam, 12/16: "show the phase change in the model to emphasize what the question is asking about")
-    const key = "wait" + st.qi;
-    if (prob.simAt !== key) { prob.simAt = key; sim.set({ speed: "normal" }); sim.setHide(s.hide);
-      if (s.watch) { sim.jump(s.step, { stepOnly: true }); simLoop(s.step, () => !tour && st.prob === prob && prob.simAt === key); }
+    // After a wrong first try on a temperature or speed prediction (watchAfter), the step runs over and over too, with the
+    // thermometer covered (student report 12/17: "I can't replay the molecules"; Adam, 12/18: "loop it after a wrong first try", both kinds)
+    const loop = s.watch || (q.watchAfter && st.tries > 0), hide = loop && !s.watch ? Object.assign({}, s.hide, { therm: "start" }) : s.hide;
+    const key = (loop ? "loop" : "wait") + st.qi;
+    if (prob.simAt !== key) { prob.simAt = key; sim.set({ speed: "normal" }); sim.setHide(hide);
+      if (loop) { sim.jump(s.step, { stepOnly: true }); simLoop(s.step, () => !tour && st.prob === prob && prob.simAt === key); }
       else { clearInterval(simLoopT); sim.jump(s.step, { go: false, past: s.past }); sim.pause(); } }   // paused under a big ⏸: nothing moves, the graph doesn't run on (Adam, 12/16)   // !tour: a tutorial opened over the question stops its loop (Adam, 12/16 09:59: step 1 jumped into boiling)
-    sim.setHide(s.hide); return;
+    sim.setHide(hide); return;
   }
   sim.setHide(s.predict ? {} : s.hide);
   // every question starts the step over (Adam, 12/16: "Each question based on watching the change happen should restart the change")
@@ -5223,7 +5242,8 @@ function mergeCopies(x, y) {
     const seen = new Set();
     out.pp = [...(b.pp || []), ...(a.pp || [])].filter(r => r && r.at && !seen.has(r.at) && seen.add(r.at)).sort((x, y) => x.at - y.at).slice(-10);   // PP_KEEP
   }
-  if (a.cx || b.cx) out.cx = Object.assign({}, b.cx, a.cx);   // lab practical questions corrected, from either copy
+  if (a.cx || b.cx) { out.cx = Object.assign({}, b.cx, a.cx);   // lab practical questions corrected, from either copy
+    Object.keys(b.cx || {}).forEach(n => { if (Number(b.cx[n]) > Number(out.cx[n])) out.cx[n] = b.cx[n]; }); }   // the later day (2026-12-18: lp.redo)
   if (a.rv && b.rv) {   // today's review: the copy that got further
     const far = r => [r.d, r.extra ? 1 : 0, r.extra ? 0 : r.done ? 1 : 0, r.extra ? 0 : r.n || 0], fa = far(a.rv), fb = far(b.rv), i = fa.findIndex((v, j) => v !== fb[j]);
     out.rv = i >= 0 && fb[i] > fa[i] ? b.rv : a.rv;
@@ -5945,7 +5965,7 @@ function ppShow() {   // station r.i, question r.q
   st.qi = r.q; st.done = false; st.tries = 0; st.wrong = []; st.shown = null; st.fb = null; st.sel = []; st.firstIdea = null; st.firstPick = null;
   if (st.prob !== p) { st.tab = p.tab; st.prob = p; setupPicture(); }
   const q = p.questions[r.q], a = r.a[r.i][r.q];
-  $("qtext").innerHTML = q.text;
+  $("qtext").innerHTML = q.text; $("ansRow").hidden = true;
   const box = $("choices"); box.innerHTML = ""; box.className = q.pics ? "pics" : q.scale ? "scale" : q.grid ? "grid8" : q.times ? "times" : q.list ? "list" : "";
   const GRID = { NW: [1, 1], N: [1, 2], NE: [1, 3], W: [2, 1], E: [2, 3], SW: [3, 1], S: [3, 2], SE: [3, 3], "The Sun is not out": [2, 2] };
   q.choices.forEach((c, i) => {
@@ -6088,8 +6108,13 @@ function lpSay(n, v) {   // a key or a marked answer, in the answer sheet's word
 // 2026-12-10 (Adam: "each target ... up to 80%", graded by target): exactly 80% of the target (rounding down to a half point kept every
 // target under 80%: T4 77, T5 78, T8 79, T9 75). Same rule in Code.gs cxByTarget_.
 const cxCapOf = of => CX_CAP * of;
+// Adam, 2026-12-18: a student who retook the practical redoes corrections on the new scores. For that student the Sheet sends
+// lp.redo (a day, counted like today()): corrections and progress saved before that day don't count (Code.gs cxRedoAll_).
+const cxRedo = () => (LPX && Number(LPX.redo)) || 0;
+function cxDoneMap() { const r = cxRedo(), d = T.cx || {}; if (!r) return d; const o = {}; Object.keys(d).forEach(n => { if (Number(d[n]) >= r) o[n] = d[n]; }); return o; }
+function cxpMap() { const r = cxRedo(), p = T.cxp || {}; if (!r) return p; const o = {}; Object.keys(p).forEach(k => { if (p[k] && (Number(p[k].d) || 0) >= r) o[k] = p[k]; }); return o; }
 function cxTargetScore(k) {   // { of, base, now } for target k, in points
-  const of = LP_TARGET.filter(t => t === k).length, done = T.cx || {}, mine = ((LPX && LPX.qs) || []).filter(x => LP_TARGET[x.n - 1] === k);
+  const of = LP_TARGET.filter(t => t === k).length, done = cxDoneMap(), mine = ((LPX && LPX.qs) || []).filter(x => LP_TARGET[x.n - 1] === k);
   // Adam, 2026-12-10 12:39: "either get the corrections points for hitting the streak, or they don't": all or nothing per target
   // (hitting the streak marks every missed question in it). Same rule in Code.gs cxByTarget_.
   const base = of - mine.reduce((m, x) => m + 1 - (Number(x.pts) || 0), 0), hit = mine.length > 0 && mine.every(x => done[x.n]);
@@ -6106,7 +6131,7 @@ function cxScore() {   // in points: the marked score, and now (with corrections
 function cxLocked() { return !!(LPX && LPX.locked); }
 const cxPct = (x, of) => of ? Math.round(100 * x / of) : 0;
 function cxTargets() {   // the targets with a missed question: [{ k, qs, of, miss, tier, done }]
-  const qs = (LPX && LPX.qs) || [], done = T.cx || {};
+  const qs = (LPX && LPX.qs) || [], done = cxDoneMap();
   return [4, 5, 8, 9].map(k => {
     const mine = qs.filter(x => LP_TARGET[x.n - 1] === k).sort((a, b) => a.n - b.n); if (!mine.length) return null;
     const of = LP_TARGET.filter(t => t === k).length, miss = mine.reduce((m, x) => m + 1 - (Number(x.pts) || 0), 0);
@@ -6131,7 +6156,7 @@ function drawCxCard() {
   const box = $("cxCard");
   if (cxLocked()) { box.hidden = false; box.innerHTML = `<div class="hwTop"><h3>🛠 Lab practical corrections</h3></div><div>Your lab practical corrections open in class (${escH(LPX.label || "")}).</div>`; return; }
   if (!LPX || !LPX.of) { box.hidden = true; return; }
-  const ts = cxTargets(), left = ts.filter(t => !t.done), sv = T.cxp || {};
+  const ts = cxTargets(), left = ts.filter(t => !t.done), sv = cxpMap();
   box.hidden = false;
   // No score, points or 80% cap on the page (Adam, 2026-12-08): shown per question, students stop at the cap.
   // Corrections are everyone's classwork; what isn't finished in class is homework; finishing them is its own thing (no lesson waits on them).
@@ -6309,13 +6334,13 @@ function cxTimeNote(n) {   // Orange's practical: "around noon" and "afternoon" 
 function startCx(k) {
   const t = LPX && cxTargets().find(x => x.k === k); if (!t) return goHome();
   ppStop(); lookQuiet(); endTour(); rvScreenOff(); histReset(); st.review = false; st.lesson = null; st.more = false; st.drill = null;
-  const r = CX_TIERS[t.tier], list = t.qs.map(x => x.n), kinds = cxKinds(k, list), sv = (T.cxp || {})[k] || {};
+  const r = CX_TIERS[t.tier], list = t.qs.map(x => x.n), kinds = cxKinds(k, list), sv = cxpMap()[k] || {};
   const parts = r.ex ? cxParts(k, list) : [];   // shaky and not yet: the step-by-step reteach first
   st.cx = { k, list, tier: t.tier, need: r.need, exK: r.ex ? kinds.miss : [], missK: kinds.miss, othK: kinds.oth, parts,
     l1need: r.l1 && kinds.miss.concat(kinds.oth).some(cxHasL1), stage: sv.stage || (parts.length ? "re" : "see"), r: sv.r || 0, i: sv.i || 0, j: sv.j || 0, streak: sv.streak || 0, l1: sv.l1 || 0, step: 0, last: "" };
   showView("lesson"); cxNextPic();
 }
-function cxSave() { const c = st.cx; T.cxp = T.cxp || {}; T.cxp[c.k] = { stage: c.stage, r: c.r, i: c.i, j: c.j, streak: c.streak, l1: c.l1 }; saveT(); }
+function cxSave() { const c = st.cx; T.cxp = T.cxp || {}; T.cxp[c.k] = { stage: c.stage, r: c.r, i: c.i, j: c.j, streak: c.streak, l1: c.l1, d: today() }; saveT(); }   // d: the day (cxpMap)
 function cxParts(k, list) {   // the reteach parts for the lessons this student's missed questions came from
   const ids = list.map(n => LP_QS[n][1]), t8 = cxTargets().find(t => t.k === 8), t8re = !!t8 && CX_TIERS[t8.tier].ex;
   // the shared Target 4 + 8 part (time of day and the Sun) once: at the end of Target 8's reteach, or of Target 4's if Target 8 has none
@@ -6327,7 +6352,7 @@ function cxReteach() {   // one reteach part: its picture, then its steps as a t
   COMPASS_ON = P.pic.roses !== "none"; compassLabel();
   if (P.land) { if (c.land0 === undefined) c.land0 = LAND_ON; LAND_ON = true; landLabel(); }   // Adam, 2026-12-08: the T4 reteach starts with continents on
   st.tab = p.tab; st.prob = p; st.qi = 0; setupPicture(); drawWhere();
-  $("qtext").innerHTML = ""; $("choices").innerHTML = ""; $("feedback").innerHTML = ""; $("next").hidden = true; $("check").hidden = true; $("sky").innerHTML = "";
+  $("qtext").innerHTML = ""; $("choices").innerHTML = ""; $("ansRow").hidden = true; $("feedback").innerHTML = ""; $("next").hidden = true; $("check").hidden = true; $("sky").innerHTML = "";
   startTour({ steps: P.steps(), head: `Reteach: ${P.title}${c.parts.length > 1 ? ` (part ${c.r + 1} of ${c.parts.length})` : ""}`,
     next: c.r + 1 < c.parts.length ? "Next part →" : "Your practical questions →" });
 }
@@ -6378,7 +6403,7 @@ function cxStep() {
   const c = st.cx, q = st.prob.questions[0], all = c.step >= 3;
   $("qcount").textContent = `Target ${c.k} · The practical: question ${c.i + 1} of ${c.list.length} you missed`;
   $("qtext").innerHTML = q.steps.slice(0, c.step + 1).join("");
-  $("choices").style.display = all ? "" : "none";
+  $("choices").style.display = all ? "" : "none"; $("ansRow").style.display = all ? "" : "none";
   if (!all) { $("check").hidden = true; $("feedback").className = ""; $("feedback").innerHTML = ""; $("next").textContent = "Next →"; $("next").hidden = false; $("next").focus(); }
   else if (!st.done) { $("next").hidden = true; $("check").hidden = !q.multi; $("check").disabled = !st.sel.length; }
 }
@@ -6391,7 +6416,7 @@ function cxNext() {
   cxNextPic();
 }
 function cxDone() {
-  const c = st.cx; st.cx = null; T.cx = T.cx || {}; c.list.forEach(n => { if (!T.cx[n]) T.cx[n] = today(); });
+  const c = st.cx; st.cx = null; T.cx = T.cx || {}; c.list.forEach(n => { if (!(T.cx[n] >= (cxRedo() || 1))) T.cx[n] = today(); });   // an old day (before lp.redo) is replaced
   if (T.cxp) delete T.cxp[c.k]; saveT();
   const ts = cxTargets(), next = ts.find(t => !t.done);
   const fixed = c.list.map(n => { const x = (LPX.qs || []).find(y => y.n === n) || {};
@@ -6410,7 +6435,9 @@ if (params.get("clean")) document.body.classList.add("clean");
 const KEY = !!params.get("key");   // the teacher's view: every lesson open
 // ?teach=1 (Adam, 2026-12-09): the teacher's card on Home (free mode, every part of the Target 4 reteach with every step open, so
 // it can be run on the board with the clicker; answering is optional). Review notes show on offline copies and with ?teach=1.
-const TEACH = !!params.get("teach"), RV_NOTES = TEACH || location.protocol === "file:", IN_FRAME = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
+// window.SITE_STAGE: the staging copy (publish.sh STAGE=1), which only the teacher opens: notes on there too (Adam, 2026-12-18)
+const TEACH = !!params.get("teach"), RV_NOTES = TEACH || location.protocol === "file:" || !!window.SITE_STAGE, IN_FRAME = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
+if (window.SITE_STAGE) document.body.classList.add("staged");   // the notes bar sits above the staging badge (CSS body.staged)
 function saveT() { T.op = openIds(T.met, runs(), T.op); putT(); dirty = true; syncSoon(); }
 function showView(v) {
   st.view = v; stopSpeech(); if (RV_NOTES) try { rvNoteSync(); } catch (e) { }
@@ -6691,7 +6718,7 @@ function showQ(keep) {   // keep = coming back to a tab: redraw this question as
     const b = document.createElement("button");
     b.innerHTML = c[0] + (c[1] ? `<small>${c[1]}</small>` : "");
     if (c[2]) { b.innerHTML = c[2]; b.setAttribute("aria-label", c[0]); }   // a picture choice: the words are read aloud and shown in the answer
-    b.onclick = () => q.multi ? toggleSel(i) : choose(i, b);
+    if (q.multi) b.onclick = () => toggleSel(i); else { b.classList.add("drag"); dragAns(b, () => choose(i, b)); }
     if (q.times) { const [r, k] = TIME_POS[i]; b.style.gridRow = r; b.style.gridColumn = k; }
     if (q.grid) { const [r, k] = GRID[c[0]]; b.style.gridRow = r; b.style.gridColumn = k; if (c[0].length > 2) b.classList.add("mid"); }
     box.appendChild(b);
@@ -6700,6 +6727,7 @@ function showQ(keep) {   // keep = coming back to a tab: redraw this question as
   st.wrong.forEach(i => { btns[i].classList.add("wrong"); btns[i].disabled = true; });
   if (st.shown !== null) [].concat(st.shown).forEach(i => btns[i].classList.add("right"));
   st.sel.forEach(i => btns[i].classList.add("sel"));
+  $("ansRow").hidden = !!q.multi; ansSync();
   $("check").hidden = !q.multi || st.done; $("check").disabled = !st.sel.length;
   $("feedback").className = st.fb ? st.fb.cls : ""; $("feedback").innerHTML = st.fb ? st.fb.html : "";
   if (st.done) { btns.forEach(b => b.disabled = true); if (look) $("next").hidden = true; else { collapseChoices(); showNext(false); } } else $("next").hidden = true;
@@ -6723,7 +6751,7 @@ function showFocus(on) {   // after the answer: only this city on the globe, plu
 // Once a question is finished, keep only the correct answer's button so the screen isn't crowded (Adam, 2026-11-24).
 function collapseChoices() {
   const q = st.prob.questions[st.qi], box = $("choices");
-  const keep = q.multi || [q.answer];
+  const keep = q.multi || [];   // pick-one: the answer shows in the box under the question (2026-12-18)
   [...box.children].forEach((b, i) => { if (!keep.includes(i)) b.style.display = "none"; else { b.style.gridRow = ""; b.style.gridColumn = ""; b.classList.remove("sel"); } });
   box.className = "";
 }
@@ -6745,9 +6773,35 @@ function choose(i, b) {
   } else {
     b.classList.add("wrong"); b.disabled = true; st.wrong.push(i);
     if (st.tries === 0) { st.firstIdea = (q.ideas || {})[i] || null; st.tries = 1; st.fb = { cls: "try", html: `<b>Not quite.</b> ${(q.hintBy && q.hintBy[q.choices[i][0]]) || q.hint} Try again.` }; $("feedback").className = st.fb.cls; $("feedback").innerHTML = st.fb.html;   // hintBy: a hint for one wrong pick
-      if (st.prob.phase && q.hintFrame) phaseFrame(st.prob, q); }
+      if (st.prob.phase && q.hintFrame) { phaseFrame(st.prob, q); if (q.watchAfter) phaseShow(st.prob, q, false); } }   // watchAfter: the step starts looping (phaseShow)
     else { st.total++; btns[q.answer].classList.add("right"); st.shown = q.answer; logAnswer(q, false); finish(`<b>The answer is ${q.list ? `“${q.choices[q.answer][0]}”` : q.choices[q.answer][0] + "."}</b> ${q.reason}`, true); }
   }
+  ansSync();
+}
+// The box under the question: the right answer once it's known; empty until then. A wrong answer stays crossed out where it is,
+// not in the box too (Adam, 2026-12-18: crossed out in both places "is confusing and obscures the box")
+function ansSync() {
+  const q = st.prob && st.prob.questions[st.qi], slot = $("ansSlot"); if (!q || q.multi) return;
+  const c = st.shown !== null && st.shown !== undefined && !Array.isArray(st.shown) ? st.shown : null;
+  slot.className = "dslot" + (c === null ? "" : " set");
+  slot.innerHTML = c === null ? "" : q.choices[c][2] || q.choices[c][0] + (q.choices[c][1] ? `<small>${q.choices[c][1]}</small>` : "");
+}
+// A pick-one answer: press it, drag it into the box, let go. A tap does nothing (Adam, 2026-12-18: a double tap on Next landed on the
+// next question's answer, students mis-tap, and it slows blind tapping). Like the reteach's drag tiles (dragChip).
+function dragAns(b, onDrop) {
+  b.onpointerdown = e => {
+    if (b.disabled || st.done || e.button > 0) return;
+    e.preventDefault();
+    const slot = $("ansSlot"), r = b.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, g = b.cloneNode(true);
+    g.classList.remove("drag"); g.classList.add("ghost");
+    Object.assign(g.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", gridRow: "", gridColumn: "" });
+    document.body.appendChild(g); b.classList.add("lift");
+    const over = ev => { const s = slot.getBoundingClientRect(), m = 18; return ev.clientX > s.left - m && ev.clientX < s.right + m && ev.clientY > s.top - m && ev.clientY < s.bottom + m; };
+    const mv = ev => { g.style.left = ev.clientX - dx + "px"; g.style.top = ev.clientY - dy + "px"; slot.classList.toggle("hot", over(ev)); };
+    const up = ev => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+      g.remove(); b.classList.remove("lift"); slot.classList.remove("hot"); if (ev.type === "pointerup" && over(ev)) onDrop(); };
+    addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  };
 }
 // Pick-one-or-two questions: tap times to select them (two at most), then Check.
 function toggleSel(i) {
@@ -8485,7 +8539,7 @@ function rtPicStart(pic, tab, title, land) {   // a reteach picture with no ques
   COMPASS_ON = pic.roses !== "none"; compassLabel();
   if (land) { LAND_ON = true; landLabel(); }
   st.tab = p.tab; st.prob = p; st.qi = 0; setupPicture(); drawWhere();
-  $("qtext").innerHTML = ""; $("choices").innerHTML = ""; $("feedback").innerHTML = ""; $("next").hidden = true; $("check").hidden = true; $("sky").innerHTML = "";
+  $("qtext").innerHTML = ""; $("choices").innerHTML = ""; $("ansRow").hidden = true; $("feedback").innerHTML = ""; $("next").hidden = true; $("check").hidden = true; $("sky").innerHTML = "";
 }
 // In the U3L10 slides (a frame, ?teach=1), Done on a last step and Back on a first step go to the next / previous slide, not Home
 // (Adam, 2026-12-10: "when I click done on the end of the last step on a slide, it should bring me to the next slide").
@@ -8800,7 +8854,8 @@ function questionWords() {   // the question, then the answer choices that are s
   const q = st.prob.questions[st.qi], box = $("choices").children;
   const ch = q.choices.filter((c, i) => box[i] && box[i].style.display !== "none")
     .map(c => (q.grid && DIR_WORD[c[0]] ? DIR_WORD[c[0]] : c[0]) + (c[1] ? ", " + c[1] : ""));
-  return sentences([textOf("qtext"), ch.length ? (ch.length > 1 ? "The choices are: " : "The answer: ") + ch.join(". ") + "." : ""]);
+  const inBox = !q.multi && st.shown !== null && st.shown !== undefined ? q.choices[st.shown][0] : "";
+  return sentences([textOf("qtext"), ch.length ? (ch.length > 1 ? "The choices are: " : "The answer: ") + ch.join(". ") + "." : inBox ? "The answer: " + inBox + "." : ""]);
 }
 const SAY = { sayIntro: () => textOf("intro"), sayQ: questionWords, sayFb: () => textOf("feedback"), sayRv: () => textOf("rvBody"), sayLook: () => textOf("lookSay"), sayPop: () => textOf("lookPopText"),
   sayTour: () => sentences([textOf("tourTitle"), textOf("tourText"), textOf("tourAsk"), textOf("tourMsg")]),

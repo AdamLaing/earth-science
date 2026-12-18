@@ -4619,7 +4619,8 @@ function mergeCopies(x, y) {
     const seen = new Set();
     out.pp = [...(b.pp || []), ...(a.pp || [])].filter(r => r && r.at && !seen.has(r.at) && seen.add(r.at)).sort((x, y) => x.at - y.at).slice(-10);   // PP_KEEP
   }
-  if (a.cx || b.cx) out.cx = Object.assign({}, b.cx, a.cx);   // lab practical questions corrected, from either copy
+  if (a.cx || b.cx) { out.cx = Object.assign({}, b.cx, a.cx);   // lab practical questions corrected, from either copy
+    Object.keys(b.cx || {}).forEach(n => { if (Number(b.cx[n]) > Number(out.cx[n])) out.cx[n] = b.cx[n]; }); }   // the later day (2026-12-18: lp.redo)
   if (a.rv && b.rv) {   // today's review: the copy that got further
     const far = r => [r.d, r.extra ? 1 : 0, r.extra ? 0 : r.done ? 1 : 0, r.extra ? 0 : r.n || 0], fa = far(a.rv), fb = far(b.rv), i = fa.findIndex((v, j) => v !== fb[j]);
     out.rv = i >= 0 && fb[i] > fa[i] ? b.rv : a.rv;
@@ -5484,8 +5485,13 @@ function lpSay(n, v) {   // a key or a marked answer, in the answer sheet's word
 // 2026-12-10 (Adam: "each target ... up to 80%", graded by target): exactly 80% of the target (rounding down to a half point kept every
 // target under 80%: T4 77, T5 78, T8 79, T9 75). Same rule in Code.gs cxByTarget_.
 const cxCapOf = of => CX_CAP * of;
+// Adam, 2026-12-18: a student who retook the practical redoes corrections on the new scores. For that student the Sheet sends
+// lp.redo (a day, counted like today()): corrections and progress saved before that day don't count (Code.gs cxRedoAll_).
+const cxRedo = () => (LPX && Number(LPX.redo)) || 0;
+function cxDoneMap() { const r = cxRedo(), d = T.cx || {}; if (!r) return d; const o = {}; Object.keys(d).forEach(n => { if (Number(d[n]) >= r) o[n] = d[n]; }); return o; }
+function cxpMap() { const r = cxRedo(), p = T.cxp || {}; if (!r) return p; const o = {}; Object.keys(p).forEach(k => { if (p[k] && (Number(p[k].d) || 0) >= r) o[k] = p[k]; }); return o; }
 function cxTargetScore(k) {   // { of, base, now } for target k, in points
-  const of = LP_TARGET.filter(t => t === k).length, done = T.cx || {}, mine = ((LPX && LPX.qs) || []).filter(x => LP_TARGET[x.n - 1] === k);
+  const of = LP_TARGET.filter(t => t === k).length, done = cxDoneMap(), mine = ((LPX && LPX.qs) || []).filter(x => LP_TARGET[x.n - 1] === k);
   // Adam, 2026-12-10 12:39: "either get the corrections points for hitting the streak, or they don't": all or nothing per target
   // (hitting the streak marks every missed question in it). Same rule in Code.gs cxByTarget_.
   const base = of - mine.reduce((m, x) => m + 1 - (Number(x.pts) || 0), 0), hit = mine.length > 0 && mine.every(x => done[x.n]);
@@ -5502,7 +5508,7 @@ function cxScore() {   // in points: the marked score, and now (with corrections
 function cxLocked() { return !!(LPX && LPX.locked); }
 const cxPct = (x, of) => of ? Math.round(100 * x / of) : 0;
 function cxTargets() {   // the targets with a missed question: [{ k, qs, of, miss, tier, done }]
-  const qs = (LPX && LPX.qs) || [], done = T.cx || {};
+  const qs = (LPX && LPX.qs) || [], done = cxDoneMap();
   return [4, 5, 8, 9].map(k => {
     const mine = qs.filter(x => LP_TARGET[x.n - 1] === k).sort((a, b) => a.n - b.n); if (!mine.length) return null;
     const of = LP_TARGET.filter(t => t === k).length, miss = mine.reduce((m, x) => m + 1 - (Number(x.pts) || 0), 0);
@@ -5527,7 +5533,7 @@ function drawCxCard() {
   const box = $("cxCard");
   if (cxLocked()) { box.hidden = false; box.innerHTML = `<div class="hwTop"><h3>🛠 Lab practical corrections</h3></div><div>Your lab practical corrections open in class (${escH(LPX.label || "")}).</div>`; return; }
   if (!LPX || !LPX.of) { box.hidden = true; return; }
-  const ts = cxTargets(), left = ts.filter(t => !t.done), sv = T.cxp || {};
+  const ts = cxTargets(), left = ts.filter(t => !t.done), sv = cxpMap();
   box.hidden = false;
   // No score, points or 80% cap on the page (Adam, 2026-12-08): shown per question, students stop at the cap.
   // Corrections are everyone's classwork; what isn't finished in class is homework; finishing them is its own thing (no lesson waits on them).
@@ -5705,13 +5711,13 @@ function cxTimeNote(n) {   // Orange's practical: "around noon" and "afternoon" 
 function startCx(k) {
   const t = LPX && cxTargets().find(x => x.k === k); if (!t) return goHome();
   ppStop(); lookQuiet(); endTour(); rvScreenOff(); histReset(); st.review = false; st.lesson = null; st.more = false; st.drill = null;
-  const r = CX_TIERS[t.tier], list = t.qs.map(x => x.n), kinds = cxKinds(k, list), sv = (T.cxp || {})[k] || {};
+  const r = CX_TIERS[t.tier], list = t.qs.map(x => x.n), kinds = cxKinds(k, list), sv = cxpMap()[k] || {};
   const parts = r.ex ? cxParts(k, list) : [];   // shaky and not yet: the step-by-step reteach first
   st.cx = { k, list, tier: t.tier, need: r.need, exK: r.ex ? kinds.miss : [], missK: kinds.miss, othK: kinds.oth, parts,
     l1need: r.l1 && kinds.miss.concat(kinds.oth).some(cxHasL1), stage: sv.stage || (parts.length ? "re" : "see"), r: sv.r || 0, i: sv.i || 0, j: sv.j || 0, streak: sv.streak || 0, l1: sv.l1 || 0, step: 0, last: "" };
   showView("lesson"); cxNextPic();
 }
-function cxSave() { const c = st.cx; T.cxp = T.cxp || {}; T.cxp[c.k] = { stage: c.stage, r: c.r, i: c.i, j: c.j, streak: c.streak, l1: c.l1 }; saveT(); }
+function cxSave() { const c = st.cx; T.cxp = T.cxp || {}; T.cxp[c.k] = { stage: c.stage, r: c.r, i: c.i, j: c.j, streak: c.streak, l1: c.l1, d: today() }; saveT(); }   // d: the day (cxpMap)
 function cxParts(k, list) {   // the reteach parts for the lessons this student's missed questions came from
   const ids = list.map(n => LP_QS[n][1]), t8 = cxTargets().find(t => t.k === 8), t8re = !!t8 && CX_TIERS[t8.tier].ex;
   // the shared Target 4 + 8 part (time of day and the Sun) once: at the end of Target 8's reteach, or of Target 4's if Target 8 has none
@@ -5787,7 +5793,7 @@ function cxNext() {
   cxNextPic();
 }
 function cxDone() {
-  const c = st.cx; st.cx = null; T.cx = T.cx || {}; c.list.forEach(n => { if (!T.cx[n]) T.cx[n] = today(); });
+  const c = st.cx; st.cx = null; T.cx = T.cx || {}; c.list.forEach(n => { if (!(T.cx[n] >= (cxRedo() || 1))) T.cx[n] = today(); });   // an old day (before lp.redo) is replaced
   if (T.cxp) delete T.cxp[c.k]; saveT();
   const ts = cxTargets(), next = ts.find(t => !t.done);
   const fixed = c.list.map(n => { const x = (LPX.qs || []).find(y => y.n === n) || {};

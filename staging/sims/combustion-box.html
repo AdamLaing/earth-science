@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burning Methane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #fff; font-family: Lexend, "Segoe UI", Helvetica, Arial, sans-serif; color: #222; }
+  header { padding: 10px 20px 0; }
+  h1 { font-size: 26px; margin: 0; }
+  #sim { padding: 10px 20px 20px; }
+</style>
+</head>
+<body>
+<div id="siteNav" role="navigation" style="flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:6px 12px;background:#f1f4f8;border-bottom:1px solid #d5dbe3;font:15px/1.2 var(--font, system-ui, sans-serif);"><a href="../index.html" style="color:#1a4f8b;text-decoration:none;font-weight:600;padding:4px 10px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;">&larr; Home</a><span style="color:#555;">Earth Science &middot; Burning Methane</span></div><script>if(window.self!==window.top){var n=document.getElementById("siteNav");if(n)n.remove();}</script>
+<header><h1>Burning Methane</h1></header>
+<div id="sim"></div>
+<script>
+// Unit 2 combustion (burning) sim as a component: window.CombustionSim(host, opts) -> api.
+// DRAFT v1, 2026-12-18 (Claude), asked for by Adam 2026-12-18: the combustion sim comes first, with an open explore mode;
+// U2 targets-practice questions get built on it afterwards, like the U1 phase sim (phase-sim.js). NOT reviewed, NOT published.
+// Explore page: U2-Combustion-Sim.html (this folder).
+//
+// What it shows (U2 targets 3, 4, 5, 6, 8, 9; the student-facing list Adam pasted 2026-12-18):
+//   A closed box (like the jar in U2L4) holding methane (CH4) and oxygen (O2) molecules. Nothing happens at room temperature.
+//   Add heat and the molecules speed up; once they are hot enough, a methane molecule that hits an oxygen molecule can react:
+//   CH4 + 2 O2 -> CO2 + 2 H2O. The reaction is animated so it can be watched: the molecules break apart into atoms, the atoms
+//   move to new partners, and the NEW molecules form. Light and heat are released as the new molecules form (not when the old
+//   ones break apart: breaking bonds releasing energy is a known misconception, M-ATOM-07 / U2-EXEMPLARS L6 flag).
+//   The heat makes the new molecules fly off fast, they bump into the others, the temperature rises, and the next reactions
+//   happen on their own: once lit, it keeps itself burning (no heater needed). It stops when the fuel or the oxygen runs out,
+//   or when heat is taken away. Atom counts (C, H, O) never change: atoms are rearranged, not made or destroyed.
+//
+// Simplifications (deliberate; say so if a question leans on them):
+//   - No nitrogen: real air is mostly N2, which doesn't burn. Left out to keep the box readable.
+//   - Chemical potential energy is drawn as stored in the fuel only (the U2 #9 vocab: "Fuel: something that stores chemical
+//     potential energy"). Really it belongs to fuel + oxygen together.
+//   - 2D molecules: methane is drawn as a flat cross.
+//   - Temperatures are rough: methane catches fire around 600 °C; the hottest the box gets is in the range of a real flame.
+//   - One reaction step: real burning goes through many short-lived in-between molecules.
+//   - Light = one quarter of the energy released, heat = three quarters (real flames give off less as light; a quarter is
+//     there so the light bar is visible).
+//
+// opts: layout 'page' (only one for now); hide { status, therm, bars, counts }; plus URL options as strings:
+//   fuel (number of methane, default 8), ox (number of O2, default 10), heat (1 / -1), speed (slow), letters (0 = off),
+//   advance (seconds to run before the first frame), debug (1: counts in the tab title).
+// api: root, reset(), set({ speed, letters }), setHeat(h), counts, temp, burning, reactions.
+(function () {
+'use strict';
+if (window.CombustionSim) return;
+const CSS = `
+.csim { font-family: Lexend, "Segoe UI", Helvetica, Arial, sans-serif; color: #222; }
+.csim canvas { display: block; width: 100%; height: auto; }
+.csim button { font-family: inherit; font-size: 17px; padding: 8px 14px; border-radius: 10px; border: 2px solid #555; background: #fff; cursor: pointer; color: #222; }
+.csim button.on { background: #333; color: #fff; border-color: #333; }
+.csim button:disabled { opacity: 0.4; cursor: default; }
+.csim button.heat.on { background: #E8590C; border-color: #E8590C; }
+.csim button.cool.on { background: #1C7ED6; border-color: #1C7ED6; }
+.csim .small { font-size: 15px; padding: 5px 10px; }
+.csim .label { font-size: 15px; color: #555; }
+.csim .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.csim .panel { border: 1px solid #ddd; border-radius: 10px; padding: 8px; margin-bottom: 12px; position: relative; background: #fff; }
+.csim [data-id="status"] { font-size: 24px; font-weight: 700; min-height: 34px; margin: 0 0 4px 40px; }
+.csim .cover { position: absolute; inset: 0; border-radius: 10px; background: #E9ECEF; display: flex; align-items: center; justify-content: center;
+  font-size: 34px; font-weight: 700; color: #777; }
+.csim .cover[hidden] { display: none; }
+.csim.page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+`;
+const TPL = `<section>
+    <div data-id="status"></div>
+    <canvas data-id="box" width="560" height="520"></canvas>
+  </section>
+  <section>
+    <div class="row">
+      <button class="cool" data-heat="-1">❄️ Remove heat</button>
+      <button data-heat="0">Stop heating</button>
+      <button class="heat" data-heat="1">🔥 Add heat</button>
+    </div>
+    <div class="row">
+      <span class="label">Add:</span>
+      <button class="small" data-add="CH4">+ Methane</button><button class="small" data-add="O2">+ Oxygen</button>
+      <button data-id="reset" class="small" style="margin-left:auto">Start over</button>
+    </div>
+    <div class="row">
+      <span class="label">Speed:</span>
+      <button class="small" data-speed="slow">🐢 Slow</button><button class="small" data-speed="normal">Normal</button>
+      <button data-id="letters" class="small" style="margin-left:auto">Atom letters</button>
+    </div>
+    <div class="panel"><canvas data-id="counts" width="520" height="200"></canvas><div class="cover" data-cover="counts" hidden>?</div></div>
+    <div class="panel"><canvas data-id="bars" width="520" height="230"></canvas><div class="cover" data-cover="bars" hidden>?</div></div>
+  </section>`;
+function injectCSS() {
+  if (document.getElementById('csim-css')) return;
+  const s = document.createElement('style'); s.id = 'csim-css'; s.textContent = CSS; document.head.appendChild(s);
+}
+
+// ---------- molecules (local coordinates; atoms drawn in this order, bonds as [i, j, how many lines]) ----------
+const RAD = { C: 10.5, O: 10, H: 6.5 };
+const COLOR = { C: ['#343A40', '#111', '#fff'], O: ['#D9443A', '#8F2A23', '#fff'], H: ['#fff', '#777', '#333'] };   // fill, edge, letter
+const HW = { x: 10.3, y: 8.1 };   // water's H positions (bent, about 104°)
+const KINDS = {
+  CH4: { name: 'Methane', formula: 'CH₄', mass: 16, r: 22,
+    atoms: [['C', 0, 0], ['H', 16, 0], ['H', -16, 0], ['H', 0, 16], ['H', 0, -16]], bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]] },
+  O2: { name: 'Oxygen', formula: 'O₂', mass: 32, r: 18,
+    atoms: [['O', -8.5, 0], ['O', 8.5, 0]], bonds: [[0, 1, 2]] },
+  CO2: { name: 'Carbon dioxide', formula: 'CO₂', mass: 44, r: 28,
+    atoms: [['O', -18, 0], ['C', 0, 0], ['O', 18, 0]], bonds: [[0, 1, 2], [1, 2, 2]] },
+  H2O: { name: 'Water vapor', formula: 'H₂O', mass: 18, r: 16,
+    atoms: [['O', 0, -3], ['H', -HW.x, -3 + HW.y], ['H', HW.x, -3 + HW.y]], bonds: [[0, 1, 1], [0, 2, 1]] }
+};
+const ORDER = ['CH4', 'O2', 'CO2', 'H2O'];
+
+window.CombustionSim = function (host, opts) {
+  opts = opts || {};
+  injectCSS();
+  const root = document.createElement('div');
+  root.className = 'csim page';
+  root.innerHTML = TPL;
+  if (host) host.appendChild(root);
+  const $ = id => root.querySelector('[data-id="' + id + '"]');
+  const P = { get: k => opts[k] === undefined || opts[k] === null ? null : String(opts[k]) };
+  const FONT = 'Lexend, "Segoe UI", Helvetica, Arial, sans-serif';
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  // ---------- box and energy scale ----------
+  const X0 = 40, X1 = 460, YT = 50, YF = 430, W = X1 - X0;
+  const T_ROOM = 293, T_IGN = 873, T_HEATER = 1073, T_COLD = 273;   // kelvin: 20 °C, 600 °C (methane catches fire), 800 °C (the heater's most), 0 °C
+  const RING = 62;                                          // the circle around a reaction; other molecules bounce off it while it happens
+  const V_ROOM_O2 = 42;                                    // px/s for O2 at room temperature
+  const K_ROOM = 0.5 * 32 * V_ROOM_O2 * V_ROOM_O2;          // average kinetic energy per molecule at room temperature
+  const Q_HEAT = 27 * K_ROOM, Q_LIGHT = 9 * K_ROOM;         // released by one reaction (CH4 + 2 O2 -> CO2 + 2 H2O)
+  const HEAT_RATE = 120, COOL_RATE = 260, LOSS = 0.045;      // heater K/s, cooler K/s, loss to the surroundings (fraction of the excess per s)
+  const P_REACT = 0.45;                                       // chance a hot enough methane-oxygen hit reacts
+  const T_BREAK = 0.45, T_MOVE = 0.75, T_FLASH = 0.8;          // reaction animation, seconds at Normal speed
+
+  let mols = [], events = [], flashes = [], heat = 0, speed = 'normal', letters = P.get('letters') !== '0', reactions = 0, lastReact = -99, simT = 0, nextId = 1;
+  let hide = {}, Tshow = T_ROOM, everBurned = false;
+
+  const box = $('box'), bx = box.getContext('2d');
+  const cnt = $('counts'), cx = cnt.getContext('2d');
+  const bars = $('bars'), brx = bars.getContext('2d');
+  function hiDPI(c, ctx) {
+    const r = window.devicePixelRatio || 1, w = c.width, h = c.height;
+    c.width = w * r; c.height = h * r; c.style.aspectRatio = w + ' / ' + h; ctx.scale(r, r);
+    c.dataset.w = w; c.dataset.h = h;
+  }
+  hiDPI(box, bx); hiDPI(cnt, cx); hiDPI(bars, brx);
+
+  function vFor(kind, T) { return Math.sqrt(2 * K_ROOM * (T / T_ROOM) / KINDS[kind].mass); }
+  function ke(m) { return 0.5 * KINDS[m.kind].mass * (m.vx * m.vx + m.vy * m.vy); }
+  // temperature: the average kinetic energy of every molecule, counting the ones reacting right now (so it doesn't dip as they react)
+  function temp() { const n = mols.length + 3 * events.length; if (!n) return T_ROOM; return T_ROOM * (mols.reduce((a, m) => a + ke(m), 0) + events.reduce((a, e) => a + e.ke, 0)) / n / K_ROOM; }
+  function freeSpot(r) {
+    for (let k = 0; k < 400; k++) {
+      const x = rnd(X0 + r + 4, X1 - r - 4), y = rnd(YT + r + 4, YF - r - 4);
+      if (mols.every(m => Math.hypot(m.x - x, m.y - y) > m.r + r + 6) && events.every(e => Math.hypot(e.cx - x, e.cy - y) > 60 + r)) return { x, y };
+    }
+    return { x: rnd(X0 + r, X1 - r), y: rnd(YT + r, YF - r) };
+  }
+  function addMol(kind, T, at) {
+    const K = KINDS[kind], p = at || freeSpot(K.r), a = rnd(0, 2 * Math.PI), v = vFor(kind, T) * rnd(0.75, 1.25);
+    const m = { id: nextId++, kind, r: K.r, x: p.x, y: p.y, vx: v * Math.cos(a), vy: v * Math.sin(a), ang: rnd(0, 2 * Math.PI), av: rnd(-1.2, 1.2) };
+    mols.push(m); return m;
+  }
+  function init() {
+    mols = []; events = []; flashes = []; reactions = 0; lastReact = -99; everBurned = false; released = { heat: 0, light: 0 };
+    const nf = Math.max(0, Math.min(14, Number(P.get('fuel')) || 8)), no = Math.max(0, Math.min(20, P.get('ox') === null ? 10 : Number(P.get('ox'))));
+    for (let i = 0; i < nf; i++) addMol('CH4', T_ROOM);
+    for (let i = 0; i < no; i++) addMol('O2', T_ROOM);
+    scaleAll(T_ROOM); Tshow = temp();
+  }
+  let released = { heat: 0, light: 0 };
+
+  // ---------- the reaction: CH4 + 2 O2 -> CO2 + 2 H2O ----------
+  function worldAtoms(m) {
+    const K = KINDS[m.kind], c = Math.cos(m.ang), s = Math.sin(m.ang);
+    return K.atoms.map(([el, x, y]) => ({ el, x: m.x + x * c - y * s, y: m.y + x * s + y * c, mx: m.x, my: m.y }));
+  }
+  function react(f, o1) {
+    const others = mols.filter(m => m.kind === 'O2' && m !== o1);
+    if (!others.length) return false;
+    const o2 = others.reduce((a, b) => Math.hypot(b.x - f.x, b.y - f.y) < Math.hypot(a.x - f.x, a.y - f.y) ? b : a);
+    const parts = [f, o1, o2];
+    mols = mols.filter(m => !parts.includes(m));
+    const atoms = [].concat(...parts.map(worldAtoms));
+    const vx = parts.reduce((a, m) => a + m.vx * KINDS[m.kind].mass, 0) / 80, vy = parts.reduce((a, m) => a + m.vy * KINDS[m.kind].mass, 0) / 80;
+    let ccx = atoms.reduce((a, q) => a + q.x, 0) / atoms.length, ccy = atoms.reduce((a, q) => a + q.y, 0) / atoms.length;
+    ccx = Math.max(X0 + 58, Math.min(X1 - 58, ccx)); ccy = Math.max(YT + 58, Math.min(YF - 58, ccy));
+    // where the new molecules will be: CO2 and two H2O around the middle, at random angles
+    const th = rnd(0, 2 * Math.PI), prods = [['CO2', th], ['H2O', th + 2.094], ['H2O', th + 4.189]].map(([kind, a]) => ({
+      kind, x: ccx + 34 * Math.cos(a), y: ccy + 34 * Math.sin(a), ang: rnd(0, 2 * Math.PI), dir: a }));
+    const slots = [];
+    prods.forEach((p, pi) => {
+      const c = Math.cos(p.ang), s = Math.sin(p.ang);
+      KINDS[p.kind].atoms.forEach(([el, x, y], ai) => slots.push({ el, pi, ai, x: p.x + x * c - y * s, y: p.y + x * s + y * c }));
+    });
+    // each atom goes to the nearest open place for its kind of atom
+    const used = new Set();
+    slots.forEach(sl => {
+      let best = -1, bd = 1e9;
+      atoms.forEach((q, i) => { if (q.el !== sl.el || used.has(i)) return; const d = Math.hypot(q.x - sl.x, q.y - sl.y); if (d < bd) { bd = d; best = i; } });
+      used.add(best); atoms[best].tx = sl.x; atoms[best].ty = sl.y;
+    });
+    atoms.forEach(q => { const dx = q.x - q.mx, dy = q.y - q.my; q.sx = q.x + dx * 0.6; q.sy = q.y + dy * 0.6; q.x0 = q.x; q.y0 = q.y; });
+    events.push({ ke: parts.reduce((a, m) => a + ke(m), 0), t: 0, atoms, parts: parts.map(m => ({ kind: m.kind, x: m.x, y: m.y, ang: m.ang })), prods, cx: ccx, cy: ccy, vx: vx * 0.3, vy: vy * 0.3, done: false });
+    mols.forEach(m => { if (Math.hypot(m.x - ccx, m.y - ccy) < RING + m.r) { const a = Math.atan2(m.y - ccy, m.x - ccx); m.x = ccx + (RING + m.r) * Math.cos(a); m.y = ccy + (RING + m.r) * Math.sin(a); } });
+    return true;
+  }
+  function finishEvent(e) {
+    e.done = true;
+    const each = (Q_HEAT + e.ke) / e.prods.length;   // the heat released, plus the energy the reacting molecules already had
+    e.prods.forEach(p => {
+      const K = KINDS[p.kind], v = Math.sqrt(2 * each / K.mass), a = p.dir + rnd(-0.5, 0.5);
+      mols.push({ id: nextId++, kind: p.kind, r: K.r, x: Math.max(X0 + K.r, Math.min(X1 - K.r, p.x)), y: Math.max(YT + K.r, Math.min(YF - K.r, p.y)),
+        vx: v * Math.cos(a) + e.vx, vy: v * Math.sin(a) + e.vy, ang: p.ang, av: rnd(-2, 2) });
+    });
+    released.heat += Q_HEAT; released.light += Q_LIGHT;
+    flashes.push({ x: e.cx, y: e.cy, t: 0 });
+    reactions++; lastReact = simT; everBurned = true;
+  }
+
+  // ---------- physics ----------
+  function scaleAll(Tto) {   // speed every molecule up or down so the temperature becomes Tto
+    const T = temp(); if (T <= 0) return;
+    const f = Math.sqrt(Math.max(0, Tto) / T);
+    mols.forEach(m => { m.vx *= f; m.vy *= f; }); events.forEach(e => { e.ke *= f * f; });
+  }
+  function physics(dt) {
+    // heater / cooler and loss to the surroundings, on the whole box
+    let T = temp();
+    if (heat > 0 && T < T_HEATER) T = Math.min(T_HEATER, T + HEAT_RATE * dt);
+    if (heat < 0 && T > T_COLD) T = Math.max(T_COLD, T - COOL_RATE * dt);
+    if (T > T_ROOM) T = T - (T - T_ROOM) * LOSS * dt;
+    scaleAll(T);
+    mols.forEach(m => {
+      m.x += m.vx * dt; m.y += m.vy * dt; m.ang += m.av * dt;
+      if (m.x < X0 + m.r) { m.x = X0 + m.r; m.vx = Math.abs(m.vx); }
+      if (m.x > X1 - m.r) { m.x = X1 - m.r; m.vx = -Math.abs(m.vx); }
+      if (m.y < YT + m.r) { m.y = YT + m.r; m.vy = Math.abs(m.vy); }
+      if (m.y > YF - m.r) { m.y = YF - m.r; m.vy = -Math.abs(m.vy); }
+    });
+    // a methane-oxygen hit can react only once the box is hot enough (the same every time: about 600 °C), and only if that
+    // pair hits hard enough (so not every hit reacts at once)
+    const hotEnough = temp() >= T_IGN, keIgn = 2 * K_ROOM * T_IGN / T_ROOM * 0.8;
+    for (let i = 0; i < mols.length; i++) for (let j = i + 1; j < mols.length; j++) {
+      const a = mols[i], b = mols[j]; if (!a || !b) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = a.r + b.r - 6;
+      if (d >= min || d === 0) continue;
+      const nx = dx / d, ny = dy / d, rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      // a hot enough methane-oxygen hit can react
+      if (hotEnough && rv < 0 && ((a.kind === 'CH4' && b.kind === 'O2') || (a.kind === 'O2' && b.kind === 'CH4')) && ke(a) + ke(b) > keIgn && Math.random() < P_REACT) {
+        const f = a.kind === 'CH4' ? a : b, o = a.kind === 'O2' ? a : b;
+        if (react(f, o)) { i = -1; break; }
+      }
+      const ma = KINDS[a.kind].mass, mb = KINDS[b.kind].mass, over = (min - d) / 2;
+      a.x -= nx * over; a.y -= ny * over; b.x += nx * over; b.y += ny * over;
+      if (rv < 0) {
+        const J = 2 * rv / (ma + mb);
+        a.vx += J * mb * nx; a.vy += J * mb * ny; b.vx -= J * ma * nx; b.vy -= J * ma * ny;
+      }
+    }
+    // molecules bounce off a reaction that is happening, so its atoms can be watched without others passing through
+    events.forEach(e => mols.forEach(m => {
+      const dx = m.x - e.cx, dy = m.y - e.cy, d = Math.hypot(dx, dy) || 1, min = RING + m.r - 4;
+      if (d >= min) return;
+      const nx = dx / d, ny = dy / d, vn = m.vx * nx + m.vy * ny;
+      m.x = e.cx + nx * min; m.y = e.cy + ny * min;
+      if (vn < 0) { m.vx -= 2 * vn * nx; m.vy -= 2 * vn * ny; }
+    }));
+    events.forEach(e => {
+      e.t += dt;
+      if (!e.done && e.t >= T_BREAK + T_MOVE) finishEvent(e);
+    });
+    events = events.filter(e => !e.done);
+    flashes.forEach(f => f.t += dt); flashes = flashes.filter(f => f.t < T_FLASH);
+  }
+  function tick(dt) { simT += dt; const n = 3; for (let k = 0; k < n; k++) physics(dt / n); }
+
+  // ---------- drawing ----------
+  function drawAtom(ctx, el, x, y, s) {
+    s = s || 1;
+    const [fill, edge, ink] = COLOR[el];
+    ctx.beginPath(); ctx.arc(x, y, RAD[el] * s, 0, 2 * Math.PI); ctx.fillStyle = fill; ctx.fill();
+    ctx.lineWidth = 1.3; ctx.strokeStyle = edge; ctx.stroke();
+    if (letters && s >= 0.9) {
+      ctx.fillStyle = ink; ctx.font = '700 ' + (el === 'H' ? 9 : 12) * s + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(el, x, y + 0.5);
+    }
+  }
+  function drawBond(ctx, a, b, n, alpha) {
+    ctx.strokeStyle = 'rgba(60,60,60,' + alpha + ')'; ctx.lineWidth = 3;
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ox = -dy / d * 3.2, oy = dx / d * 3.2;
+    const offs = n === 2 ? [-1, 1] : [0];
+    offs.forEach(k => { ctx.beginPath(); ctx.moveTo(a.x + ox * k, a.y + oy * k); ctx.lineTo(b.x + ox * k, b.y + oy * k); ctx.stroke(); });
+  }
+  function drawMolAt(ctx, kind, x, y, ang, s) {
+    s = s || 1;
+    const K = KINDS[kind], c = Math.cos(ang), sn = Math.sin(ang);
+    const pts = K.atoms.map(([el, ax, ay]) => ({ el, x: x + (ax * c - ay * sn) * s, y: y + (ax * sn + ay * c) * s }));
+    K.bonds.forEach(([i, j, n]) => drawBond(ctx, pts[i], pts[j], n, 1));
+    pts.forEach(p => drawAtom(ctx, p.el, p.x, p.y, s));
+  }
+  function ease(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+  function drawEvent(e) {
+    const t = e.t, ox = e.cx - e.atoms.reduce((a, q) => a + q.tx, 0) / e.atoms.length, oy = e.cy - e.atoms.reduce((a, q) => a + q.ty, 0) / e.atoms.length;
+    if (t < T_BREAK) {   // the old molecules break apart: bonds fade, atoms drift apart
+      const u = ease(t / T_BREAK);
+      const pos = e.atoms.map(q => ({ el: q.el, x: q.x0 + (q.sx - q.x0) * u, y: q.y0 + (q.sy - q.y0) * u }));
+      let k = 0;
+      e.parts.forEach(p => { const K = KINDS[p.kind], n = K.atoms.length, sub = pos.slice(k, k + n); K.bonds.forEach(([i, j, b]) => drawBond(bx, sub[i], sub[j], b, 1 - u)); k += n; });
+      pos.forEach(q => drawAtom(bx, q.el, q.x, q.y));
+    } else {   // the atoms move to their new partners; bonds of the new molecules appear at the end
+      const u = ease((t - T_BREAK) / T_MOVE);
+      e.atoms.forEach(q => drawAtom(bx, q.el, q.sx + (q.tx + ox - q.sx) * u, q.sy + (q.ty + oy - q.sy) * u));
+    }
+  }
+  function drawFlash(f) {
+    const u = f.t / T_FLASH, r = 20 + 70 * u, a = 1 - u;
+    const g = bx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+    g.addColorStop(0, 'rgba(255, 250, 200,' + 0.95 * a + ')'); g.addColorStop(0.5, 'rgba(255, 212, 59,' + 0.7 * a + ')'); g.addColorStop(1, 'rgba(255, 212, 59, 0)');
+    bx.fillStyle = g; bx.beginPath(); bx.arc(f.x, f.y, r, 0, 2 * Math.PI); bx.fill();
+    // light leaving: short rays going out
+    bx.strokeStyle = 'rgba(245, 159, 0,' + a + ')'; bx.lineWidth = 3;
+    for (let i = 0; i < 8; i++) {
+      const ang = i * Math.PI / 4 + 0.3, r0 = 26 + 90 * u, r1 = r0 + 16;
+      bx.beginPath(); bx.moveTo(f.x + r0 * Math.cos(ang), f.y + r0 * Math.sin(ang)); bx.lineTo(f.x + r1 * Math.cos(ang), f.y + r1 * Math.sin(ang)); bx.stroke();
+    }
+  }
+  function drawThermometer(T) {
+    const c = T - 273, x = 500, top = YT + 10, bot = YF - 20, CMIN = 0, CMAX = 2200, yOf = v => bot - (Math.max(CMIN, Math.min(CMAX, v)) - CMIN) / (CMAX - CMIN) * (bot - top);
+    bx.fillStyle = '#fff'; bx.strokeStyle = '#555'; bx.lineWidth = 2;
+    bx.beginPath(); bx.roundRect(x - 8, top - 8, 16, bot - top + 16, 8); bx.fill(); bx.stroke();
+    bx.beginPath(); bx.arc(x, bot + 18, 15, 0, 2 * Math.PI); bx.fillStyle = '#E03131'; bx.fill(); bx.stroke();
+    bx.fillStyle = '#E03131'; bx.fillRect(x - 4, yOf(c), 8, bot + 8 - yOf(c));
+    bx.textAlign = 'left'; bx.textBaseline = 'middle';
+    for (let v = 0; v <= CMAX; v += 500) {
+      const y = yOf(v); bx.strokeStyle = '#555'; bx.lineWidth = 1;
+      bx.beginPath(); bx.moveTo(x + 8, y); bx.lineTo(x + 14, y); bx.stroke();
+      bx.fillStyle = '#777'; bx.font = '11px ' + FONT; bx.fillText(String(v), x + 17, y);
+    }
+    bx.font = '700 18px ' + FONT; bx.textAlign = 'center'; bx.fillStyle = '#222';
+    bx.fillText(Math.round(c / 10) * 10 + ' °C', x, YT - 18);
+  }
+  function drawThermCover() {
+    const x = 500, top = YT + 10, bot = YF - 20;
+    bx.fillStyle = '#E9ECEF'; bx.strokeStyle = '#999'; bx.lineWidth = 2;
+    bx.beginPath(); bx.roundRect(x - 8, top - 8, 16, bot - top + 16, 8); bx.fill(); bx.stroke();
+    bx.beginPath(); bx.arc(x, bot + 18, 15, 0, 2 * Math.PI); bx.fill(); bx.stroke();
+    bx.font = '700 18px ' + FONT; bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.fillStyle = '#555'; bx.fillText('? °C', x, YT - 18);
+  }
+  function arrowLabel(text, color, up, t) {
+    bx.fillStyle = color; bx.strokeStyle = color; bx.lineWidth = 3;
+    const y0 = YF + 6, y1 = YF + 40, off = (t * 20) % 8;
+    [X0 + 60, X1 - 60].forEach(x => {
+      const a = up ? y1 - off : y0 + off, b = up ? y0 - off : y1 + off - 8;
+      bx.beginPath(); bx.moveTo(x, a); bx.lineTo(x, b); bx.stroke();
+      const d = up ? -1 : 1;
+      bx.beginPath(); bx.moveTo(x - 7, b - d * 2); bx.lineTo(x + 7, b - d * 2); bx.lineTo(x, b + d * 8); bx.closePath(); bx.fill();
+    });
+    bx.font = '700 16px ' + FONT; bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.fillText(text, (X0 + X1) / 2, YF + 26);
+  }
+  function drawHeater(t) {   // same heater and cooler as the U1 phase sim
+    const y = YF + 18;
+    if (heat === 1) {
+      for (let i = 0; i < 7; i++) {
+        const x = X0 + 30 + i * (W - 60) / 6, h = 26 + 6 * Math.sin(t * 9 + i * 1.7);
+        bx.beginPath(); bx.moveTo(x - 10, y + 50); bx.quadraticCurveTo(x - 12, y + 50 - h * 0.6, x, y + 50 - h);
+        bx.quadraticCurveTo(x + 12, y + 50 - h * 0.6, x + 10, y + 50); bx.closePath(); bx.fillStyle = '#F76707'; bx.fill();
+        bx.beginPath(); bx.moveTo(x - 5, y + 50); bx.quadraticCurveTo(x - 5, y + 50 - h * 0.4, x, y + 50 - h * 0.6);
+        bx.quadraticCurveTo(x + 5, y + 50 - h * 0.4, x + 5, y + 50); bx.closePath(); bx.fillStyle = '#FCC419'; bx.fill();
+      }
+      arrowLabel('Heat in', '#E8590C', true, t);
+    } else if (heat === -1) {
+      bx.fillStyle = '#A5D8FF'; bx.fillRect(X0, y + 28, W, 22); bx.strokeStyle = '#1C7ED6'; bx.lineWidth = 2; bx.strokeRect(X0, y + 28, W, 22);
+      arrowLabel('Heat out', '#1C7ED6', false, t);
+    } else {
+      bx.fillStyle = '#DEE2E6'; bx.fillRect(X0, y + 28, W, 22);
+    }
+  }
+  function drawBox(now) {
+    const t = now / 1000;
+    bx.clearRect(0, 0, 560, 520);
+    bx.fillStyle = '#F7FAFD'; bx.fillRect(X0, YT, W, YF - YT);
+    bx.lineWidth = 4; bx.strokeStyle = '#444'; bx.strokeRect(X0 - 2, YT - 2, W + 4, YF - YT + 4);
+    bx.fillStyle = '#666'; bx.fillRect(X0 - 8, YT - 12, W + 16, 8);
+    // a soft circle marks where a reaction is happening (signaling: look here), behind everything
+    events.forEach(e => {
+      bx.beginPath(); bx.arc(e.cx, e.cy, RING, 0, 2 * Math.PI); bx.fillStyle = 'rgba(255, 243, 191, 0.9)'; bx.fill();
+      bx.lineWidth = 2; bx.strokeStyle = 'rgba(240, 140, 0, 0.7)'; bx.setLineDash([6, 5]); bx.stroke(); bx.setLineDash([]);
+    });
+    mols.forEach(m => drawMolAt(bx, m.kind, m.x, m.y, m.ang));
+    events.forEach(drawEvent);
+    flashes.forEach(drawFlash);
+    if (hide.therm) drawThermCover(); else drawThermometer(Tshow);
+    drawHeater(t);
+  }
+  function counts() {
+    const c = { CH4: 0, O2: 0, CO2: 0, H2O: 0 }, at = { C: 0, H: 0, O: 0 };
+    mols.forEach(m => { c[m.kind]++; KINDS[m.kind].atoms.forEach(a => at[a[0]]++); });
+    events.forEach(e => e.atoms.forEach(a => at[a.el]++));
+    return { mol: c, atoms: at };
+  }
+  function drawCounts() {
+    const k = counts();
+    cx.clearRect(0, 0, 520, 200);
+    cx.fillStyle = '#222'; cx.font = '700 16px ' + FONT; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText('Molecules in the box', 260, 14);
+    ORDER.forEach((kind, i) => {
+      const x = 65 + i * 130, K = KINDS[kind];
+      drawMolAt(cx, kind, x, 50, 0, 0.9);
+      cx.fillStyle = '#222'; cx.font = '600 14px ' + FONT; cx.textAlign = 'center'; cx.fillText(K.name, x, 84);
+      cx.fillStyle = '#555'; cx.font = '13px ' + FONT; cx.fillText(K.formula, x, 102);
+      cx.fillStyle = '#222'; cx.font = '700 22px ' + FONT; cx.fillText(String(k.mol[kind]), x, 126);
+    });
+    cx.strokeStyle = '#ddd'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(10, 146); cx.lineTo(510, 146); cx.stroke();
+    cx.fillStyle = '#222'; cx.font = '700 15px ' + FONT; cx.textAlign = 'left'; cx.fillText('Atoms in the box:', 14, 174);
+    [['C', 'carbon'], ['H', 'hydrogen'], ['O', 'oxygen']].forEach(([el, nm], i) => {
+      const x = 180 + i * 112;
+      drawAtom(cx, el, x, 174, 1);
+      cx.fillStyle = '#222'; cx.font = '700 18px ' + FONT; cx.textAlign = 'left'; cx.fillText(String(k.atoms[el]), x + 16, 174);
+      cx.fillStyle = '#777'; cx.font = '11px ' + FONT; cx.fillText(nm, x - 8, 194);
+    });
+  }
+  function drawBars() {
+    brx.clearRect(0, 0, 520, 230);
+    const k = counts(), full = 12, top = 46, h = 110, bw = 52;
+    const chem = (k.mol.CH4 + events.length) * (Q_HEAT + Q_LIGHT), unit = Q_HEAT + Q_LIGHT;
+    const items = [
+      { x: 110, label: 'Chemical', l2: 'potential energy', sub: '(stored in the fuel)', f: chem / unit / full, c: '#2F9E44' },
+      { x: 330, label: 'Heat energy', l2: '', sub: '', f: released.heat / unit / full, c: '#E8590C' },
+      { x: 440, label: 'Light energy', l2: '', sub: '', f: released.light / unit / full, c: '#F59F00' }];
+    brx.fillStyle = '#222'; brx.font = '700 16px ' + FONT; brx.textAlign = 'center'; brx.textBaseline = 'middle';
+    brx.fillText('Energy', 110, 16); brx.fillText('Released by burning', 385, 16);
+    const active = events.length > 0 || flashes.length > 0;
+    items.forEach((it, i) => {
+      const f = Math.max(0, Math.min(1, it.f));
+      brx.fillStyle = '#F1F3F5'; brx.fillRect(it.x - bw / 2, top, bw, h);
+      brx.fillStyle = it.c; brx.fillRect(it.x - bw / 2, top + h * (1 - f), bw, h * f);
+      brx.lineWidth = active ? 3 : 1.5; brx.strokeStyle = active ? '#222' : '#999'; brx.strokeRect(it.x - bw / 2, top, bw, h);
+      brx.fillStyle = '#222'; brx.font = '600 14px ' + FONT; brx.textAlign = 'center'; brx.textBaseline = 'top';
+      brx.fillText(it.label, it.x, top + h + 8);
+      if (it.l2) brx.fillText(it.l2, it.x, top + h + 26);
+      if (it.sub) { brx.font = '12px ' + FONT; brx.fillStyle = '#555'; brx.fillText(it.sub, it.x, top + h + 46); }
+    });
+    // the arrow: chemical potential energy changes into heat and light
+    brx.strokeStyle = active ? '#222' : '#ADB5BD'; brx.fillStyle = brx.strokeStyle; brx.lineWidth = active ? 5 : 3;
+    const ay = top + h / 2; brx.beginPath(); brx.moveTo(150, ay); brx.lineTo(270, ay); brx.stroke();
+    brx.beginPath(); brx.moveTo(284, ay); brx.lineTo(268, ay - 9); brx.lineTo(268, ay + 9); brx.closePath(); brx.fill();
+  }
+  function burning() { return events.length > 0 || simT - lastReact < 1.2; }
+  function statusText() {
+    if (burning()) return 'Burning';
+    const k = counts().mol;
+    if (everBurned && k.CH4 === 0) return 'Not burning: no methane left';
+    if (everBurned && k.O2 === 0) return 'Not burning: no oxygen left';
+    return 'Not burning';
+  }
+
+  // ---------- controls ----------
+  function setHeat(h) {
+    heat = h;
+    root.querySelectorAll('[data-heat]').forEach(b => b.classList.toggle('on', Number(b.dataset.heat) === heat));
+  }
+  root.querySelectorAll('[data-heat]').forEach(b => b.addEventListener('click', () => setHeat(Number(b.dataset.heat))));
+  function setSpeed(sp) { speed = sp; root.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', b.dataset.speed === sp)); }
+  root.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => setSpeed(b.dataset.speed)));
+  function setLetters(on) { letters = on; $('letters').classList.toggle('on', on); }
+  $('letters').addEventListener('click', () => setLetters(!letters));
+  // + Methane adds 1 methane; + Oxygen adds 2 oxygen molecules (enough to burn one methane). New molecules come in at room temperature.
+  root.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+    const kind = b.dataset.add;
+    if (mols.length + events.length * 3 > 34) return;
+    const T = temp();
+    for (let i = 0; i < (kind === 'O2' ? 2 : 1); i++) addMol(kind, T_ROOM);
+    scaleAll(T * (mols.length - (kind === 'O2' ? 2 : 1)) / mols.length + T_ROOM * (kind === 'O2' ? 2 : 1) / mols.length);
+  }));
+  $('reset').addEventListener('click', () => { setHeat(0); init(); });
+  function setHide(h) {
+    hide = Object.assign({}, h || {});
+    root.querySelectorAll('[data-cover]').forEach(c => { c.hidden = !hide[c.dataset.cover]; });
+  }
+
+  // ---------- main loop ----------
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (root.isConnected) {
+      tick(speed === 'slow' ? dt * 0.3 : dt);
+      Tshow += (temp() - Tshow) * Math.min(1, dt * 4);
+      drawBox(now); drawCounts(); drawBars();
+      const s = hide.status ? '' : statusText(); if ($('status').textContent !== s) $('status').textContent = s;
+      if (P.get('debug') === '1') document.title = JSON.stringify({ T: Math.round(temp() - 273), n: reactions, ev: events.length, mol: counts().mol });
+    }
+    requestAnimationFrame(frame);
+  }
+  init(); setSpeed(P.get('speed') === 'slow' ? 'slow' : 'normal'); setLetters(letters); setHeat(Number(P.get('heat')) || 0); setHide(opts.hide);
+  for (let k = 0, n = Math.round(60 * (Number(P.get('advance')) || 0)); k < n; k++) { tick(1 / 60); Tshow = temp(); }
+  requestAnimationFrame(frame);
+
+  return {
+    root, KINDS, setHide, setHeat, reset: () => { setHeat(0); init(); },
+    set(o) { if (o.speed) setSpeed(o.speed); if (o.letters !== undefined) setLetters(!!o.letters); },
+    get counts() { return counts(); }, get temp() { return temp() - 273; }, get burning() { return burning(); }, get reactions() { return reactions; }, get busy() { return events.length; },
+    tick
+  };
+};
+})();
+
+</script>
+<script>window.sim = CombustionSim(document.getElementById('sim'), Object.fromEntries(new URLSearchParams(location.search)));</script>
+</body>
+</html>

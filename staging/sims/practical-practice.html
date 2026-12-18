@@ -228,6 +228,7 @@
   #tourBtns button.rvn.has, #tourBtns button.rvn.on { background: #FFF4D6; border-color: #E0A800; color: #222; }
   #tourBtns button.rvn[hidden] { display: none; }
   #rvBar { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: flex; gap: 8px; } #rvBar[hidden] { display: none; }
+  body.staged #rvBar { bottom: 48px; } body.staged #rvBox { bottom: 92px; }   /* above the school page's red 'Staging copy' badge */
   #rvBox { position: fixed; left: 16px; bottom: 60px; width: min(440px, calc(100vw - 32px)); background: #FFFBEA; border: 3px solid #E0A800; border-radius: 12px; padding: 10px; z-index: 50; box-shadow: 0 4px 18px rgba(0,0,0,.2); }
   #rvBox[hidden] { display: none; }
   #rvBox textarea { width: 100%; box-sizing: border-box; height: 130px; font-family: var(--font); font-size: 16px; margin-top: 6px; }
@@ -6434,7 +6435,9 @@ if (params.get("clean")) document.body.classList.add("clean");
 const KEY = !!params.get("key");   // the teacher's view: every lesson open
 // ?teach=1 (Adam, 2026-12-09): the teacher's card on Home (free mode, every part of the Target 4 reteach with every step open, so
 // it can be run on the board with the clicker; answering is optional). Review notes show on offline copies and with ?teach=1.
-const TEACH = !!params.get("teach"), RV_NOTES = TEACH || location.protocol === "file:", IN_FRAME = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
+// window.SITE_STAGE: the staging copy (publish.sh STAGE=1), which only the teacher opens: notes on there too (Adam, 2026-12-18)
+const TEACH = !!params.get("teach"), RV_NOTES = TEACH || location.protocol === "file:" || !!window.SITE_STAGE, IN_FRAME = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
+if (window.SITE_STAGE) document.body.classList.add("staged");   // the notes bar sits above the staging badge (CSS body.staged)
 function saveT() { T.op = openIds(T.met, runs(), T.op); putT(); dirty = true; syncSoon(); }
 function showView(v) {
   st.view = v; stopSpeech(); if (RV_NOTES) try { rvNoteSync(); } catch (e) { }
@@ -6775,11 +6778,12 @@ function choose(i, b) {
   }
   ansSync();
 }
-// The box under the question: the right answer once it's known, else the last wrong one, crossed out (2026-12-18)
+// The box under the question: the right answer once it's known; empty until then. A wrong answer stays crossed out where it is,
+// not in the box too (Adam, 2026-12-18: crossed out in both places "is confusing and obscures the box")
 function ansSync() {
   const q = st.prob && st.prob.questions[st.qi], slot = $("ansSlot"); if (!q || q.multi) return;
-  const c = st.shown !== null && st.shown !== undefined && !Array.isArray(st.shown) ? st.shown : st.wrong.length ? st.wrong[st.wrong.length - 1] : null;
-  slot.className = "dslot" + (c === null ? "" : c === st.shown ? " set" : " no");
+  const c = st.shown !== null && st.shown !== undefined && !Array.isArray(st.shown) ? st.shown : null;
+  slot.className = "dslot" + (c === null ? "" : " set");
   slot.innerHTML = c === null ? "" : q.choices[c][2] || q.choices[c][0] + (q.choices[c][1] ? `<small>${q.choices[c][1]}</small>` : "");
 }
 // A pick-one answer: press it, drag it into the box, let go. A tap does nothing (Adam, 2026-12-18: a double tap on Next landed on the

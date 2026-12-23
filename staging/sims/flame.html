@@ -90,12 +90,17 @@ const CSS = `
 .fsim .panel { border: 1px solid #ddd; border-radius: 10px; padding: 6px; margin-bottom: 12px; background: #fff; }
 .fsim [hidden] { display: none !important; }
 .fsim .ctl button { min-width: 170px; }
-.fsim [data-id="frame"] { max-width: 660px; }
+.fsim [data-id="frame"] { max-width: 760px; }
 .fsim .settings { margin-top: 18px; padding-top: 10px; border-top: 1px solid #eee; }
 /* layout 'pic' (2026-12-23): the practice picture, 900 x 580: the zoomed view, and the molecules before / after beside it */
 .fsim.pic { grid-template-columns: 572px 308px; gap: 10px; width: 900px; height: 580px; box-sizing: border-box; padding: 4px; background: #fff; }
 .fsim.pic .row { justify-content: center; margin: 4px 0 0; }
 .fsim.pic [data-id="again2"] { font-size: 17px; padding: 6px 14px; }
+/* layout 'pic', "Put it out" (2026-12-23, piece 2): the brain frame on the left, the flame on the right; status and one button under it */
+.fsim.pic.out { grid-template-columns: 410px 480px; }
+.fsim.pic.out > section:first-child { order: 2; }
+.fsim.pic .ostat { font-size: 24px; font-weight: 700; text-align: center; min-height: 34px; margin-top: 4px; }
+.fsim.pic .orow button { font-size: 18px; padding: 6px 16px; }
 `;
 const TPL = `<section>
     <canvas data-id="view" width="600" height="600"></canvas>
@@ -116,7 +121,7 @@ const TPL = `<section>
       <div class="row ctl">
         <button data-ctl="water">💧 Spray water</button><button data-ctl="light">⚡ Light it</button>
       </div>
-      <div class="panel"><canvas data-id="frame" width="660" height="262"></canvas></div>
+      <div class="panel"><canvas data-id="frame" width="760" height="300"></canvas></div>
     </div>
     <div class="row settings" data-show="3,4">
       <span class="label">Speed:</span><button class="small" data-speed="slow">🐢 Slow</button><button class="small" data-speed="normal">Normal</button>
@@ -125,8 +130,10 @@ const TPL = `<section>
     </div>
   </section>`;
 // layout 'pic': the page's controls stay in the DOM (the code wires them up) but hidden; only step 2 is used
-const TPL_PIC = `<section><canvas data-id="view" width="600" height="600"></canvas></section>
-  <section><canvas data-id="eqv" width="308" height="470"></canvas>
+const TPL_PIC = `<section><canvas data-id="view" width="600" height="600"></canvas>
+    <div data-id="ostat" class="ostat" hidden></div>
+    <div class="row orow"><button data-id="act" hidden></button><button data-id="again3" hidden>▶ Watch again</button></div></section>
+  <section><canvas data-id="eqv" width="308" height="470"></canvas><canvas data-id="frm2" width="410" height="572" hidden></canvas>
     <div class="row"><button data-id="again2" hidden>▶ Watch again</button></div></section>
   <div hidden>` + TPL.replace('data-id="view"', 'data-id="view-page"') + `</div>`;
 function injectCSS() {
@@ -183,6 +190,7 @@ window.FlameSim = function (host, opts) {
   let Tf = T_ROOM, gas = true, jar = false, water = false, jarAir = 0, sparkT = 0, spawnF = 0, spawnO = 0, side = false;
   let glow = 0, reactions = 0, lastReact = -99, simT = 0, nextId = 1, flowReady = false;
   let zoomT = -1;                 // step 1: < 0 not zooming, else seconds into the zoom
+  let outMode = false, frozen = false, markOn = false, reveal = true, sc = null;   // layout 'pic', "Put it out" (scene())
   let s2 = null;                  // step 2's timeline
 
   const view = $('view'), vx = view.getContext('2d');
@@ -195,6 +203,8 @@ window.FlameSim = function (host, opts) {
   hiDPI(view, vx); hiDPI(eq, ex); hiDPI(frameC, fx);
   const eqv = $('eqv'), evx = eqv && eqv.getContext('2d');
   if (eqv) hiDPI(eqv, evx);
+  const frm2 = $('frm2'), f2x = frm2 && frm2.getContext('2d');   // layout 'pic', "Put it out": the frame beside the flame
+  if (frm2) hiDPI(frm2, f2x);
 
   // ---------- drawing molecules ----------
   function drawAtom(ctx, el, x, y, s) {
@@ -438,9 +448,10 @@ window.FlameSim = function (host, opts) {
     if (formed) { item('CO2', 52, 354); plus(104, 354); item('H2O', 156, 354); plus(208, 354); item('H2O', 260, 354); }
     else { evx.fillStyle = '#ADB5BD'; evx.font = '700 44px ' + FONT; evx.textAlign = 'center'; evx.textBaseline = 'middle'; evx.fillText('?', 154, 360); }
   }
-  function drawPauseMark() {   // the picture waits for a prediction (layout 'pic'; like the water sim's big pause)
-    vx.save(); vx.fillStyle = 'rgba(33, 37, 41, 0.78)'; vx.beginPath(); vx.arc(300, 64, 40, 0, 2 * Math.PI); vx.fill();
-    vx.fillStyle = '#fff'; vx.fillRect(285, 45, 10, 38); vx.fillRect(305, 45, 10, 38); vx.restore();
+  function drawPauseMark(x, y) {   // the picture waits for a prediction (layout 'pic'; like the water sim's big pause)
+    x = x === undefined ? 300 : x; y = y === undefined ? 64 : y;
+    vx.save(); vx.fillStyle = 'rgba(33, 37, 41, 0.78)'; vx.beginPath(); vx.arc(x, y, 40, 0, 2 * Math.PI); vx.fill();
+    vx.fillStyle = '#fff'; vx.fillRect(x - 15, y - 19, 10, 38); vx.fillRect(x + 5, y - 19, 10, 38); vx.restore();
   }
 
   // ---------- steps 3-4: the flame, over and over ----------
@@ -451,7 +462,7 @@ window.FlameSim = function (host, opts) {
   }
   const inZone = m => ((m.x - ZX) / ZRX) ** 2 + ((m.y - ZY) / ZRY) ** 2 < 1;
   function initFlow(lit) {
-    mols = []; events = []; flashes = []; drops = []; reactTimes = []; reactions = 0; lastReact = -99; simT = 0;
+    mols = []; events = []; flashes = []; drops = []; reactTimes = []; reactions = 0; lastReact = -99; simT = 0; outBy = null;
     gas = true; jar = false; water = false; jarAir = 0; sparkT = 0; spawnF = 0; spawnO = 0;
     Tf = lit ? 1350 : T_ROOM; glow = lit ? 1 : 0;
     for (let i = 0; i < 7; i++) addMol('O2', rnd(30, 570), rnd(250, 520), rnd(-30, 30), rnd(-30, 0));
@@ -589,9 +600,19 @@ window.FlameSim = function (host, opts) {
     const c = counts();
     return { fuel: gas || mols.some(m => m.kind === 'CH4' && inZone(m)), oxygen: !jar || c.O2 + jarAir >= O2_LOW, heat: Tf >= T_IGN };
   }
-  function statusText() {
+  // What the frame marks missing (2026-12-23): the cause that put the fire out, while it is still gone. Once it is back (gas on,
+  // jar off), whatever is still missing (the flame has cooled: heat). Without this, turning the gas off showed FUEL and then
+  // HEAT missing a few seconds later (the gas cools), which muddles "the fuel ran out".
+  let outBy = null;
+  function frameTri() {
+    const tr = triangle(), keys = ['fuel', 'oxygen', 'heat'];
+    if (burning()) { outBy = null; return tr; }
+    if (!outBy || tr[outBy]) outBy = keys.find(k => !tr[k]) || null;
+    return outBy ? { fuel: outBy !== 'fuel', oxygen: outBy !== 'oxygen', heat: outBy !== 'heat' } : tr;
+  }
+  function statusText(ft) {
     if (burning()) return 'Burning 🔥';
-    const tr = triangle();
+    const tr = ft || triangle();
     if (!tr.fuel) return 'Out: no fuel';
     if (!tr.oxygen) return 'Out: no oxygen';
     if (!tr.heat) return 'Out: not hot enough';
@@ -623,6 +644,8 @@ window.FlameSim = function (host, opts) {
       vx.strokeStyle = 'rgba(28, 126, 214, 0.55)'; vx.lineWidth = 8; vx.strokeRect(4, 4, W - 8, H - 8);
       pill('Under the jar', W / 2, 26, '#1C7ED6');
     }
+    if (step === 4 && !gas) pill('The gas is turned off', W / 2, 512, '#495057');
+    if (step === 4 && water) pill('💧 Water spraying', W / 2, 26 + (jar ? 34 : 0), '#1971C2');
     if (step === 3 && !under) {
       pill('↑ Carbon dioxide and water vapor rise away', 340, 26, '#495057');
       pill('Methane from the burner ↑', 300, 512, '#2F9E44');
@@ -636,19 +659,30 @@ window.FlameSim = function (host, opts) {
     vx.beginPath(); vx.roundRect(x - w / 2, y - 14, w, 28, 14); vx.fill(); vx.stroke();
     vx.fillStyle = color; vx.textAlign = 'center'; vx.textBaseline = 'middle'; vx.fillText(text, x, y + 1);
   }
-  function drawFrame() {   // the unit's cause-and-effect brain frame, without the thought bubbles; boxes go dashed when missing
-    const c = fx, tr = triangle(), on = burning();
-    c.clearRect(0, 0, 660, 262);
-    const box = (x, y, w, h, lines, ok, o) => {
-      o = o || {};
+  // The unit's cause-and-effect brain frame, without a perspective bubble; boxes go dashed when missing. Results (Adam 2026-12-23):
+  // two boxes, NEW MOLECULES and ENERGY RELEASED, each with two thought bubbles for the specifics (as the U2 layout frames put
+  // the energy form in a bubble). Two shapes: G_WIDE (the explore box, bubbles beside) and G_TALL (the practice picture, beside
+  // the flame, bubbles above and below). reveal = false: the cause boxes all look present (a question is asking which is missing).
+  const G_WIDE = { w: 760, h: 300, fs: 16, causes: [[8, 30, 150, 60], [8, 120, 150, 60], [8, 210, 150, 60]], fire: [206, 102, 180, 96],
+    fireText: ['FIRE', '(chemical reaction)'], eff: [[436, 38, 138, 68], [436, 194, 138, 68]], effText: [['NEW', 'MOLECULES'], ['ENERGY', 'RELEASED']],
+    bub: [[[670, 40, 118, 48, ['carbon dioxide']], [670, 104, 118, 48, ['water vapor']]], [[670, 196, 118, 48, ['light']], [670, 260, 118, 48, ['heat']]]] };
+  const G_TALL = { w: 410, h: 572, fs: 17, causes: [[4, 160, 98, 62], [4, 255, 98, 62], [4, 350, 98, 62]], fire: [128, 226, 130, 120],
+    fireText: ['FIRE', '(chemical', 'reaction)'], eff: [[288, 150, 118, 70], [288, 352, 118, 70]], effText: [['NEW', 'MOLECULES'], ['ENERGY', 'RELEASED']],
+    bub: [[[208, 64, 118, 68, ['carbon', 'dioxide']], [340, 64, 104, 68, ['water', 'vapor']]], [[222, 508, 98, 54, ['light']], [340, 508, 98, 54, ['heat']]]] };
+  function drawFrame(c, G, reveal, tr) {
+    const on = burning(), ok3 = reveal === false ? { fuel: true, oxygen: true, heat: true } : tr;
+    c.clearRect(0, 0, G.w, G.h);
+    const box = (r, lines, ok, o) => {
+      o = o || {}; const [x, y, w, h] = r;
       c.beginPath(); c.roundRect(x, y, w, h, 10);
       c.fillStyle = ok ? (o.fill || '#E9ECEF') : '#fff'; c.fill();
       c.lineWidth = o.center ? 3.5 : 2; c.strokeStyle = ok ? '#343A40' : '#ADB5BD'; c.setLineDash(ok ? [] : [7, 6]); c.stroke(); c.setLineDash([]);
-      const fs = o.center ? 17 : (o.fs || 15), lh = fs * 1.3, miss = o.missing && !ok, n = lines.length + (miss ? 1 : 0);
+      const fs = o.small ? G.fs - 2 : G.fs, lh = fs * 1.25, miss = o.missing && !ok, n = lines.length + (miss ? 1 : 0);
       const y0 = y + h / 2 - (n - 1) * lh / 2;
       c.textAlign = 'center'; c.textBaseline = 'middle';
-      lines.forEach((l, i) => { c.font = (o.center ? '700 ' : '500 ') + fs + 'px ' + FONT; c.fillStyle = ok ? '#222' : '#ADB5BD'; c.fillText(l, x + w / 2, y0 + i * lh); });
-      if (miss) { c.font = '700 13px ' + FONT; c.fillStyle = '#C92A2A'; c.fillText('missing', x + w / 2, y0 + lines.length * lh); }
+      let par = false;   // a part in brackets, even over two lines, is the smaller label
+      lines.forEach((l, i) => { if (l[0] === '(') par = true; const sub = par; c.font = (sub ? '500 ' + (fs - 3) : '700 ' + fs) + 'px ' + FONT; c.fillStyle = ok ? '#222' : '#ADB5BD'; c.fillText(l, x + w / 2, y0 + i * lh); });
+      if (miss) { c.font = '700 ' + (fs - 3) + 'px ' + FONT; c.fillStyle = '#C92A2A'; c.fillText('missing', x + w / 2, y0 + lines.length * lh); }
     };
     const arrow = (x1, y1, x2, y2, ok) => {
       const col = ok ? '#6C7A9C' : '#CED4DA', a = Math.atan2(y2 - y1, x2 - x1);
@@ -656,17 +690,31 @@ window.FlameSim = function (host, opts) {
       c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - 10 * Math.cos(a), y2 - 10 * Math.sin(a)); c.stroke();
       c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - 13 * Math.cos(a - 0.4), y2 - 13 * Math.sin(a - 0.4)); c.lineTo(x2 - 13 * Math.cos(a + 0.4), y2 - 13 * Math.sin(a + 0.4)); c.closePath(); c.fill();
     };
+    const bubble = (b, from, ok) => {   // a cloud (bumps around an ellipse), with a trail of small circles back to its box
+      const [cx, cy, w, h, lines] = b, ink = ok ? '#495057' : '#CED4DA', n = 10, rx = w / 2 - h * 0.16, ry = h / 2 - h * 0.16, rb = h * 0.24;
+      const bumps = []; for (let i = 0; i < n; i++) { const t = i * 2 * Math.PI / n; bumps.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t), rb * (1 + 0.12 * (i % 2))]); }
+      const fill = (grow, col) => { c.fillStyle = col; bumps.forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r + grow, 0, 2 * Math.PI); c.fill(); });
+        c.beginPath(); c.ellipse(cx, cy, rx + grow, ry + grow, 0, 0, 2 * Math.PI); c.fill(); };
+      fill(2, ink); fill(0, '#fff');   // the outline of the whole cloud: everything a little bigger in ink, then everything in white
+      const ang = Math.atan2(from[1] - cy, from[0] - cx), ex = cx + (w / 2 + 2) * Math.cos(ang) * 0.92, ey = cy + (h / 2 + 2) * Math.sin(ang) * 0.92;
+      [0.35, 0.7].forEach((u, i) => { c.beginPath(); c.arc(lerp(ex, from[0], u), lerp(ey, from[1], u), 5 - 1.8 * i, 0, 2 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.8; c.strokeStyle = ink; c.stroke(); });
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '500 ' + (G.fs - 1) + 'px ' + FONT; c.fillStyle = ok ? '#222' : '#ADB5BD';
+      lines.forEach((l, i) => c.fillText(l, cx, cy + (i - (lines.length - 1) / 2) * (G.fs + 2)));
+    };
     // causes (left), each with its own arrow into the event
-    box(8, 14, 158, 64, ['FUEL', '(methane)'], tr.fuel, { missing: true });
-    box(8, 99, 158, 64, ['OXYGEN'], tr.oxygen, { missing: true });
-    box(8, 184, 158, 64, ['HEAT'], tr.heat, { missing: true });
-    arrow(170, 46, 232, 106, tr.fuel); arrow(170, 131, 232, 131, tr.oxygen); arrow(170, 216, 232, 156, tr.heat);
-    // the event
-    box(236, 86, 210, 90, ['FIRE', '(chemical reaction)'], on, { center: true, fill: '#FFE8CC' });
-    // effects (right)
-    box(484, 34, 170, 64, ['light and heat'], on);
-    box(484, 140, 170, 84, ['carbon dioxide (CO₂)', 'and water vapor (H₂O)'], on, { fs: 14 });
-    arrow(450, 116, 480, 72, on); arrow(450, 146, 480, 178, on);
+    const [fx0, fy0, fw, fh] = G.fire, keys = ['fuel', 'oxygen', 'heat'];
+    G.causes.forEach((r, i) => {
+      box(r, [['FUEL', '(methane)'], ['OXYGEN'], ['HEAT']][i], ok3[keys[i]], { missing: true });
+      arrow(r[0] + r[2] + 4, r[1] + r[3] / 2, fx0 - 4, fy0 + fh * (0.22 + 0.28 * i), ok3[keys[i]]);
+    });
+    box(G.fire, G.fireText, on, { center: true, fill: '#FFE8CC' });
+    // results (right), each with its two thought bubbles
+    G.eff.forEach((r, i) => {
+      arrow(fx0 + fw + 4, fy0 + fh * (0.35 + 0.3 * i), r[0] - 4, r[1] + r[3] / 2, on);
+      const up = G.bub[i][0][1] < r[1], side = G.bub[i][0][0] > r[0] + r[2];
+      G.bub[i].forEach(b => bubble(b, side ? [r[0] + r[2], b[1]] : [r[0] + r[2] / 2, up ? r[1] : r[1] + r[3]], on));
+      box(r, G.effText[i], on);
+    });
   }
 
   // ---------- steps and controls ----------
@@ -742,9 +790,16 @@ window.FlameSim = function (host, opts) {
         drawStep2(t); drawEq(); drawEqV();
       } else {
         const d = speed === 'slow' ? dt * 0.3 : dt;
-        tickFlow(d);
+        if (!frozen) tickFlow(d);
         drawFlow(t);
-        if (step === 4) { const s = statusText(); if ($('status').textContent !== s) $('status').textContent = s; drawFrame(); }
+        if (frozen && markOn) drawPauseMark(530, 74);
+        const ft = step === 4 ? frameTri() : null;
+        if (step === 4 && !PIC) { const s = statusText(ft); if ($('status').textContent !== s) $('status').textContent = s; drawFrame(fx, G_WIDE, true, ft); }
+        if (outMode) {
+          drawFrame(f2x, G_TALL, reveal, ft);
+          const s = reveal ? statusText(ft) : burning() ? 'Burning 🔥' : 'The flame is out';
+          if ($('ostat').textContent !== s) $('ostat').textContent = s;
+        }
       }
       if (P('debug') === '1') document.title = JSON.stringify({ step, T: Math.round(Tf - 273), n: reactions, mol: counts(), glow: +glow.toFixed(2) });
     }
@@ -761,7 +816,7 @@ window.FlameSim = function (host, opts) {
   // Step 2 under the practice page's control (layout 'pic', 2026-12-23). play(a, b): run stages a..b, then stop (o.mark: then
   // show the ⏸, waiting for a prediction). hold(n): stand at the end of stage n (o.mark: with the ⏸). where(): the molecules
   // and atoms as drawn now, in the view's 600 x 600 units (for tutorial taps). Stages: 0 mix, 1 spark, 2 break apart, 3 join up, 4 new molecules.
-  function ensure2() { if (step !== 2 || !s2) setStep(2); }
+  function ensure2() { setOut(false); if (step !== 2 || !s2) setStep(2); }
   function play(a, b, o) {
     ensure2(); o = o || {};
     Object.assign(s2, { stage: a, t: 0, playing: true, until: b === undefined ? a : b, ext: true, mark: false, markEnd: !!o.mark, last: o.mark ? null : [a, b === undefined ? a : b] });
@@ -773,25 +828,64 @@ window.FlameSim = function (host, opts) {
     if ($('again2')) $('again2').hidden = !s2.last;
   }
   if ($('again2')) $('again2').addEventListener('click', () => { if (s2 && s2.last) play(s2.last[0], s2.last[1]); });
+  // "Put it out" under the practice page's control (layout 'pic', piece 2, 2026-12-23). scene(o) shows the flame (step 4) with
+  // the brain frame beside it. o.setup: what has already happened, run fast from a steady flame (ops below); o.live: what
+  // happens now, in real time. o.mark: stop after the setup under a ⏸ (live waits). o.still: stop without the ⏸ (tutorial taps). o.cont: if the picture is standing at
+  // the same setup under a ⏸, go on from it (no jump). o.reveal: the frame's cause boxes and the status say what is missing
+  // (false while a question asks that). o.again: show ▶ Watch again (setup + live again). o.btn: one control under the flame
+  // for the tutorial ('jar' | 'gas' | 'water' | 'light' | 'waterOff' | 'gasOn' | 'jarOff'; press(ctl) does the same).
+  // ops: 'jar', 'jarOff', 'gasOff', 'gasOn', 'water', 'waterOff', 'light', 'wait:<seconds>', 'out' (until the flame is out).
+  const BTN = { jar: 'Put a jar over it', jarOff: 'Take the jar off', gasOff: 'Turn the gas off', gasOn: 'Turn the gas on',
+    water: '💧 Spray water', waterOff: '💧 Stop the water', light: '⚡ Light it' };
+  function op(o) {
+    if (o === 'jar') setJar(true); else if (o === 'jarOff') setJar(false); else if (o === 'gasOff') setGas(false); else if (o === 'gasOn') setGas(true);
+    else if (o === 'water') setWater(true); else if (o === 'waterOff') setWater(false); else if (o === 'light') light();
+    else if (/^wait:/.test(o)) for (let k = 0, n = Math.round(60 * Number(o.slice(5))); k < n; k++) tickFlow(1 / 60);
+    else if (o === 'out') for (let k = 0; k < 60 * 40; k++) { const tr = triangle(); if (!burning() && !(tr.fuel && tr.oxygen && tr.heat)) break; tickFlow(1 / 60); }   // until the flame is out (at most 40 s)
+  }
+  function setOut(on) {
+    if (!PIC || on === outMode) return;
+    outMode = on; root.classList.toggle('out', on);
+    $('eqv').hidden = on; $('frm2').hidden = !on; $('ostat').hidden = !on;
+    if (on) $('again2').hidden = true; else { $('again3').hidden = true; $('act').hidden = true; frozen = false; }
+  }
+  function scene(o) {
+    o = o || {}; setOut(true);
+    const key = JSON.stringify(o.setup || []);
+    if (!(o.cont && sc && sc.key === key && frozen)) {
+      if (step !== 4) { step = 4; }
+      initFlow(true); (o.setup || []).forEach(op);
+    }
+    sc = { key, o }; frozen = !!(o.mark || o.still); markOn = !!o.mark; reveal = o.reveal !== false;
+    if (!frozen) (o.live || []).forEach(op);
+    $('again3').hidden = !o.again || frozen;
+    const b = $('act'); b.hidden = !o.btn; b.disabled = false; if (o.btn) { b.textContent = BTN[o.btn]; b.dataset.op = o.btn; }
+  }
+  function press(ctl) { op(ctl); const b = $('act'); if (b && b.dataset.op === ctl) b.disabled = true; }
+  if (PIC) {
+    $('act').addEventListener('click', e => press(e.currentTarget.dataset.op));
+    $('again3').addEventListener('click', () => { if (sc) scene(Object.assign({}, sc.o, { mark: false, cont: false })); });
+  }
   function where() {
+    if (step >= 3) return { mols: mols.map(m => ({ kind: m.kind, x: m.x, y: m.y, ang: m.ang })), atoms: [] };   // the flame (tutorial taps)
     if (step !== 2 || !s2) return { mols: [], atoms: [] };
     const e = s2.ev, st = s2.stage, u = s2.playing ? Math.min(1, s2.t / S2_TIME[st]) : 1;
     if (st <= 1) return { mols: e.parts.map((p, i) => ({ kind: p.kind, x: S2_TO[i][0], y: S2_TO[i][1] })), atoms: [].concat(...e.parts.map(p => molAtoms(p.kind, p.x, p.y, p.ang, S2))) };
     if (st === 2) return { mols: [], atoms: e.atoms.map(q => ({ el: q.el, x: lerp(q.x0, q.sx, ease(u)), y: lerp(q.y0, q.sy, ease(u)) })) };
     if (st === 3) return { mols: [], atoms: e.atoms.map(q => ({ el: q.el, x: lerp(q.sx, q.tx, ease(u)), y: lerp(q.sy, q.ty, ease(u)) })) };
-    const tt = s2.t, mols = e.prods.map(p => { const out = 80 * (1 - Math.exp(-3 * tt)), rise = 18 * Math.max(0, tt - 0.8);
+    const tt = s2.t, pm = e.prods.map(p => { const out = 80 * (1 - Math.exp(-3 * tt)), rise = 18 * Math.max(0, tt - 0.8);
       return { kind: p.kind, x: p.x + out * Math.cos(p.dir), y: p.y + out * Math.sin(p.dir) - rise, ang: p.ang }; });
-    return { mols, atoms: [].concat(...mols.map(m => molAtoms(m.kind, m.x, m.y, m.ang, S2))) };
+    return { mols: pm, atoms: [].concat(...pm.map(m => molAtoms(m.kind, m.x, m.y, m.ang, S2))) };
   }
 
   return {
-    root, KINDS, setStep, light, reset, tick: tickFlow, play, hold, where,
+    root, KINDS, setStep, light, reset, tick: tickFlow, play, hold, where, scene, press, G_TALL,
     set(o) {
       if (o.gas !== undefined) setGas(o.gas); if (o.jar !== undefined) setJar(o.jar); if (o.water !== undefined) setWater(o.water);
       if (o.speed) setSpeed(o.speed); if (o.letters !== undefined) setLetters(!!o.letters);
     },
     get s2() { return s2 && { stage: s2.stage, playing: s2.playing, mark: s2.mark }; },
-    get state() { return { step, burning: burning(), T: Math.round(Tf - 273), reactions, counts: counts(), triangle: triangle(), status: statusText(), s2: s2 && { stage: s2.stage, playing: s2.playing } }; }
+    get state() { return { step, outMode, frozen, gas, jar, water, shown: frameTri(), burning: burning(), T: Math.round(Tf - 273), reactions, counts: counts(), triangle: triangle(), status: statusText(), s2: s2 && { stage: s2.stage, playing: s2.playing } }; }
   };
 };
 // the molecule drawings' numbers, for pages that draw the same molecules themselves (the practice page's Unit 2 pictures)

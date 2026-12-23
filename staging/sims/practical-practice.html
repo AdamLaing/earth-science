@@ -132,6 +132,7 @@
   #choices.grid8 button { min-width: 0; padding: 2px; }
   #choices.grid8 button.mid { font-size: 14px; line-height: 1.15; }
   #choices.list { display: grid; grid-template-columns: 1fr; }
+  #choices.list.cols2 { grid-template-columns: 1fr 1fr; }   /* four longer choices: two rows of two, so the hint stays on screen (12/23) */
   #choices.pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } #choices.pics button { padding: 6px; } #choices.pics svg { display: block; width: 100%; height: auto; }
   #choices.list button { text-align: left; font-size: 20px; }
   #choices.times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -4636,7 +4637,7 @@ const PCODES = Object.keys(PSTEP), PPHASE = PCODES.filter(c => PSTEP[c].kind ===
 const heatSay = s => s.dir > 0 ? "Heat goes into the water" : "Heat comes out of the water";
 // a question from [[label, small?], ...] with the answer at index 0 before shuffling; ideas by label
 function u1q(text, choices, ansLabel, ideasByLabel, extra) {
-  const ch = shuffle(choices), q = Object.assign({ text, choices: ch, list: true, answer: ch.findIndex(c => c[0] === ansLabel) }, extra);
+  const ch = extra && extra.ordered ? choices.slice() : shuffle(choices), q = Object.assign({ text, choices: ch, list: true, answer: ch.findIndex(c => c[0] === ansLabel) }, extra);
   q._ideas = Object.entries(ideasByLabel || {}).map(([lab, tag]) => [ch.findIndex(c => c[0] === lab), tag]);
   return q;
 }
@@ -5120,15 +5121,14 @@ function genU2Atoms() {
     { hint: "Match each atom's color to the Atoms key.", reason: `${capS(U2_NAME[k])} is made of ${U2_SAY(k)}.`, u2: { mol: k } }), 206, 1, "which atoms: " + U2_NAME[k], null));
   const count = () => { const e = pick(Object.keys(U2_HAS[k])), n = U2_HAS[k][e];
     return tg(u1q(`How many ${U2_EL[e]} atoms are in this ${U2_NAME[k]} molecule?`, [["1"], ["2"], ["3"], ["4"]], String(n), {},
-      { hint: `Find the ${U2_EL[e]} color in the Atoms key. Then count those atoms in the molecule.`, reason: `${capS(U2_NAME[k])} has ${U2_SAY(k)}.`, u2: { mol: k } }), 206, 1, "count: " + U2_EL[e] + " in " + U2_NAME[k], null); };
+      { ordered: true, hint: `Find the ${U2_EL[e]} color in the Atoms key. Then count those atoms in the molecule.`, reason: `${capS(U2_NAME[k])} has ${U2_SAY(k)}.`, u2: { mol: k } }), 206, 1, "count: " + U2_EL[e] + " in " + U2_NAME[k], null); };
   const which = () => { const t = pick(["CH4", "O2", "CO2", "H2O"].filter(x => x !== k)), opts = [t, ...shuffle(["CH4", "O2", "CO2", "H2O"].filter(x => x !== t)).slice(0, 2)];
     return tg(u1q(`Which picture shows one molecule of <b>${U2_NAME[t]}</b>?`, opts.map(x => [capS(U2_SAY(x)), null, u2PicSvg(x)]), capS(U2_SAY(t)), {},
       { pics: true, hint: `Which atoms is ${U2_NAME[t]} made of? Use the Atoms key to find them.`, reason: `${capS(U2_NAME[t])} is ${U2_SAY(t)}.`, u2: { key: true } }), 206, 2, "which picture: " + U2_NAME[t], null); };
-  const wax = () => tg(u1q(`Wax is made of carbon and hydrogen atoms, like methane. When wax burns, its atoms join with oxygen from the air. <b>Which new molecules</b> do they make?`,
-    [["Carbon dioxide and water vapor"], ["More wax"], ["Nothing: the wax just disappears"], ["Methane and oxygen"]], "Carbon dioxide and water vapor", { "Nothing: the wax just disappears": "gone" },
-    { hint: "The carbon joins with oxygen. The hydrogen joins with oxygen. Which molecules are made of those atoms?", reason: "Carbon and oxygen make carbon dioxide. Hydrogen and oxygen make water vapor. The atoms don't disappear: they are in the new molecules.", u2: { key: true } }), 206, 2, "wax burns: new molecules", null);
+  // The "wax burns: which new molecules" question came out 12/23 (Adam: it can be answered by spotting "carbon", and the reaction
+  // hasn't been shown yet in this tab). Wax goes with piece 4 (the wax swap); a wax-molecule picture here is proposed, not built.
   const first = rng() < 0.5 ? count : which;
-  qs.push(first()); qs.push(rng() < 0.4 ? wax() : first === count ? which() : count());
+  qs.push(first()); qs.push(first === count ? which() : count());
   qs.forEach(fix);
   const prob = { questions: qs, u2atoms: true, kind: k };
   prob.draw = svg => drawU2Atoms(svg, u2Spec(prob));
@@ -5150,10 +5150,9 @@ function flameShow(prob, q, on) {
   else if (s.play) sim.play(s.play[0], s.play[1]);
   else sim.hold(s.hold, { again: [0, s.hold] });
 }
-const U2_EVENTS = [["A log burns in a campfire.", true], ["A candle burns.", true], ["Gas burns on a stove.", true], ["A match burns.", true],
-  ["Water boils in a pot.", false], ["An ice cube melts.", false], ["Butter melts in a pan.", false], ["Candle wax melts.", false]];
+const U2_EVENTS = [["A log burns in a campfire.", true], ["Gas burns on a stove.", true], ["A match burns.", true],
+  ["Water boils in a pot.", false], ["An ice cube melts.", false], ["Butter melts in a pan.", false]];   // wax events wait for piece 4 (Adam, 12/23)
 const U2_LIGHT = [{ what: "A campfire", fuel: "the wood", lit: "The match that lit it", other: "The wood melting", otherIdea: "phasefire" },
-  { what: "A candle flame", fuel: "the wax", lit: "The match that lit it", other: "The wax melting", otherIdea: "phasefire" },
   { what: "A gas stove's flame", fuel: "the gas", lit: "The spark that lit it", other: "The metal burner getting hot" }];
 function genU2Burn() {
   const qs = [], fix = q => { q.ideas = {}; q._ideas.forEach(([i, t]) => { if (i >= 0 && i !== q.answer) q.ideas[i] = t; }); delete q._ideas; return q; };
@@ -5166,27 +5165,27 @@ function genU2Burn() {
     qs.push(tg(u1q(`Next, the heat breaks the molecules apart into atoms.<br><b>Predict:</b> what will the atoms do then?`,
       [["Join up in new ways, making new kinds of molecules"], ["Disappear in the fire"], ["Turn into new kinds of atoms"], ["Join back up into methane and oxygen"]],
       "Join up in new ways, making new kinds of molecules", { "Disappear in the fire": "gone", "Turn into new kinds of atoms": "newatoms" },
-      { hint: "Fire is a chemical change. What does a chemical change make?",
+      { cols: 2, hint: "Fire is a chemical change. What does a chemical change make?",
         reason: "The atoms join up in new ways and make new kinds of molecules: carbon dioxide and water vapor. No atoms disappear, and no new atoms are made. Watch it happen.",
         sim: { hold: 1, predict: true, then: [2, 4] } }), 203, 2, "predict: what the atoms do", null));
     qs.push(tg(u1q(`Look at the molecules after the fire. Which new molecules formed?`,
       [[NEW], ["Methane and oxygen"], ["Smoke and ash"], ["Carbon, hydrogen and oxygen atoms, not joined"]], NEW, {},
-      { hint: "Read the labels under the new molecules, or look at the After box.", reason: "The atoms made carbon dioxide (1 carbon, 2 oxygen) and water vapor (2 hydrogen, 1 oxygen).",
+      { cols: 2, hint: "Read the labels under the new molecules, or look at the After box.", reason: "The atoms made carbon dioxide (1 carbon, 2 oxygen) and water vapor (2 hydrogen, 1 oxygen).",
         sim: { hold: 4 } }), 206, 1, "read: the new molecules", null));
     qs.push(tg(u1q(`Watch the atoms join up into new molecules. Where do the light and heat come from?`,
-      [["New molecules forming, in the chemical reaction"], ["The spark"], ["The burner"]], "New molecules forming, in the chemical reaction", { "The spark": "spark" },
+      [["New molecules forming"], ["The spark"], ["The burner"]], "New molecules forming", { "The spark": "spark" },
       { hint: "Watch for the flash of light. What is happening to the atoms then?", reason: "The light and heat come out as the new molecules form. That happens in the chemical reaction. The spark only started it.",
         sim: { play: [3, 4] } }), 208, 1, "read: where light and heat come from", null));
   } else {   // predict the new molecules; count the carbon; a new fire; same or new molecules, from words
     qs.push(tg(u1q(`Methane and oxygen mix. A spark heats them, and the heat breaks the molecules apart into atoms.<br><b>Predict:</b> which new molecules will these atoms make?`,
-      [[NEW], ["Methane and oxygen again"], ["Only carbon dioxide"], ["Smoke and ash"]], NEW, {},
-      { hint: "Every atom ends up in a new molecule. Where can the carbon go? Where can the hydrogen go?", reason: "The carbon joins with oxygen: carbon dioxide. The hydrogen joins with oxygen: water vapor. Watch it happen.",
+      [[NEW], ["Carbon dioxide and oxygen"], ["Water vapor and methane"], ["Methane and oxygen again"]], NEW, {},
+      { cols: 2, hint: "Every atom ends up in a new molecule. Where can the carbon go? Where can the hydrogen go?", reason: "The carbon joins with oxygen: carbon dioxide. The hydrogen joins with oxygen: water vapor. Watch it happen.",
         sim: { play: [0, 2], predict: true, then: [3, 4] } }), 206, 2, "predict: the new molecules", null));
     qs.push(tg(u1q(`Count the carbon atoms. Before, there was 1 carbon atom, in the methane. How many carbon atoms are there now?`,
       [["1, in the carbon dioxide"], ["None: it burned away"], ["2"]], "1, in the carbon dioxide", { "None: it burned away": "gone" },
       { hint: "Find the dark carbon atom in the new molecules. Use the Atoms key.", reason: "There is still 1 carbon atom: it's in the carbon dioxide. Burning doesn't make atoms disappear.",
         sim: { hold: 4 } }), 206, 1, "count: carbon atoms after", null));
-    const L = pick(U2_LIGHT), lAns = `New molecules forming as ${L.fuel} burns: a chemical reaction`;
+    const L = pick(U2_LIGHT), lAns = "New molecules forming";
     qs.push(tg(u1q(`${L.what} gives off light and heat. Where do they come from?`, [[lAns], [L.lit], [L.other]], lAns,
       Object.assign({ [L.lit]: "spark" }, L.otherIdea ? { [L.other]: L.otherIdea } : {}),
       { hint: "Think about the methane flame. What was happening when the light and heat came out?",
@@ -6983,7 +6982,7 @@ function ppShow() {   // station r.i, question r.q
   if (st.prob !== p) { st.tab = p.tab; st.prob = p; setupPicture(); }
   const q = p.questions[r.q], a = r.a[r.i][r.q];
   $("qtext").innerHTML = q.text; $("ansRow").hidden = true;
-  const box = $("choices"); box.innerHTML = ""; box.className = q.pics ? "pics" : q.scale ? "scale" : q.grid ? "grid8" : q.times ? "times" : q.list ? "list" : "";
+  const box = $("choices"); box.innerHTML = ""; box.className = q.pics ? "pics" : q.scale ? "scale" : q.grid ? "grid8" : q.times ? "times" : q.list ? "list" + (q.cols === 2 ? " cols2" : "") : "";
   const GRID = { NW: [1, 1], N: [1, 2], NE: [1, 3], W: [2, 1], E: [2, 3], SW: [3, 1], S: [3, 2], SE: [3, 3], "The Sun is not out": [2, 2] };
   q.choices.forEach((c, i) => {
     const b = document.createElement("button");
@@ -7730,7 +7729,7 @@ function showQ(keep) {   // keep = coming back to a tab: redraw this question as
   $("qcount").textContent = st.drill ? `${st.drill.ck ? "Check · " : ""}Question ${Math.min(drillN(), st.drill.done + (st.done ? 0 : 1))} of ${drillN()}` : st.review && T.rv ? `Today's review: ${rvAt <= T.rv.N ? `question ${rvAt} of ${T.rv.N}` : "one more, to finish this picture"} · from "${TABS[st.tab].label}"`
     : `Question ${st.qi + 1} of ${st.prob.questions.length}`;
   $("qtext").innerHTML = q.text;
-  const box = $("choices"); box.innerHTML = ""; box.className = q.pics ? "pics" : q.scale ? "scale" : q.grid ? "grid8" : q.times ? "times" : q.list ? "list" : "";
+  const box = $("choices"); box.innerHTML = ""; box.className = q.pics ? "pics" : q.scale ? "scale" : q.grid ? "grid8" : q.times ? "times" : q.list ? "list" + (q.cols === 2 ? " cols2" : "") : "";
   const GRID = { NW: [1, 1], N: [1, 2], NE: [1, 3], W: [2, 1], E: [2, 3], SW: [3, 1], S: [3, 2], SE: [3, 3], "The Sun is not out": [2, 2] };
   q.choices.forEach((c, i) => {
     const b = document.createElement("button");
@@ -7792,7 +7791,9 @@ function choose(i, b) {
     finish(`<b>${st.tries === 0 ? "Yes!" : "Yes, that's it."}</b> ${q.reason}`, false);
   } else {
     b.classList.add("wrong"); b.disabled = true; st.wrong.push(i);
-    if (st.tries === 0) { st.firstIdea = (q.ideas || {})[i] || null; st.tries = 1; st.fb = { cls: "try", html: `<b>Not quite.</b> ${(q.hintBy && q.hintBy[q.choices[i][0]]) || q.hint} Try again.` }; $("feedback").className = st.fb.cls; $("feedback").innerHTML = st.fb.html;   // hintBy: a hint for one wrong pick
+    const two = q.choices.length === 2;   // Adam, 12/23: with two choices the second try is forced, so it would count as "right with hint"
+    if (two && st.tries === 0) st.firstIdea = (q.ideas || {})[i] || null;
+    if (st.tries === 0 && !two) { st.firstIdea = (q.ideas || {})[i] || null; st.tries = 1; st.fb = { cls: "try", html: `<b>Not quite.</b> ${(q.hintBy && q.hintBy[q.choices[i][0]]) || q.hint} Try again.` }; $("feedback").className = st.fb.cls; $("feedback").innerHTML = st.fb.html;   // hintBy: a hint for one wrong pick
       if (st.prob.phase && q.hintFrame) { phaseFrame(st.prob, q); if (q.watchAfter) phaseShow(st.prob, q, false); } }   // watchAfter: the step starts looping (phaseShow)
     else { st.total++; btns[q.answer].classList.add("right"); st.shown = q.answer; logAnswer(q, false); finish(`<b>The answer is ${q.list ? `“${q.choices[q.answer][0]}”` : q.choices[q.answer][0] + "."}</b> ${q.reason}`, true); }
   }
@@ -8705,11 +8706,12 @@ const fsTapAtom = (want, other, miss) => (x, p) => { const q = fsAt(p), a = fsim
 const FS_VIEW = x => fsRect('[data-id="view"]', 4);
 TOURS[25] = [
   { title: "Zoomed in", setup: () => fsim().hold(0), spot: FS_VIEW,
-    text: x => "This is the gas from a burner, zoomed in a huge amount.<br><br>One molecule of <b>methane</b> (the gas) and two molecules of <b>oxygen</b> (from the air).",
+    text: x => "This is the gas from a burner, zoomed in a huge amount.<br><br>One molecule of <b>methane</b> (natural gas, the gas in a stove) and two molecules of <b>oxygen</b> (from the air).",
     ask: x => "Tap the methane molecule.", tap: fsTapMol("CH4", { O2: "That's oxygen. Read the labels." }, "Tap right on a molecule.") },
-  { title: "Before and after", setup: () => fsim().hold(0), spot: x => fsRect('[data-id="eqv"]', 6),
-    text: x => "This side shows the molecules <b>before</b>. The <b>?</b> is what they will make <b>after</b>.",
-    ask: x => "Tap the ?", tap: (x, p) => { const r = fsRect('[data-id="eqv"]'); return hitBox(r, p) && p[1] > r.y + r.h * 262 / 470 ? true : "The ? is in the After box, at the bottom."; } },
+  u1Drag({ title: "Before and after", setup: () => fsim().hold(0), spot: x => fsRect('[data-id="eqv"]', 6),
+    text: x => "The <b>Before</b> box shows what we start with. The <b>?</b> is what they will make <b>after</b>.",
+    ask: x => "We start with ___", choices: ["methane and oxygen", "carbon dioxide and water vapor", "smoke and ash"], answer: "methane and oxygen",
+    no: (x, c) => "Read the labels in the Before box.", okMsg: x => "Yes. Methane (natural gas) and oxygen." }),
   u1Drag({ title: "A spark", setup: () => fsim().play(1, 1), spot: FS_VIEW,
     text: x => "A spark heats the molecules.",
     ask: x => "Hot molecules move ___", choices: ["faster", "slower", "at the same speed"], answer: "faster",
@@ -8720,7 +8722,8 @@ TOURS[25] = [
   { title: "New molecules", setup: () => fsim().play(3, 4), spot: FS_VIEW,
     text: x => "The atoms join up in new ways. They make <b>new kinds of molecules</b>: carbon dioxide and water vapor.<br><br>As the new molecules form, <b>light and heat</b> come out. This is a <b>chemical reaction</b>.",
     ask: x => "Tap the carbon dioxide molecule.", tap: fsTapMol("CO2", { H2O: "That's water vapor. Read the labels." }, "Tap right on a molecule, once the labels show.") },
-  { title: "Watch again", setup: () => fsim().hold(4, { again: [0, 4] }), spot: x => fsRect('[data-id="again2"]', 8),
+  { title: "Watch again", setup: () => fsim().hold(4, { again: [0, 4] }), spot: x => { const r = [FS_VIEW(), fsRect('[data-id="eqv"]', 6), fsRect('[data-id="again2"]', 8)], x0 = Math.min(...r.map(a => a.x)), y0 = Math.min(...r.map(a => a.y));
+    return { x: x0, y: y0, w: Math.max(...r.map(a => a.x + a.w)) - x0, h: Math.max(...r.map(a => a.y + a.h)) - y0 }; },   // the view too: the replay plays there
     text: x => "Missed something? Press <b>▶ Watch again</b>.",
     ask: x => "Tap ▶ Watch again.", tap: (x, p) => hitBox(fsRect('[data-id="again2"]', 8), p) ? true : "Tap the ▶ Watch again button, under the After box." },
   { title: "Your turn", setup: () => fsim().hold(0), last: true,

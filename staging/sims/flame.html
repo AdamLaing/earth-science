@@ -36,13 +36,17 @@
 //                     the molecules before and after, and a spark to start the flame.)
 //   3 The flame       the same reaction over and over: methane keeps coming up from the burner, oxygen comes in from the air
 //                     at the sides, the hot new molecules rise away. Labels say which is which.
-//   4 Put it out      the open explore mode, with the unit's cause-and-effect brain frame (FUEL, OXYGEN, INITIAL HEAT ->
+//   4 Put it out      the open explore mode, with the unit's cause-and-effect brain frame (FUEL, OXYGEN, HEAT ->
 //                     FIRE (chemical reaction) -> light and heat; CO2 and water vapor), no thought bubbles (Adam 2026-12-18,
 //                     in place of a fire triangle). A cause box goes dashed + "missing" when it's gone; the fire and effect
 //                     boxes go dashed when it's out. The box count is fixed (a given frame, not one students build).
 //                     Turn the gas off (fuel), put a
 //                     jar over it (oxygen: the air in the jar gets used up), spray water (heat). "Light it" (a spark) adds
 //                     heat to start it again. The flame keeps itself hot: each reaction's heat keeps the next ones going.
+//                     The heat box was "INITIAL HEAT" until 2026-12-23 (Adam OK'd "HEAT": after water, what's missing is
+//                     the flame's own heat, not the starting spark). "Light it" holds the spark's heat for SPARK_HOLD (2 s),
+//                     like a lighter (12/18: a 0.5 s spark missed a quick relight). Under the jar, reactions stop once
+//                     oxygen < O2_LOW, so the status agrees with the frame's OXYGEN box (12/18).
 //
 // Model (steps 3-4): molecules flow in (methane from the tube, oxygen from both sides), drift with the flow and jiggle
 // (faster when hot), and bump each other. The flame's temperature is one number (Tf): each reaction adds heat, heat is lost
@@ -612,7 +616,7 @@ window.FlameSim = function (host, opts) {
     // causes (left), each with its own arrow into the event
     box(8, 14, 158, 64, ['FUEL', '(methane)'], tr.fuel, { missing: true });
     box(8, 99, 158, 64, ['OXYGEN'], tr.oxygen, { missing: true });
-    box(8, 184, 158, 64, ['INITIAL HEAT'], tr.heat, { missing: true });
+    box(8, 184, 158, 64, ['HEAT'], tr.heat, { missing: true });
     arrow(170, 46, 232, 106, tr.fuel); arrow(170, 131, 232, 131, tr.oxygen); arrow(170, 216, 232, 156, tr.heat);
     // the event
     box(236, 86, 210, 90, ['FIRE', '(chemical reaction)'], on, { center: true, fill: '#FFE8CC' });
@@ -626,7 +630,7 @@ window.FlameSim = function (host, opts) {
   const STEP_TEXT = {
     1: 'This gas burner lets out methane gas. It is not lit yet. Zoom in to see the gas up close.',
     3: 'The same thing happens again and again. Methane keeps coming from the burner. Oxygen comes in from the air. The new molecules are hot, and they rise away.',
-    4: 'A fire needs fuel, oxygen and initial heat. Find three ways to put the flame out. Then light it again.' };
+    4: 'A fire needs fuel, oxygen and heat. Find three ways to put the flame out. Then light it again.' };
   function setCaption(t) { if ($('caption').textContent !== t) $('caption').textContent = t; }
   function setStep(n) {
     step = n;

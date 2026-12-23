@@ -6205,7 +6205,8 @@ if (params.get("selftest")) {
 
 // ---------- page ----------
 const $ = id => document.getElementById(id);
-const st = { tab: placeOf(0), prob: null, qi: 0, tries: 0, done: false, wrong: [], shown: null, fb: null, right: 0, total: 0, firstIdea: null };
+const st = { tab: placeOf(0), prob: null, qi: 0, tries: 0, done: false, wrong: [], shown: null, fb: null, right: 0, total: 0, firstIdea: null,
+  t0: null, t1: null, tDone: null, rd: null };   // answer timing (2026-12-23): question shown, first pick, answer shown; rd = secs the last answer stayed up before Next
 // Looking back (2026-12-02): hist = the questions finished since this lesson, review or practice started (this visit only);
 // look = { i, live } while a finished question is shown again (live = the question to go back to; null = back to the done screen);
 // endScreen redraws the done screen.
@@ -6282,9 +6283,15 @@ function combine(theirs) {   // theirs = the Sheet's copy
   onDevice = T.updated; store.set(TKEY, T);
 }
 function logAnswer(q, ok, got) {   // once per finished question; got = right in the end
+  // Timing and the second try (Adam, 2026-12-23: save "right with hint separately from wrong with hint", and "how quickly they click
+  // through after a wrong answer explicitly"). got: right in the end (null when unknown). s1: secs from the question showing to the
+  // first pick. s2: secs from a wrong first pick to the second pick. rd: secs the LAST answer stayed up before Next was pressed.
+  const now = Date.now(), live = st.t0 != null && st.t1 != null, secs = ms => Math.round(ms / 100) / 10;
+  const tm = { got: live ? got === true : null, s1: live ? secs(st.t1 - st.t0) : null, s2: live && st.tries > 0 ? secs(now - st.t1) : null, rd: st.rd };
+  st.rd = null;
   if (q.lpq) {   // a practical question on its own station (corrections): recorded with what was picked, not counted toward a target
     const pick = (st.firstPick || []).map(i => q.choices[i] ? String(q.choices[i][0]).replace(/<[^>]*>/g, "") : "").join(" + ").slice(0, 80);
-    if (ONLINE) Q.answers.push({ unit: TUNIT, word: `Practical Q${q.lpq}`, step: "correction", ok, hinted: st.tries > 0, idea: "", pick, at: Date.now() });
+    if (ONLINE) Q.answers.push(Object.assign({ unit: TUNIT, word: `Practical Q${q.lpq}`, step: "correction", ok, hinted: st.tries > 0, idea: "", pick, at: Date.now() }, tm));
     return;
   }
   if (!q.target) return;
@@ -6297,7 +6304,7 @@ function logAnswer(q, ok, got) {   // once per finished question; got = right in
   if (st.cx && st.cx.stage === "try") cxCount(q, ok, got);   // corrections: the streak (got = right in the end, after a hint)
   // pick = what the student picked first, as the choice's words (Adam, 2026-12-07: "record which answer they picked")
   const pick = (st.firstPick || []).map(i => q.choices[i] ? String(q.choices[i][0]).replace(/<[^>]*>/g, "") : "").join(" + ").slice(0, 80);
-  if (ONLINE) Q.answers.push({ unit: TUNIT, word: `T${q.target} L${q.level} ${q.kind}`, step: "target", ok, hinted: st.tries > 0, idea: idea || "", pick, at });
+  if (ONLINE) Q.answers.push(Object.assign({ unit: TUNIT, word: `T${q.target} L${q.level} ${q.kind}`, step: "target", ok, hinted: st.tries > 0, idea: idea || "", pick, at }, tm));
   if (T.cur.n >= SESSION_N) {   // every 10 answers counts as one session for points
     if (ONLINE) Q.sessions.push({ unit: TUNIT, n: T.cur.n, right: T.cur.right, at });
     T.cur = { n: 0, right: 0 };
@@ -7050,7 +7057,7 @@ function ppTurnIn() {
     add(res.bt, q.target); add(res.by, r.s[k].id);
     const wrong = q.multi ? picks.filter(i => !q.multi.includes(i)) : picks.filter(i => i !== q.answer);
     st.prob = p; st.tab = p.tab; st.qi = j; st.tries = 0; st.wrong = wrong;
-    st.firstIdea = wrong.map(i => (q.ideas || {})[i]).find(Boolean) || null; st.firstPick = picks;
+    st.firstIdea = wrong.map(i => (q.ideas || {})[i]).find(Boolean) || null; st.firstPick = picks; st.t0 = st.t1 = null;   // logged at the end: no timing
     logAnswer(q, pts === 1);   // counts toward the target levels, like any first try
     hist.push({ prob: p, tab: p.tab, qi: j, q, ok: pts === 1, missed: pts < 1, wrong, shown: q.multi ? q.multi.slice() : q.answer, firstIdea: st.firstIdea, seen: false,
       pp: { picks, pts, st: k + 1 },
@@ -7716,6 +7723,7 @@ function showQ(keep) {   // keep = coming back to a tab: redraw this question as
   stopSpeech();
   const q = st.prob.questions[st.qi];
   if (!keep) { st.tries = 0; st.done = false; st.wrong = []; st.shown = null; st.fb = null; st.sel = []; st.firstIdea = null; st.firstPick = null;
+    st.t0 = Date.now(); st.t1 = null; st.tDone = null;
     $("skylab").hidden = true; }   // NYC's sky closes with each new question, so it can't sit over the next one (2026-12-02)
   st.sel = st.sel || [];
   const rvAt = st.review && T.rv ? T.rv.n + (st.done ? 0 : 1) : 0;   // past N = finishing the last picture
@@ -7777,7 +7785,7 @@ function showNext(focus) {
 function choose(i, b) {
   if (st.done) return;
   const q = st.prob.questions[st.qi], btns = [...$("choices").children];
-  if (st.tries === 0) st.firstPick = [i];
+  if (st.tries === 0) { st.firstPick = [i]; st.t1 = Date.now(); }
   if (i === q.answer) {
     b.classList.add("right"); st.shown = i; if (st.tries === 0) st.right++; st.total++;
     logAnswer(q, st.tries === 0, true);
@@ -7828,7 +7836,7 @@ function toggleSel(i) {
 const pickNames = (q, list) => list.map(i => q.choices[i][0] + (q.choices[i][1] ? ` (${q.choices[i][1]})` : "")).join(" and ");
 function checkMulti() {
   const q = st.prob.questions[st.qi], btns = [...$("choices").children], ans = q.multi;
-  if (st.tries === 0) st.firstPick = st.sel.slice();
+  if (st.tries === 0) { st.firstPick = st.sel.slice(); st.t1 = Date.now(); }
   const good = st.sel.filter(i => ans.includes(i)), bad = st.sel.filter(i => !ans.includes(i));
   if (!bad.length && good.length === ans.length) {
     good.forEach(i => btns[i].classList.add("right")); st.shown = ans.slice(); st.sel = [];
@@ -7852,7 +7860,7 @@ $("check").onclick = checkMulti;
 function finish(html, missed) {
   if (st.firstIdea && IDEAS[st.firstIdea]) html += ` <span class="ideafb">${IDEAS[st.firstIdea].fb}</span>`;   // one gentle line, after a tagged wrong pick
   if (st.cx && st.cx.stage === "try" && st.cx.last) html += `<span class="cxfb">${st.cx.last} Streak: <b>${st.cx.streak} of ${st.cx.need}</b>${st.cx.streak >= st.cx.need ? " ✓" : ""}</span>`;   // the header hides while answering
-  st.done = true; $("check").hidden = true;
+  st.done = true; st.tDone = Date.now(); $("check").hidden = true;
   [...$("choices").children].forEach(b => b.disabled = true);
   st.fb = { cls: "done" + (missed ? " missed" : ""), html };
   $("feedback").className = st.fb.cls; $("feedback").innerHTML = html;
@@ -7863,6 +7871,7 @@ function finish(html, missed) {
   histAdd(missed);
 }
 $("next").onclick = () => {
+  if (st.tDone) { st.rd = Math.round((Date.now() - st.tDone) / 100) / 10; st.tDone = null; }   // goes out with the next answer
   if (st.cx && st.cx.stage === "see" && st.cx.step < 3) { st.cx.step++; cxStep(); return; }
   if (st.cx) { if (st.qi < st.prob.questions.length - 1) { st.qi++; showQ(); } else cxNext(); return; }
   if (st.drill) { if (st.drill.done >= drillN()) endDrill(); else if (st.qi < st.prob.questions.length - 1) { st.qi++; showQ(); } else drillNext(); return; }

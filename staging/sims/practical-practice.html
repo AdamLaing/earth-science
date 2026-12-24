@@ -3569,7 +3569,7 @@ const U2_ON = false;
 const U2_SHOW = U2_ON || !!window.SITE_STAGE || location.protocol === "file:";
 const U2_TARGETS = { 202: "Types of changes", 203: "Same or new molecules", 204: "Gaining or losing energy", 205: "Kinds of energy",
   206: "What wax is made of", 207: "Why the candle gets smaller", 208: "Where light and heat come from", 209: "Why fire needs oxygen", 210: "Fossil fuels" };
-const U2_PRACTICE = U2_SHOW ? [203, 206, 208, 209] : [];   // U2 targets with questions so far (piece 1; 209: piece 2)
+const U2_PRACTICE = U2_SHOW ? [202, 203, 204, 205, 206, 208, 209] : [];   // U2 targets with questions so far (piece 1; 209: piece 2; 202, 204, 205: piece 3a)
 const TARGETS = { 1: "The three causes", 2: "Sunlight adds heat", 3: "Rotation vs. revolution", 4: "Day and night", 5: "Directions on a globe", 6: "Equator, poles, hemispheres", 8: "Where the Sun is", 9: "Direct sunlight",
   ...Object.fromEntries(U1_LIVE.map(k => [k, U1_TARGETS[k]])), ...Object.fromEntries(U2_PRACTICE.map(k => [k, U2_TARGETS[k]])) };
 // each target's "I can" sentence, word for word from the U3 p. 3 Doc (shown on the self-rating screen; Adam, 2026-11-29)
@@ -3641,7 +3641,14 @@ const IDEAS = {
   spark: { watch: "The spark or match only starts the fire.",
     fb: "Lots of people think the light and heat come from the spark or the match. That only starts the fire: the light and heat come out as new molecules form, in the chemical reaction." },
   oxfuel: { watch: "Oxygen isn't the fuel. It joins the fuel to make new molecules.",   // piece 2, Put it out (2026-12-23)
-    fb: "Lots of people think oxygen is what burns. The fuel (like methane or wax) is what burns. Oxygen joins with the fuel's atoms to make the new molecules, carbon dioxide and water vapor." }
+    fb: "Lots of people think oxygen is what burns. The fuel (like methane or wax) is what burns. Oxygen joins with the fuel's atoms to make the new molecules, carbon dioxide and water vapor." },
+  // piece 3a, Sort the change (2026-12-24): the U2 retrospective's findings (burning = gaining energy; "heat energy" for a phase change; "cools down" as a phase change)
+  burngain: { watch: "A fuel loses energy when it burns: the heat and light come out of it.",
+    fb: "Lots of people think a fuel gains energy when it burns, because it gets so hot. But the heat and light are energy leaving the fuel: it loses its chemical potential energy." },
+  heatphase: { watch: "In a phase change, the energy is phase-change potential energy, not heat energy.",
+    fb: "Lots of people answer heat energy for every change. In a phase change the temperature stays the same: the energy that goes in or comes out is phase-change potential energy." },
+  tempphase: { watch: "Getting warmer or cooler, in the same phase, is a temperature change.",
+    fb: "Lots of people call cooling down or warming up a phase change. If it stays a solid, a liquid or a gas and only gets warmer or cooler, it's a temperature change. A phase change goes between solid, liquid and gas." }
 };
 const MIRROR = { sunrise: "sunset", sunset: "sunrise", morning: "afternoon", afternoon: "morning" };
 const DMIRROR = { E: "W", W: "E", SE: "SW", SW: "SE", NE: "NW", NW: "NE" };
@@ -5366,6 +5373,130 @@ function genU2Out() {
     el("foreignObject", { x: 0, y: 0, width: W, height: H }, svg).appendChild(fsim().root); };
   return prob;
 }
+// ----- tab 27: sort the change (piece 3a, 2026-12-24; no sim) -----
+// The Types of Changes frame (U2L6 binder page, Adam's structure 11/2) with the Chemical side, and one change per picture. Adam's
+// U2L6 question order (type -> gaining or losing -> kind of energy), plus "physical or chemical?" as its own question (Adam,
+// 12/24: "yes"). Events: U2L6's whiteboard and exit-ticket events (wording agreed 12/2) and the campfire from tab 25. Half the
+// pictures are Read it: the card also shows Before / After and where the heat goes, and the frame's ideas show once the kind
+// of change is answered. The other half are Use it: just the change; the ideas show only after the last question. Only the box
+// that was picked lights up, after the answer (color as a cue after the decision, never before). Wording is Claude's draft.
+const CH_EV = [   // k = temp / phase / fire; d = +1 gaining, -1 losing; ph = the phase (temp) or [from, to] (phase); b, a = Before, After
+  { n: "wax gets soft", e: "🕯️", t: "The solid wax next to the flame gets warm and soft.", k: "temp", who: "wax", mol: "wax", d: 1, ph: "solid", b: "cool solid wax", a: "warm solid wax" },
+  { n: "wax melts", e: "🕯️", t: "The wax around the wick melts into a pool.", k: "phase", who: "wax", mol: "wax", d: 1, ph: ["solid", "liquid"], b: "solid wax", a: "liquid wax" },
+  { n: "wax drip hardens", e: "🕯️", t: "A drip of wax runs down the side and hardens.", k: "phase", who: "wax", mol: "wax", d: -1, ph: ["liquid", "solid"], b: "liquid wax", a: "solid wax" },
+  { n: "wax vapor burns", e: "🕯️", t: "The wax vapor burns in the flame.", k: "fire", who: "wax vapor", b: "wax vapor + oxygen", a: "carbon dioxide + water vapor" },
+  { n: "jar glass warms", e: "🫙", t: "The jar's glass gets warm when held over the flame.", k: "temp", who: "glass", mol: "glass", d: 1, ph: "solid", b: "cool glass", a: "warm glass" },
+  { n: "wax pool cools", e: "🕯️", t: "After blowing it out, the liquid wax pool cools down.", k: "temp", who: "wax", mol: "wax", d: -1, ph: "liquid", b: "hot liquid wax", a: "cooler liquid wax" },
+  { n: "ice melts", e: "🧊", t: "An ice cube melts on the counter.", k: "phase", who: "ice", mol: "water", d: 1, ph: ["solid", "liquid"], b: "ice (solid water)", a: "liquid water" },
+  { n: "water heats to 80", e: "💧", t: "Water in a pot heats from room temperature to 80 °C.", k: "temp", who: "water", mol: "water", d: 1, ph: "liquid", b: "liquid water at 20 °C", a: "liquid water at 80 °C" },
+  { n: "water boils", e: "♨️", t: "Water boils into steam.", k: "phase", who: "water", mol: "water", d: 1, ph: ["liquid", "gas"], b: "liquid water", a: "water vapor" },
+  { n: "puddle dries", e: "☀️", t: "A puddle dries up on a sunny day.", k: "phase", who: "water", mol: "water", d: 1, ph: ["liquid", "gas"], b: "liquid water", a: "water vapor" },
+  { n: "drops on cold can", e: "🥤", t: "Drops form on the outside of a cold can.", k: "phase", who: "water vapor", mol: "water", d: -1, ph: ["gas", "liquid"], b: "water vapor in the air", a: "liquid water drops" },
+  { n: "tea cools", e: "🍵", t: "A cup of hot tea cools down.", k: "temp", who: "tea", mol: "tea", d: -1, ph: "liquid", b: "hot liquid tea", a: "cooler liquid tea" },
+  { n: "car burns gasoline", e: "🚗", t: "A car engine burns gasoline.", k: "fire", who: "gasoline", b: "gasoline + oxygen", a: "carbon dioxide + water vapor" },
+  { n: "stove burner lit", e: "🔥", t: "A gas stove burner is lit.", k: "fire", who: "gas", b: "methane gas + oxygen", a: "carbon dioxide + water vapor" },
+  { n: "butter melts", e: "🧈", t: "Butter melts in a pan.", k: "phase", who: "butter", mol: "butter", d: 1, ph: ["solid", "liquid"], b: "solid butter", a: "liquid butter" },
+  { n: "spoon in soup", e: "🥄", t: "A metal spoon in hot soup gets hot.", k: "temp", who: "spoon", mol: "metal", d: 1, ph: "solid", b: "cool metal spoon", a: "hot metal spoon" },
+  { n: "chocolate hardens", e: "🍫", t: "Melted chocolate hardens in the fridge.", k: "phase", who: "chocolate", mol: "chocolate", d: -1, ph: ["liquid", "solid"], b: "liquid chocolate", a: "solid chocolate" },
+  { n: "log burns", e: "🪵", t: "A log burns in a campfire.", k: "fire", who: "wood", b: "wood + oxygen", a: "carbon dioxide + water vapor" }];
+CH_EV.forEach(e => { if (e.k === "fire") e.d = -1; });
+const CH_TYPE = { temp: "TEMPERATURE", phase: "PHASE", fire: "FIRE" };
+// the frame, in picture coordinates (also the tutorial's tap boxes)
+const CHG = { card: { x: 20, y: 12, w: 860, h: 120 }, top: { x: 365, y: 142, w: 170, h: 34 },
+  phys: { x: 130, y: 196, w: 260, h: 70 }, chem: { x: 560, y: 196, w: 260, h: 70 },
+  temp: { x: 30, y: 310, w: 210, h: 36 }, phase: { x: 270, y: 310, w: 210, h: 36 }, fire: { x: 585, y: 310, w: 210, h: 36 } };
+// the ideas under each box: Physical's are word for word the Unit 1 tabs' frame (Adam's binder page + his 12/16 "temperature stays
+// the same"); Fire's are U2L6's, split into lines
+const CH_IDEAS = { temp: ["gain/lose heat energy", "-", "molecules speed up /", "slow down"],
+  phase: ["gain/lose phase-change", "potential energy", "-", "change between solid /", "liquid / gas", "-", "temperature stays", "the same"],
+  fire: ["changes chemical", "potential energy into", "heat and light", "-", "turns fuel + oxygen", "into CO₂ and H₂O"] };
+const CH_MARK = { temp: 1, phase: 2, fire: 3 };   // how many lines are the energy idea
+function chLevel(ev, read, lv) {   // 0 nothing lit · 1 Physical / Chemical lit · 2 the kind of change lit · 3 its ideas show
+  const fire = ev.k === "fire";
+  return { ev, read, top: lv >= 1 ? (fire ? "chem" : "phys") : null, sub: lv >= 2 ? ev.k : null, ideas: lv >= 3 ? [ev.k] : [] };
+}
+function chSpec(prob) {   // the tutorial step's ch, else the question's own level (q.ch = [before the answer, after it])
+  let T = null; try { T = tour; } catch (e) { }
+  if (T && T.steps[T.i] && T.steps[T.i].ch) return T.steps[T.i].ch;
+  let q = null, done = false; try { if (st.prob === prob) { q = prob.questions[st.qi]; done = st.done; } } catch (e) { }
+  return chLevel(prob.ev, prob.read, q && q.ch ? q.ch[done ? 1 : 0] : 0);
+}
+function drawChFrame(g, f) {
+  const box = (b, fill, label, on, sub) => {
+    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 6, fill, stroke: on ? "#e8590c" : "#343a40", "stroke-width": on ? 4 : 1.5 }, g);
+    if (!sub) { text(g, b.x + b.w / 2, b.y + b.h / 2 + 6, label, { "text-anchor": "middle", "font-size": 17, "font-weight": 700 }); return; }
+    text(g, b.x + b.w / 2, b.y + 24, label, { "text-anchor": "middle", "font-size": 17, "font-weight": 700 });
+    sub.forEach((s, i) => text(g, b.x + b.w / 2, b.y + 45 + i * 17, s, { "text-anchor": "middle", "font-size": 14 }));
+  };
+  const line = (x1, y1, x2, y2) => el("line", { x1, y1, x2, y2, stroke: "#495057", "stroke-width": 2 }, g);
+  const C = CHG, cx = b => b.x + b.w / 2;
+  line(450, C.top.y + C.top.h, 450, 186); line(cx(C.phys), 186, cx(C.chem), 186); line(cx(C.phys), 186, cx(C.phys), C.phys.y); line(cx(C.chem), 186, cx(C.chem), C.chem.y);
+  line(cx(C.phys), C.phys.y + C.phys.h, cx(C.phys), 290); line(cx(C.temp), 290, cx(C.phase), 290); line(cx(C.temp), 290, cx(C.temp), C.temp.y); line(cx(C.phase), 290, cx(C.phase), C.phase.y);
+  line(cx(C.chem), C.chem.y + C.chem.h, cx(C.chem), C.fire.y);
+  box(C.top, "#e9ecef", "CHANGES");
+  box(C.phys, "#b7e4b0", "PHYSICAL", f.top === "phys", ["same kind of molecule", "before and after"]);
+  box(C.chem, "#ffc9c9", "CHEMICAL", f.top === "chem", ["different kind of molecules", "before and after"]);
+  box(C.temp, "#f6e08a", "TEMPERATURE", f.sub === "temp"); box(C.phase, "#a9d4f5", "PHASE", f.sub === "phase"); box(C.fire, "#ffd8a8", "FIRE", f.sub === "fire");
+  (f.ideas || []).forEach(k => { const b = C[k]; let y = b.y + b.h + 22;
+    if (f.mark === k) el("rect", { x: b.x, y: b.y + b.h + 5, width: b.w, height: CH_MARK[k] * 19 + 4, rx: 5, fill: "#ffe066", stroke: "#e8590c", "stroke-width": 2 }, g);
+    CH_IDEAS[k].forEach(r => { if (r === "-") { line(b.x + 4, y - 12, b.x + b.w - 4, y - 12); y += 8; return; } text(g, b.x + 8, y, r, { "font-size": 15 }); y += 19; }); });
+}
+function drawChCard(g, ev, read) {
+  const C = CHG.card;
+  el("rect", { x: C.x, y: C.y, width: C.w, height: C.h, rx: 12, fill: "#fff", stroke: "#adb5bd", "stroke-width": 2 }, g);
+  text(g, 62, read ? 60 : 84, ev.e, { "text-anchor": "middle", "font-size": 46 });
+  text(g, 110, read ? 52 : 82, ev.t, { "font-size": 24, "font-weight": 600 });
+  if (!read) return;
+  text(g, 110, 87, `Before: ${ev.b}   →   After: ${ev.a}`, { "font-size": 18, fill: "#343a40" });
+  text(g, 110, 117, ev.k === "fire" ? `Heat and light come out of the ${ev.who}.` : ev.d > 0 ? `Heat goes into the ${ev.who}.` : `Heat comes out of the ${ev.who}.`,
+    { "font-size": 18, "font-weight": 600, fill: ev.d > 0 ? "#c92a2a" : "#1864ab" });
+}
+function drawChPic(svg, f) {
+  el("rect", { x: 0, y: 0, width: W, height: H, fill: "#F8F9FA" }, svg);
+  const g = el("g", { "font-family": "Lexend, sans-serif" }, svg);
+  if (f.ev) drawChCard(g, f.ev, f.read);
+  drawChFrame(g, f);
+}
+let chLast = [];   // no change twice within three pictures (Adam, 12/16, on Unit 1: "Probably no repeats is better")
+const CH_ENERGY = [["Heat energy"], ["Phase-change potential energy"], ["Chemical potential energy"]];
+const CH_KIND = { temp: "Heat energy", phase: "Phase-change potential energy", fire: "Chemical potential energy" };
+function genU2Sort() {
+  const k = pick(["temp", "phase", "fire"]), all = CH_EV.filter(e => e.k === k), fresh = all.filter(e => !chLast.includes(e.n));
+  const ev = pick(fresh.length ? fresh : all); chLast = chLast.concat(ev.n).slice(-3);
+  const read = rng() < 0.5, L = read ? 1 : 2, tag = (read ? "read" : "use") + ": ", fire = k === "fire", who = ev.who, lv = read ? 3 : 2, qs = [];
+  const fix = q => { q.ideas = {}; q._ideas.forEach(([i, t]) => { if (i >= 0 && i !== q.answer) q.ideas[i] = t; }); delete q._ideas; return q; };
+  const ch = (q, a, b) => Object.assign(q, { ch: [a, b] });
+  qs.push(ch(tg(u1q(`Is this a physical change or a chemical change?`, [["Physical", "same kind of molecule"], ["Chemical", "new kinds of molecules"]], fire ? "Chemical" : "Physical",
+    fire ? { Physical: "phasefire" } : {},
+    { ordered: true, hint: read ? "Look at Before and After. Is it the same kind of molecule, or new kinds of molecules?" : "Look at the frame. Does this change make new kinds of molecules?",
+      reason: fire ? "Chemical. Burning makes new kinds of molecules: carbon dioxide and water vapor." : `Physical. No new kinds of molecules form: it's ${ev.mol} before and after.` }),
+    202, L, tag + "physical or chemical: " + ev.n, null), 0, fire ? lv : 1));
+  if (!fire) {
+    const temp = k === "temp";
+    qs.push(ch(tg(u1q(`What kind of physical change is it?`, [["Temperature change"], ["Phase change"]], temp ? "Temperature change" : "Phase change",
+      temp ? { "Phase change": "tempphase" } : {},
+      { ordered: true, hint: read ? "Look at Before and After. Does it change between solid, liquid and gas?" : `Check the frame. Does the ${who} change between solid, liquid and gas? Or does it only get warmer or cooler?`,
+        reason: temp ? `A temperature change. The ${who} gets ${ev.d > 0 ? "warmer" : "cooler"}, but it stays a ${ev.ph}.` : `A phase change. The ${who} changes from a ${ev.ph[0]} to a ${ev.ph[1]}.` }),
+      202, L, tag + "temp or phase: " + ev.n, null), 1, lv));
+  }
+  const gain = ev.d > 0, gl = gain ? "gaining" : "losing";
+  qs.push(ch(tg(u1q(`Is the ${who} gaining energy or losing energy?`, [["Gaining energy"], ["Losing energy"]], gain ? "Gaining energy" : "Losing energy",
+    fire ? { "Gaining energy": "burngain" } : {},
+    { ordered: true, hint: read ? "Read the last line of the card: where does the heat go?" : fire ? `Burning gives off heat and light. Is that energy going into the ${who}, or coming out of it?` : `Is heat going into the ${who}, or coming out of it?`,
+      reason: fire ? `Losing. The ${who} gives off heat and light as it burns. That energy was stored in the ${who}, so the ${who} loses energy.` : gain ? `Gaining. Heat goes into the ${who}.` : `Losing. Heat comes out of the ${who}.` }),
+    204, L, tag + "gain or lose: " + ev.n, null), lv, lv));
+  qs.push(ch(tg(u1q(`What kind of energy is the ${who} ${gl}?`, CH_ENERGY.map(c => c.slice()), CH_KIND[k], k === "phase" ? { "Heat energy": "heatphase" } : {},
+    { ordered: true, hint: read ? `Look at the frame, under ${CH_TYPE[k]}. Which energy does it name?` : "Is it a temperature change, a phase change, or fire? Each kind of change has its own kind of energy.",
+      reason: k === "temp" ? `Heat energy. In a temperature change, the ${who} ${gain ? "gains" : "loses"} heat energy: its molecules ${gain ? "speed up" : "slow down"}.`
+        : k === "phase" ? `Phase-change potential energy. In a phase change, the ${who} ${gain ? "gains" : "loses"} phase-change potential energy. Its temperature stays the same.`
+        : `Chemical potential energy. Burning changes the chemical potential energy stored in the ${who} into heat and light.` }),
+    205, L, tag + "kind of energy: " + ev.n, null), lv, 3));
+  qs.forEach(fix);
+  const prob = { questions: qs, chSort: true, ev, read };
+  prob.draw = svg => drawChPic(svg, chSpec(prob));
+  return prob;
+}
+function chSortShow(prob, on) { const key = st.qi + ":" + on; if (prob.viewQ !== key) { prob.viewQ = key; render(); } }   // called from showFocus
 // My targets pictures for the Unit 2 targets with questions (Claude's choice: before -> after; methane; the new molecules with the flash)
 const U2P = {
   203: svg => {
@@ -5374,6 +5505,19 @@ const U2P = {
     [["CO2", 590], ["H2O", 715], ["H2O", 815]].forEach(([k, x]) => u2Mol(svg, k, x, 290, 2.2));
   },
   206: svg => u2Mol(svg, "CH4", 450, 290, 4.5),
+  202: svg => drawChFrame(el("g", { "font-family": "Lexend, sans-serif" }, svg), {}),   // piece 3a (Claude's choice): the frame; an arrow out of a flame; the three kinds of energy
+  204: svg => {
+    el("path", { d: "M 420 470 Q 380 380 450 270 Q 520 380 480 470 Z", fill: "#FFA94D" }, svg);
+    el("path", { d: "M 435 470 Q 420 410 450 350 Q 480 410 465 470 Z", fill: "#FFE066" }, svg);
+    [-60, -20, 20, 60].forEach(a => { const r = a * Math.PI / 180, x1 = 450 + 110 * Math.sin(r), y1 = 360 - 110 * Math.cos(r), x2 = 450 + 220 * Math.sin(r), y2 = 360 - 220 * Math.cos(r);
+      el("line", { x1, y1, x2, y2, stroke: "#E8590C", "stroke-width": 10, "stroke-linecap": "round" }, svg);
+      const ux = Math.sin(r), uy = -Math.cos(r), px = -uy, py = ux;
+      el("path", { d: `M ${x2 + ux * 22} ${y2 + uy * 22} L ${x2 + px * 16} ${y2 + py * 16} L ${x2 - px * 16} ${y2 - py * 16} Z`, fill: "#E8590C" }, svg); });
+  },
+  205: svg => { const g = el("g", { "font-family": "Lexend, sans-serif" }, svg);
+    [["#f6e08a", "heat"], ["#a9d4f5", "phase-change"], ["#ffd8a8", "chemical"]].forEach(([c, w], i) => { const x = 90 + i * 250;
+      el("rect", { x, y: 200, width: 220, height: 180, rx: 14, fill: c, stroke: "#343a40", "stroke-width": 3 }, g);
+      text(g, x + 110, 300, w, { "text-anchor": "middle", "font-size": 30, "font-weight": 700 }); }); },
   209: svg => {   // a jar over a flame, and the oxygen molecule it runs out of
     el("rect", { x: 200, y: 470, width: 260, height: 18, rx: 6, fill: "#495057" }, svg);
     el("path", { d: "M 312 470 Q 296 420 330 370 Q 364 420 348 470 Z", fill: "#FFA94D" }, svg);
@@ -5427,7 +5571,9 @@ const TABS = [
   { id: 25, label: "Unit 2: One molecule burns", unit: 2, st: "Unit 2 review", gen: genU2Burn, opens: OPENS_U2,
     intro: "One methane molecule burns with oxygen. Predict first, then watch it happen." },
   { id: 26, label: "Unit 2: Put it out", unit: 2, st: "Unit 2 review", gen: genU2Out, opens: OPENS_U2,
-    intro: "A fire needs fuel, oxygen and heat. The frame shows which one is missing. Predict first, then watch." }] : [])
+    intro: "A fire needs fuel, oxygen and heat. The frame shows which one is missing. Predict first, then watch." },
+  { id: 27, label: "Unit 2: Sort the change", unit: 2, st: "Unit 2 review", gen: genU2Sort, opens: OPENS_U2,
+    intro: "Each picture is one change. Use your Types of Changes frame: what kind of change, and what happens to the energy?" }] : [])
 ];
 
 function finalize(p) { if (p && p.view) { p.view.cur = p.view.sc; p.draw = svg => drawGlobe(svg, spunScene(p.view.cur), spunPic(p.view.pic)); } return p; }
@@ -6086,7 +6232,7 @@ if (params.get("selftest")) {
   ex(REVIEW_AFTER === 8 && REVIEW_NEEDS === 8 && TABS[REVIEW_AFTER - 1].label === "Same longitude", "the review's lesson is Same longitude, Lesson 8, with 8 lessons to do (Lesson 2 counts since 2026-12-14)");
   // saved progress from before The three causes was added (2026-11-30): the saved numbers still mean the same lessons
   const OLD = ["Directions", "One city", "Who's next?", "Two flashlights", "Same latitude", "Same longitude"];
-  ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26" : "") && new Set(TABS.map(t => t.id)).size === TABS.length, "the lesson ids, in lesson order, each used once");
+  ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27" : "") && new Set(TABS.map(t => t.id)).size === TABS.length, "the lesson ids, in lesson order, each used once");
   ex(OLD.every((name, id) => TABS[placeOf(id)].label === name), "each old saved number is still its own lesson");
   ex(OLD.every((name, id) => metPlaces({ [id]: 20000 }).map(i => TABS[i].label).join() === name), "a finished lesson still counts as the same lesson");
   for (let n = 0; n <= 6; n++) {   // every old student: lessons 1..n finished; the old page had n + 1 of them open
@@ -6314,7 +6460,7 @@ if (params.get("selftest")) {
   TABS.splice(0, TABS.length, ...REAL_TABS); TAB_TARGETS = null;   // the real list again (Lesson 2 on, Lesson 10 at the end)
   { // Lesson 2 (rotation vs. revolution) and Lesson 10 (equator, poles, hemispheres), turned on 2026-12-14 for class Tue 12/15
     const P2 = placeOf(7), P10 = placeOf(9), old = [6, 0, 1, 2, 3, 4, 5, 8];
-    ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26" : "") && P2 === 1 && P10 === 9 && TABS.filter(t => t.id < 20).length === 10, "Lesson 2 is id 7, Lesson 10 is id 9, and it's the last Unit 3 lesson (the Unit 1 tabs come after)");
+    ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27" : "") && P2 === 1 && P10 === 9 && TABS.filter(t => t.id < 20).length === 10, "Lesson 2 is id 7, Lesson 10 is id 9, and it's the last Unit 3 lesson (the Unit 1 tabs come after)");
     ex(tabTargets()[P2].join() === "3" && tabTargets()[P10].join() === "6" && unlocksIn(3) === P2 && unlocksIn(6) === P10, "target 3 is in Lesson 2 only, target 6 in Lesson 10 only");
     ex(TARGET_SAY[3] === "I can tell rotation (Earth spins once a day) apart from revolution (Earth goes around the Sun once a year)." && TARGET_SAY[6] === "I can find the equator, the poles, and the hemispheres.", "targets 3 and 6 say the U3 p. 3 words");
     // opening at class time
@@ -6350,7 +6496,7 @@ if (params.get("selftest")) {
       // Unit 2 (2026-12-23): every practice target has both strands, and the log words fit
       if (U2_SHOW) { U2_PRACTICE.map(String).forEach(k => [1, 2].forEach(n => { const p = drillPicture(k, n, rand, TABS.map((t, i) => i).filter(live));
           ex(p && p.questions.length && p.questions.every(q => String(q.target) === k && q.level === n), `a Target ${k} Level ${n} drill picture (Unit 2)`); }));
-        const w2 = []; for (let i = 0; i < 300; i++) [placeOf(24), placeOf(25), placeOf(26)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => w2.push(`T${q.target} L${q.level} ${q.kind}`)));
+        const w2 = []; for (let i = 0; i < 300; i++) [placeOf(24), placeOf(25), placeOf(26), placeOf(27)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => w2.push(`T${q.target} L${q.level} ${q.kind}`)));
         ex(w2.length && w2.every(w => w.length < 60), "every Unit 2 question's log word is under 60 characters");
         ex(Object.keys(U2_TARGETS).every(k => !!TARGETS[k] === U2_PRACTICE.includes(+k)), "only the Unit 2 targets with questions are practice targets"); }
       const words = []; for (let i = 0; i < 300; i++) [placeOf(20), placeOf(21), placeOf(22), placeOf(23)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => words.push(`T${q.target} L${q.level} ${q.kind}`)));
@@ -7932,6 +8078,7 @@ function showFocus(on) {   // after the answer: only this city on the globe, plu
   if (st.prob.flame) flameShow(st.prob, q, on);
   if (st.prob.flameOut) outShow(st.prob, q, on);
   if (st.prob.u2atoms) u2AtomsShow(st.prob);
+  if (st.prob.chSort) chSortShow(st.prob, on);
   if (st.prob.causes || st.prob.heat || st.prob.orbit) { const s = st.prob.shown; if (!s || s.q !== q || s.done !== on) { st.prob.shown = { q, done: on }; render(); } }
   if (st.prob.angles) { const ff = on && q.nycAngle !== undefined ? q.flash : null, fo = q.nycAngle !== undefined ? q.flash : null;
     if (st.prob.flashFocus !== ff || st.prob.flashOnly !== fo) { st.prob.flashFocus = ff; st.prob.flashOnly = fo; Object.assign(ANS, SKY_VIEW, { paint: null, pm: false, twin: false }); render(); }
@@ -8931,6 +9078,35 @@ TOURS[26] = [
     no: (x, c) => "Watch the OXYGEN box. Missed it? Press ▶ Watch again.", okMsg: x => "Yes. The flame used up the oxygen in the jar, so it went out." }),
   { title: "Your turn", setup: () => fsim().scene({ setup: [] }), last: true,
     text: x => "Each picture puts the flame out one way: a jar, turning off the gas, or water.<br><br>A <b>⏸</b> means the picture is waiting for you to predict. Then watch the frame." }
+];
+// Tab 27, sort the change (piece 3a, 2026-12-24). Wording is Claude's, not yet seen by Adam.
+const chEv = n => CH_EV.find(e => e.n === n), chPad = (b, p) => ({ x: b.x - p, y: b.y - p, w: b.w + 2 * p, h: b.h + 2 * p });
+const chIdeasBox = k => ({ x: CHG[k].x, y: CHG[k].y, w: CHG[k].w, h: CHG[k].h + 22 + CH_IDEAS[k].length * 17 });
+TOURS[27] = [
+  { title: "The frame", ch: {}, spot: x => chPad(rUnion(CHG.top, CHG.phys, CHG.chem), 8),
+    text: x => "This is your <b>Types of Changes</b> page from class.<br><br>Every change is <b>physical</b> or <b>chemical</b>. Read the small words in each box.",
+    ask: x => "Tap the box for a change that makes new kinds of molecules.",
+    tap: (x, p) => hitBox(CHG.chem, p) ? true : hitBox(CHG.phys, p) ? "Physical: the same kind of molecule before and after. Which box says different?" : "Tap PHYSICAL or CHEMICAL.",
+    okMsg: x => "Yes. A chemical change makes new kinds of molecules. Fire is a chemical change." },
+  u1Drag({ title: "Two physical changes", ch: { top: "phys", ideas: ["temp", "phase"] }, spot: x => chPad(rUnion(CHG.phys, chIdeasBox("temp"), chIdeasBox("phase")), 8),
+    text: x => "A physical change is a <b>temperature</b> change or a <b>phase</b> change. Read what each one does.",
+    ask: x => "A change between solid, liquid and gas is a ___ change.", choices: ["phase", "temperature", "chemical"], answer: "phase",
+    no: (x, c) => "Read the words under PHASE and under TEMPERATURE.", okMsg: x => "Yes. A phase change goes between solid, liquid and gas. Its temperature stays the same." }),
+  { title: "One change", ch: { ev: chEv("tea cools"), top: "phys" }, spot: x => chPad(rUnion(CHG.card, CHG.phys, CHG.temp, CHG.phase), 6),
+    text: x => "Each picture shows one change. This one is <b>physical</b>: it's tea before and after.",
+    ask: x => "Tap the kind of physical change.",
+    tap: (x, p) => hitBox(CHG.temp, p) ? true : hitBox(CHG.phase, p) ? "Is the tea changing phase? It's a liquid before and after. It only gets cooler." : "Tap TEMPERATURE or PHASE.",
+    okMsg: x => "Yes. A temperature change: the tea gets cooler, but it stays a liquid." },
+  u1Drag({ title: "Gaining or losing", ch: { ev: chEv("wax vapor burns"), top: "chem", sub: "fire", ideas: ["fire"] }, spot: x => chPad(rUnion(CHG.card, CHG.chem, chIdeasBox("fire")), 6),
+    text: x => "This one is <b>fire</b>, a chemical change.<br><br>Burning gives off heat and light. That energy comes <b>out of</b> the wax vapor.",
+    ask: x => "So the wax vapor is ___ energy.", choices: ["losing", "gaining"], answer: "losing",
+    no: (x, c) => "The heat and light are leaving the wax vapor. Energy that leaves is lost.", okMsg: x => "Yes. A fuel loses energy when it burns, even though it gets very hot." }),
+  u1Drag({ title: "Kinds of energy", ch: { ev: chEv("ice melts"), top: "phys", sub: "phase", ideas: ["phase"], mark: "phase" }, spot: x => chPad(rUnion(CHG.card, chIdeasBox("phase")), 6),
+    text: x => "Each kind of change has its own kind of energy. It's the first idea under the box.",
+    ask: x => "The melting ice gains ___ energy.", choices: ["phase-change potential", "heat", "chemical potential"], answer: "phase-change potential",
+    no: (x, c) => "Read the highlighted words under PHASE.", okMsg: x => "Yes. In a phase change, the energy is phase-change potential energy, not heat energy." }),
+  { title: "Your turn", ch: {}, last: true,
+    text: x => "Each picture is one change. Use the frame: what kind of change is it, and what happens to the energy?" }
 ];
 // ---------- "watch a day go by" (Adam, 2026-11-25) ----------
 // A tour step with anim: {...} shows Play and a time slider. Playing runs one whole day in 16 seconds; reaching the end

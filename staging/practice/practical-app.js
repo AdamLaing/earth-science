@@ -5023,6 +5023,7 @@ function u2FuelSpec(prob) {   // the tutorial step's u2, else the question's (q.
 function drawU2Fuel(svg, sp) {
   el("rect", { x: 0, y: 0, width: W, height: H, fill: "#F8F9FA" }, svg);
   if (sp.ph) { drawWaxPh(svg, sp); return; }   // piece 5a
+  if (sp.fog) { drawFog(svg, sp); return; }   // piece 6
   if (sp.fuel) { drawFuel(svg, sp.fuel); if (sp.name) text(svg, 450, 530, FUEL[sp.fuel].name, { "text-anchor": "middle", "font-size": 34, "font-weight": 700 }); return; }
   if (!window.FlameSim) { text(svg, 450, 290, "The molecule pictures didn't load.", { "text-anchor": "middle", "font-size": 24 }); return; }
   const lab = (x, y, t, o) => text(svg, x, y, t, Object.assign({ "text-anchor": "middle", "font-size": 22, "font-weight": 600 }, o || {}));
@@ -5306,6 +5307,133 @@ function genU2Cycle() {   // two paths of 3, taking turns
   prob.draw = svg => { const sp = u2FuelSpec(prob); if (sp.cy) drawU2Cycle(svg, sp, prob); else { svg.dataset.cy = ""; drawU2Fuel(svg, sp); } };
   return prob;
 }
+// ---------- Piece 6 (2026-12-24; Adam's calls 14:56): fog on the jar. Still pictures, Claude's drawings. A cool glass jar held
+// over the candle; the burning wax's water vapor condenses on the glass. Zoom circles (water molecules far apart -> a drop on the
+// glass) or energy bars (the water's phase-change potential energy goes down; the glass's heat energy goes up). Deliberate
+// simplification (Adam, 12/24): the glass warms BECAUSE the water vapor gives it energy (energy transfer within a system), so
+// "the flame heats it" is never offered as a choice; "the air" and "water vapor already in the air" are left out too (call 4).
+// The hint frame is the binder's U2 #6 Water from Fire cause & effect frame, word for word (U2L5 handout, Drive). Wording is
+// Claude's draft, not yet seen by Adam.
+const FOG_JAR = { x0: 130, x1: 310, top: 70, mouth: 300 }, FOG_SPOT = [298, 150];
+const FOG_DROPS = [[140, 110, 5], [141, 150, 4], [139, 196, 6], [142, 238, 4], [140, 272, 5], [300, 104, 4], [301, 196, 5], [299, 236, 6], [300, 276, 4],
+  [168, 80, 4], [200, 79, 6], [236, 80, 4], [268, 79, 5], [155, 128, 3], [287, 124, 3], [153, 214, 3], [288, 258, 3]];
+const FOG_MOLS = { vapor: [[-4, -55], [50, -18], [4, 28], [52, 52]], drop: [[-30, -26], [-30, 22], [12, -8], [10, 38]] };
+const FOG_BAR = { b: 540, a: 790, base: 420, h: 220, w: 58, water: [0.85, 0.35], glass: [0.25, 0.75] };
+function drawFogScene(svg, sp) {
+  const J = FOG_JAR;
+  drawCandle(el("g", { transform: "translate(94, 207) scale(0.6)" }, svg), {});
+  const jar = `M ${J.x0} ${J.mouth} V ${J.top + 25} Q ${J.x0} ${J.top} ${J.x0 + 25} ${J.top} H ${J.x1 - 25} Q ${J.x1} ${J.top} ${J.x1} ${J.top + 25} V ${J.mouth}`;
+  el("path", { d: jar + " Z", fill: "#E7F5FF", opacity: 0.55 }, svg);
+  el("path", { d: jar + " Z", fill: "#CED4DA", opacity: 0.35 }, svg);   // foggy
+  el("path", { d: jar, fill: "none", stroke: "#74C0FC", "stroke-width": 6, "stroke-linejoin": "round" }, svg);
+  FOG_DROPS.forEach(([x, y, r]) => el("circle", { cx: x, cy: y, r, fill: "#A5D8FF", stroke: "#4DABF7", "stroke-width": 1.5 }, svg));
+  text(svg, 220, 48, "cool glass jar", { "text-anchor": "middle", "font-size": 22, "font-weight": 600, fill: "#1971C2" });
+}
+function drawFogZoom(g, cx, cy, ph) {
+  const id = "fogclip" + cx;
+  el("clipPath", { id }, g).appendChild(el("circle", { cx, cy, r: WPH_ZOOM.r }, g));
+  el("circle", { cx, cy, r: WPH_ZOOM.r, fill: "#F8F9FA", stroke: "#868E96", "stroke-width": 4 }, g);
+  el("rect", { x: cx - 100, y: cy - 100, width: 38, height: 200, fill: "#A5D8FF", "clip-path": `url(#${id})` }, g);   // the glass
+  text(g, cx - 78, cy, "glass", { "text-anchor": "middle", "dominant-baseline": "central", "font-size": 16, "font-weight": 700, fill: "#1864AB", transform: `rotate(-90 ${cx - 78} ${cy})` });
+  if (ph === "liquid") el("ellipse", { cx: cx - 10, cy: cy + 8, rx: 50, ry: 60, fill: "#D0EBFF", opacity: 0.8 }, g);   // a drop on the glass
+  FOG_MOLS[ph === "liquid" ? "drop" : "vapor"].forEach(([x, y], i) => u2Mol(g, "H2O", cx + x, cy + y, 1.25, i * 1.3));
+}
+function drawFogBars(svg, sp) {
+  const B = FOG_BAR, lab = (x, y, t, o) => text(svg, x, y, t, Object.assign({ "text-anchor": "middle", "font-size": 19, "font-weight": 600 }, o || {}));
+  const bar = (x, f, col) => el("rect", { x: x - B.w / 2, y: B.base - f * B.h, width: B.w, height: f * B.h, fill: col }, svg);
+  [[B.b, 0], [B.a, 1]].forEach(([cx, k]) => {
+    lab(cx, 186, k ? "After" : "Before", { "font-size": 24, "font-weight": 700 });
+    [[cx - 45, "water", "#9775FA"], [cx + 45, "glass", "#FF922B"]].forEach(([x, who, col]) => {
+      el("rect", { x: x - B.w / 2, y: B.base - B.h, width: B.w, height: B.h, fill: "#fff", stroke: "#ADB5BD", "stroke-width": 2 }, svg);
+      lab(x, B.base + 26, who);
+      if (k && sp.after === false) { lab(x, B.base - B.h / 2 + 18, "?", { "font-size": 54, fill: "#868E96" }); return; }
+      const f = B[who][k]; bar(x, f, col);
+      if (k && who === "water") el("rect", { x: x - B.w / 2 + 2, y: B.base - B[who][0] * B.h, width: B.w - 4, height: (B[who][0] - f) * B.h, fill: "none", stroke: col, "stroke-width": 3, "stroke-dasharray": "7 5" }, svg);   // what it lost
+      if (k && who === "glass") el("rect", { x: x - B.w / 2, y: B.base - f * B.h, width: B.w, height: (f - B[who][0]) * B.h, fill: "#FFD8A8" }, svg);   // what it gained
+    });
+  });
+  if (sp.after !== false) {   // the energy moves from the water to the glass
+    const x1 = B.a - 45, x2 = B.a + 45, y1 = B.base - 0.62 * B.h, y2 = B.base - 0.5 * B.h;
+    el("path", { d: `M ${x1 + 10} ${y1} Q ${(x1 + x2) / 2} ${y1 - 60} ${x2 - 12} ${y2 - 6}`, stroke: "#222", "stroke-width": 4, fill: "none" }, svg);
+    el("path", { d: `M ${x2 - 6} ${y2} L ${x2 - 24} ${y2 - 4} L ${x2 - 12} ${y2 - 20} Z`, fill: "#222" }, svg);
+  }
+  el("rect", { x: 450, y: 478, width: 18, height: 18, fill: "#9775FA" }, svg); text(svg, 476, 493, "water: phase-change potential energy", { "font-size": 17 });
+  el("rect", { x: 450, y: 506, width: 18, height: 18, fill: "#FF922B" }, svg); text(svg, 476, 521, "glass: heat energy", { "font-size": 17 });
+}
+function drawFog(svg, sp) {
+  const Z = WPH_ZOOM, lab = (x, y, t, o) => text(svg, x, y, t, Object.assign({ "text-anchor": "middle", "font-size": 24, "font-weight": 700 }, o || {}));
+  drawFogScene(svg, sp);
+  if (sp.bars) { lab(665, 120, "Energy", { "font-size": 22, "font-weight": 600, fill: "#495057" }); drawFogBars(svg, sp); return; }
+  el("line", { x1: FOG_SPOT[0] + 22, y1: FOG_SPOT[1], x2: Z.b[0] - Z.r, y2: Z.b[1], stroke: "#1C7ED6", "stroke-width": 3, "stroke-dasharray": "8 6" }, svg);
+  el("circle", { cx: FOG_SPOT[0], cy: FOG_SPOT[1], r: 22, fill: "none", stroke: "#1C7ED6", "stroke-width": 5 }, svg);
+  lab(665, 120, "Zoom in: water molecules", { "font-size": 22, "font-weight": 600, fill: "#495057" });
+  lab(Z.b[0], 186, "Before"); lab(Z.a[0], 186, "After");
+  drawFogZoom(svg, Z.b[0], Z.b[1], "vapor");
+  el("path", { d: `M ${Z.b[0] + Z.r + 10} 300 H ${Z.a[0] - Z.r - 22}`, stroke: "#222", "stroke-width": 6 }, svg);
+  el("path", { d: `M ${Z.a[0] - Z.r - 6} 300 L ${Z.a[0] - Z.r - 26} 288 L ${Z.a[0] - Z.r - 26} 312 Z`, fill: "#222" }, svg);
+  drawFogZoom(svg, Z.a[0], Z.a[1], "liquid");
+  if (sp.names) { lab(Z.b[0], 430, "Water vapor", { "font-size": 22 }); lab(Z.a[0], 430, "Liquid water", { "font-size": 22 }); }
+}
+// The binder's U2 #6 frame (U2L5 handout, Drive "U2L5 - Combustion Products - Orange", read 12/24 on Adam's OK), box text word for word
+const FOG_FRAME = { causes: [["the water vapor RELEASES", "energy that gets ABSORBED", "by the cold glass as HEAT"], ["the water molecules come", "back together (into a liquid)"]],
+  bubble: ["Water loses", "POTENTIAL energy", "(phase change)"], effects: [["The glass gets warmer"], ["drops of water form on the", "inside of the jar"], ["the jar looks foggy"]] };
+function drawFogFrame(svg) {
+  el("rect", { x: 0, y: 0, width: W, height: H, fill: "#fff", opacity: 0.97 }, svg);
+  const g = el("g", { "font-family": "Lexend, sans-serif" }, svg), F = FOG_FRAME;
+  const box = (x, y, w, h, lines, o) => { el("rect", { x, y, width: w, height: h, rx: 12, fill: o && o.fill || "#F1F3F5", stroke: "#343A40", "stroke-width": o && o.bold ? 4 : 2.5 }, g);
+    lines.forEach((t, i) => text(g, x + w / 2, y + h / 2 + (i - (lines.length - 1) / 2) * (o && o.fs ? o.fs + 6 : 23), t, { "text-anchor": "middle", "dominant-baseline": "central", "font-size": o && o.fs || 17, "font-weight": o && o.bold ? 700 : 400 })); };
+  const arrow = (x1, y1, x2, y2) => { const a = Math.atan2(y2 - y1, x2 - x1), c = Math.cos(a), s = Math.sin(a);
+    el("line", { x1, y1, x2: x2 - c * 12, y2: y2 - s * 12, stroke: "#5C7CFA", "stroke-width": 4 }, g);
+    el("path", { d: `M ${x2} ${y2} L ${x2 - c * 18 - s * 9} ${y2 - s * 18 + c * 9} L ${x2 - c * 18 + s * 9} ${y2 - s * 18 - c * 9} Z`, fill: "#5C7CFA" }, g); };
+  text(g, 450, 38, "Your binder: Water from Fire", { "text-anchor": "middle", "font-size": 24, "font-weight": 700 });
+  [[150, "CAUSES (reasoning)"], [450, "EVENT (claim)"], [750, "EFFECTS (evidence)"]].forEach(([x, t]) => text(g, x, 90, t, { "text-anchor": "middle", "font-size": 18, fill: "#495057" }));
+  box(15, 112, 270, 88, F.causes[0]); box(15, 372, 270, 72, F.causes[1]);
+  el("ellipse", { cx: 160, cy: 286, rx: 118, ry: 48, fill: "#F8F9FA", stroke: "#343A40", "stroke-width": 2.5 }, g);
+  el("circle", { cx: 70, cy: 346, r: 10, fill: "#F8F9FA", stroke: "#343A40", "stroke-width": 2.5 }, g);   // the bubble belongs to the box below it
+  F.bubble.forEach((t, i) => text(g, 160, 264 + i * 22, t, { "text-anchor": "middle", "dominant-baseline": "central", "font-size": 17 }));
+  box(335, 240, 230, 100, ["THE WATER VAPOR", "CONDENSES"], { bold: true, fs: 22, fill: "#E9ECEF" });
+  F.effects.forEach((l, i) => box(615, 120 + i * 120, 270, 72, l));
+  arrow(285, 170, 333, 262); arrow(285, 400, 333, 320);
+  [156, 276, 396].forEach(y => arrow(567, 290, 613, y));
+}
+function fogFrameWant(prob) {
+  let T = null; try { T = tour; } catch (e) { }
+  if (T && T.steps[T.i]) return !!T.steps[T.i].frame;
+  try { const q = st.prob === prob ? prob.questions[st.qi] : null; return !!(q && q.hintFrame && st.tries > 0 && !st.done); }
+  catch (e) { return false; }   // the self-test draws pictures before st exists
+}
+function genU2Fog() {   // two paths of 3, taking turns
+  const qs = [], quiet = { fog: 1, names: false }, show = { fog: 1, names: true }, bars = { fog: 1, bars: true };
+  if (rng() < 0.5) {   // Read it: where the water came from; name the change; read the bars
+    qs.push(tg(u1q(`Drops of water form on the inside of the jar. Where did the water come from?`,
+      [["The burning wax made it"], ["Wax vapor turned into water"], ["Water came out of the glass"], ["The flame turned into water"]], "The burning wax made it", {},
+      { cols: 2, hint: "When wax burns, its atoms make new molecules. Which new molecules?",
+        reason: "Burning wax makes new molecules: carbon dioxide and water vapor. The water vapor touches the cool glass and condenses into drops.", u2: quiet }), 206, 2, "fog: where the water comes from", null));
+    qs.push(tg(u1q(`Look at the zoom circles. What is happening to the water on the glass?`, NAME_CH, "Condensation", { Boiling: "direction" },
+      { cols: 2, hint: "Far apart: gas. Close together: liquid. Which change goes from a gas to a liquid?",
+        reason: "It's condensation: the water starts as water vapor (a gas) and ends as drops of liquid water.", u2: [quiet, show] }), 108, 2, "fog: name the change: condensation", null));
+    qs.push(tg(u1q(`Look at the bars. As it condenses, is the water gaining energy or losing energy?`, [["Gaining energy"], ["Losing energy"]], "Losing energy", {},
+      { ordered: true, hint: "Look at the water's bar, Before and After.",
+        reason: "Losing. The water's phase-change potential energy goes down. The glass absorbs that energy as heat.", u2: bars }), 204, 1, "fog: read the bars: water gaining or losing", null));
+  } else {   // Use it: predict where the energy goes; the kind of energy; what kind of change the glass has
+    qs.push(tg(u1q(`Water vapor from the flame touches the cool glass and condenses.<br><b>Predict:</b> where does the water's energy go?`,
+      [["Into the glass: it gets warmer"], ["Into the flame: it burns hotter"], ["Nowhere: the energy disappears"], ["It stays in the water drops"]], "Into the glass: it gets warmer", {},
+      { cols: 2, hintFrame: true, hint: "Look at the frame. What RELEASES energy, and what ABSORBS it?",
+        reason: "Into the glass. The water vapor releases energy as it condenses, and the cool glass absorbs it as heat, so the glass gets warmer. The energy doesn't disappear: it moves.",
+        u2: [{ fog: 1, bars: true, after: false }, bars] }), 204, 2, "fog: predict where the energy goes", null));
+    qs.push(tg(u1q(`As the water vapor condenses, it gives off energy. What kind of energy is the water losing?`, CH_ENERGY.map(c => c.slice()), "Phase-change potential energy", { "Heat energy": "heatphase" },
+      { hintFrame: true, hint: "Look at the thought bubble in the frame. Condensing is a phase change.",
+        reason: "Phase-change potential energy. As its molecules come back together into a liquid, the water loses it. The glass absorbs it as heat.", u2: show }), 205, 2, "fog: kind of energy the water loses", null));
+    qs.push(tg(u1q(`The glass absorbs the energy. It gets warmer, but it stays solid glass. What kind of change is that for the glass?`,
+      [["Temperature change"], ["Phase change"], ["Chemical change"]], "Temperature change", { "Phase change": "tempphase" },
+      { ordered: true, hintFrame: true, hint: "Look at the frame: the glass gets warmer. Does the glass melt, or does it only get warmer?",
+        reason: "A temperature change. The glass gains heat energy and gets warmer, but it stays a solid. The water is the one that changes phase.", u2: bars }), 202, 1, "fog: glass: temperature or phase", null));
+  }
+  qs.forEach(u2Fix);
+  const prob = { questions: qs, u2fuel: true, fog: true, pic: show };
+  prob.draw = svg => { drawU2Fuel(svg, u2FuelSpec(prob)); if (fogFrameWant(prob)) drawFogFrame(svg); };
+  return prob;
+}
 // My targets pictures for the Unit 2 targets with questions (Claude's choice: before -> after; methane; the new molecules with the flash)
 const U2P = {
   203: svg => {
@@ -5394,7 +5522,9 @@ const TABS = [
   { id: 31, label: "Unit 2: Wax changes phase", unit: 2, st: "Unit 2 review", gen: genU2Phase, opens: OPENS_U2,
     intro: "Wax changes phase too, like water. The zoom circles show the wax molecules before and after. What is happening to the wax?" },
   { id: 32, label: "Unit 2: The candle cycle", unit: 2, st: "Unit 2 review", gen: genU2Cycle, opens: OPENS_U2,
-    intro: "A burning candle runs the same steps over and over. Watch the frame grow, one step at a time." }] : [])
+    intro: "A burning candle runs the same steps over and over. Watch the frame grow, one step at a time." },
+  { id: 33, label: "Unit 2: Fog on the jar", unit: 2, st: "Unit 2 review", gen: genU2Fog, opens: OPENS_U2,
+    intro: "Water vapor from the flame condenses on a cool glass jar. Where does its energy go?" }] : [])
 ];
 
 function finalize(p) { if (p && p.view) { p.view.cur = p.view.sc; p.draw = svg => drawGlobe(svg, spunScene(p.view.cur), spunPic(p.view.pic)); } return p; }
@@ -6053,7 +6183,7 @@ if (params.get("selftest")) {
   ex(REVIEW_AFTER === 8 && REVIEW_NEEDS === 8 && TABS[REVIEW_AFTER - 1].label === "Same longitude", "the review's lesson is Same longitude, Lesson 8, with 8 lessons to do (Lesson 2 counts since 2026-12-14)");
   // saved progress from before The three causes was added (2026-11-30): the saved numbers still mean the same lessons
   const OLD = ["Directions", "One city", "Who's next?", "Two flashlights", "Same latitude", "Same longitude"];
-  ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28,29,30,31,32" : "") && new Set(TABS.map(t => t.id)).size === TABS.length, "the lesson ids, in lesson order, each used once");
+  ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28,29,30,31,32,33" : "") && new Set(TABS.map(t => t.id)).size === TABS.length, "the lesson ids, in lesson order, each used once");
   ex(OLD.every((name, id) => TABS[placeOf(id)].label === name), "each old saved number is still its own lesson");
   ex(OLD.every((name, id) => metPlaces({ [id]: 20000 }).map(i => TABS[i].label).join() === name), "a finished lesson still counts as the same lesson");
   for (let n = 0; n <= 6; n++) {   // every old student: lessons 1..n finished; the old page had n + 1 of them open
@@ -6281,7 +6411,7 @@ if (params.get("selftest")) {
   TABS.splice(0, TABS.length, ...REAL_TABS); TAB_TARGETS = null;   // the real list again (Lesson 2 on, Lesson 10 at the end)
   { // Lesson 2 (rotation vs. revolution) and Lesson 10 (equator, poles, hemispheres), turned on 2026-12-14 for class Tue 12/15
     const P2 = placeOf(7), P10 = placeOf(9), old = [6, 0, 1, 2, 3, 4, 5, 8];
-    ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28,29,30,31,32" : "") && P2 === 1 && P10 === 9 && TABS.filter(t => t.id < 20).length === 10, "Lesson 2 is id 7, Lesson 10 is id 9, and it's the last Unit 3 lesson (the Unit 1 tabs come after)");
+    ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28,29,30,31,32,33" : "") && P2 === 1 && P10 === 9 && TABS.filter(t => t.id < 20).length === 10, "Lesson 2 is id 7, Lesson 10 is id 9, and it's the last Unit 3 lesson (the Unit 1 tabs come after)");
     ex(tabTargets()[P2].join() === "3" && tabTargets()[P10].join() === "6" && unlocksIn(3) === P2 && unlocksIn(6) === P10, "target 3 is in Lesson 2 only, target 6 in Lesson 10 only");
     ex(TARGET_SAY[3] === "I can tell rotation (Earth spins once a day) apart from revolution (Earth goes around the Sun once a year)." && TARGET_SAY[6] === "I can find the equator, the poles, and the hemispheres.", "targets 3 and 6 say the U3 p. 3 words");
     // opening at class time
@@ -6317,7 +6447,7 @@ if (params.get("selftest")) {
       // Unit 2 (2026-12-23): every practice target has both strands, and the log words fit
       if (U2_SHOW) { U2_PRACTICE.map(String).forEach(k => [1, 2].forEach(n => { const p = drillPicture(k, n, rand, TABS.map((t, i) => i).filter(live));
           ex(p && p.questions.length && p.questions.every(q => String(q.target) === k && q.level === n), `a Target ${k} Level ${n} drill picture (Unit 2)`); }));
-        const w2 = []; for (let i = 0; i < 300; i++) [placeOf(24), placeOf(25), placeOf(26), placeOf(27), placeOf(28), placeOf(29), placeOf(30), placeOf(31), placeOf(32)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => w2.push(`T${q.target} L${q.level} ${q.kind}`)));
+        const w2 = []; for (let i = 0; i < 300; i++) [placeOf(24), placeOf(25), placeOf(26), placeOf(27), placeOf(28), placeOf(29), placeOf(30), placeOf(31), placeOf(32), placeOf(33)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => w2.push(`T${q.target} L${q.level} ${q.kind}`)));
         ex(w2.length && w2.every(w => w.length < 60), "every Unit 2 question's log word is under 60 characters");
         ex(Object.keys(U2_TARGETS).every(k => !!TARGETS[k] === U2_PRACTICE.includes(+k)), "only the Unit 2 targets with questions are practice targets"); }
       const words = []; for (let i = 0; i < 300; i++) [placeOf(20), placeOf(21), placeOf(22), placeOf(23)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => words.push(`T${q.target} L${q.level} ${q.kind}`)));
@@ -7938,7 +8068,8 @@ function choose(i, b) {
     if (two && st.tries === 0) st.firstIdea = (q.ideas || {})[i] || null;
     if (st.tries === 0 && !two) { st.firstIdea = (q.ideas || {})[i] || null; st.tries = 1; st.fb = { cls: "try", html: `<b>Not quite.</b> ${(q.hintBy && q.hintBy[q.choices[i][0]]) || q.hint} Try again.` }; $("feedback").className = st.fb.cls; $("feedback").innerHTML = st.fb.html;   // hintBy: a hint for one wrong pick
       if (st.prob.phase && q.hintFrame) { phaseFrame(st.prob, q); if (q.watchAfter) phaseShow(st.prob, q, false); }
-      if (st.prob.energy && q.hintFrame) enFrameShow(st.prob); }   // watchAfter: the step starts looping (phaseShow)
+      if (st.prob.energy && q.hintFrame) enFrameShow(st.prob);
+      if (st.prob.fog && q.hintFrame) render(); }   // piece 6: the binder frame covers the picture (fogFrameWant)   // watchAfter: the step starts looping (phaseShow)
     else { st.total++; btns[q.answer].classList.add("right"); st.shown = q.answer; logAnswer(q, false); finish(`<b>The answer is ${q.list ? `“${q.choices[q.answer][0]}”` : q.choices[q.answer][0] + "."}</b> ${q.reason}`, true); }
   }
   ansSync();
@@ -9021,6 +9152,19 @@ TOURS[32] = [   // piece 5b (2026-12-24). Wording is Claude's, not yet seen by A
     text: x => "After step 7, the flame's heat starts it all again. Each time round, some wax burns away, so the candle gets <b>shorter</b>." },
   { title: "Your turn", u2: { cy: 1, to: 2, ask: true, hold: true }, last: true,
     text: x => "Sometimes you <b>predict</b> the next step first. A <b>⏸</b> means the candle is waiting for you." }
+];
+TOURS[33] = [   // piece 6 (2026-12-24). Wording is Claude's, not yet seen by Adam.
+  { title: "Fog on the jar", u2: { fog: 1, names: true }, spot: x => ({ x: 95, y: 25, w: 250, h: 530 }),
+    text: x => "We hold a cool glass jar upside down over the flame. Soon the inside of the jar looks <b>foggy</b>.",
+    ask: x => "Tap the inside of the jar, where the drops are.", tap: (x, p) => p[0] >= FOG_JAR.x0 - 10 && p[0] <= FOG_JAR.x1 + 10 && p[1] >= FOG_JAR.top - 10 && p[1] <= FOG_JAR.mouth ? true : "Tap inside the glass jar, above the flame." },
+  u1Drag({ title: "Where the energy goes", u2: { fog: 1, bars: true }, spot: x => ({ x: 430, y: 100, w: 465, h: 435 }),
+    text: x => "The bars show the <b>energy</b> of the water and of the glass, before and after the fog forms.",
+    ask: x => "The water's energy goes into the ___", choices: ["glass", "flame", "wax"], answer: "glass",
+    no: (x, c) => "Look at the After bars. Which bar goes up?", okMsg: x => "Yes. The water vapor releases energy, and the glass absorbs it as heat. The glass gets warmer." }),
+  { title: "Your binder's frame", u2: { fog: 1, names: true }, frame: true, spot: x => ({ x: 5, y: 5, w: 890, h: 570 }),
+    text: x => "This is the Water from Fire frame from your binder. If you get stuck, it comes back as a hint." },
+  { title: "Your turn", u2: { fog: 1, names: false }, last: true,
+    text: x => "Each picture asks about the fog on the jar: the water, the glass, or the energy." }
 ];
 // ---------- "watch a day go by" (Adam, 2026-11-25) ----------
 // A tour step with anim: {...} shows Play and a time slider. Playing runs one whole day in 16 seconds; reaching the end

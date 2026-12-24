@@ -2973,7 +2973,7 @@ const U2_ON = false;
 const U2_SHOW = U2_ON || !!window.SITE_STAGE || location.protocol === "file:";
 const U2_TARGETS = { 202: "Types of changes", 203: "Same or new molecules", 204: "Gaining or losing energy", 205: "Kinds of energy",
   206: "What wax is made of", 207: "Why the candle gets smaller", 208: "Where light and heat come from", 209: "Why fire needs oxygen", 210: "Fossil fuels" };
-const U2_PRACTICE = U2_SHOW ? [202, 203, 204, 205, 206, 208, 209, 210] : [];   // U2 targets with questions so far (piece 1; 209: piece 2; 202, 204, 205: piece 3a; 210: piece 4)
+const U2_PRACTICE = U2_SHOW ? [202, 203, 204, 205, 206, 207, 208, 209, 210] : [];   // U2 targets with questions so far (piece 1; 209: piece 2; 202, 204, 205: piece 3a; 210: piece 4; 207: piece 5a)
 const TARGETS = { 1: "The three causes", 2: "Sunlight adds heat", 3: "Rotation vs. revolution", 4: "Day and night", 5: "Directions on a globe", 6: "Equator, poles, hemispheres", 8: "Where the Sun is", 9: "Direct sunlight",
   ...Object.fromEntries(U1_LIVE.map(k => [k, U1_TARGETS[k]])), ...Object.fromEntries(U2_PRACTICE.map(k => [k, U2_TARGETS[k]])) };
 // each target's "I can" sentence, word for word from the U3 p. 3 Doc (shown on the self-rating screen; Adam, 2026-11-29)
@@ -5022,6 +5022,7 @@ function u2FuelSpec(prob) {   // the tutorial step's u2, else the question's (q.
 }
 function drawU2Fuel(svg, sp) {
   el("rect", { x: 0, y: 0, width: W, height: H, fill: "#F8F9FA" }, svg);
+  if (sp.ph) { drawWaxPh(svg, sp); return; }   // piece 5a
   if (sp.fuel) { drawFuel(svg, sp.fuel); if (sp.name) text(svg, 450, 530, FUEL[sp.fuel].name, { "text-anchor": "middle", "font-size": 34, "font-weight": 700 }); return; }
   if (!window.FlameSim) { text(svg, 450, 290, "The molecule pictures didn't load.", { "text-anchor": "middle", "font-size": 24 }); return; }
   const lab = (x, y, t, o) => text(svg, x, y, t, Object.assign({ "text-anchor": "middle", "font-size": 22, "font-weight": 600 }, o || {}));
@@ -5110,6 +5111,104 @@ function genU2Fuels() {   // one fossil fuel per picture; two paths of 3, taking
   prob.draw = svg => drawU2Fuel(svg, u2FuelSpec(prob));
   return prob;
 }
+// ---------- Piece 5a (2026-12-24): wax changes phase. Target 1 is Unit 1's 108 (Adam, 12/23), so the wax questions use 108 and 109
+// with "wax:" at the start of the kind: results can split water vs. wax per student ("track whether a student who understands with
+// water struggles with the transfer to wax"). Unit 1's four names, word for word (Adam's call 2, 12/24: liquid wax "boils" in the wick).
+// The drip freezing and the smoke condensing are in (call 4). Still pictures, Claude's drawings: a candle, one spot circled, and
+// Before -> After zoom circles of the wax molecules at that spot. Wording is Claude's, not yet seen by Adam.
+const WPH = {
+  warm: { at: [210, 302], from: "solid", to: "solid", hot: true, say: "The flame's heat reaches the solid wax just under the pool.", gain: true },
+  melt: { at: [268, 260], from: "solid", to: "liquid", name: "Melting", mol: "break", say: "The flame's heat reaches the solid wax at the edge of the pool.", gain: true },
+  boil: { at: [210, 218], from: "liquid", to: "vapor", few: true, name: "Boiling", mol: "apart", say: "Liquid wax climbs up the wick, close to the flame.", gain: true },
+  drip: { at: [301, 352], from: "liquid", to: "solid", name: "Freezing", mol: "join", say: "A drip of liquid wax runs down the cool side of the candle.", gain: false },
+  smoke: { at: [228, 132], from: "vapor", to: "liquid", few: true, name: "Condensation", mol: "together", say: "The candle was just blown out. Hot wax vapor rises from the wick into the cool air.", gain: false, out: true }
+};
+const WPH_SAY = { solid: "Solid wax", liquid: "Liquid wax", vapor: "Wax vapor" };
+const WPH_ZOOM = { r: 95, b: [540, 300], a: [790, 300] };
+const WPH_MOLS = (() => {   // molecule positions in a zoom circle, the same every time (a seeded shuffle)
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, out = { solid: [] };
+  for (let row = -3; row <= 3; row++) [-24, 24].forEach(dx => out.solid.push([dx, row * 20, 0]));
+  const spread = (n, gap, R) => { const p = []; for (let t = 0; t < 5000 && p.length < n; t++) { const x = (rnd() * 2 - 1) * R, y = (rnd() * 2 - 1) * R;
+    if (Math.hypot(x, y) <= R && p.every(q => Math.hypot(q[0] - x, q[1] - y) >= gap)) p.push([x, y, rnd() * Math.PI]); } return p; };
+  out.liquid = spread(14, 31, 66); out.vapor = spread(4, 66, 60); out.drop = spread(4, 30, 26);   // boiling / condensing: the same 4 molecules, a tiny drop <-> far apart
+  return out;
+})();
+function drawWaxMol(g, x, y, ang, o) {   // one wax molecule: a short chain of carbons (the hydrogens left out at this size)
+  const dx = Math.cos(ang) * 10, dy = Math.sin(ang) * 10, pts = [-1.5, -0.5, 0.5, 1.5].map(i => [x + i * dx, y + i * dy]);
+  el("line", { x1: pts[0][0], y1: pts[0][1], x2: pts[3][0], y2: pts[3][1], stroke: "#495057", "stroke-width": 4, opacity: o }, g);
+  pts.forEach(([px, py]) => el("circle", { cx: px, cy: py, r: 5.5, fill: "#495057", opacity: o }, g));
+}
+function drawWaxZoom(g, cx, cy, ph, hot, few) {   // few: 4 molecules (a tiny drop, or far apart), so the count stays the same before and after
+  el("circle", { cx, cy, r: WPH_ZOOM.r, fill: ph === "vapor" ? "#F8F9FA" : "#FFF9DB", stroke: "#868E96", "stroke-width": 4 }, g);
+  (few && ph === "liquid" ? WPH_MOLS.drop : WPH_MOLS[ph]).forEach(([x, y, a]) => {
+    if (hot) [-0.22, 0.22].forEach(d => drawWaxMol(g, cx + x, cy + y, a + d, 0.25));   // moving faster: a blur either side
+    drawWaxMol(g, cx + x, cy + y, a, 1);
+  });
+}
+function drawCandle(g, o) {   // the candle, drawn around x = 210 (Claude's drawing); o.out = just blown out (smoke, no flame)
+  el("rect", { x: 130, y: 255, width: 160, height: 265, fill: "#FFF3BF", stroke: "#E9C46A", "stroke-width": 4 }, g);
+  el("ellipse", { cx: 210, cy: 255, rx: 80, ry: 14, fill: "#FFF3BF", stroke: "#E9C46A", "stroke-width": 4 }, g);
+  el("ellipse", { cx: 210, cy: 258, rx: 60, ry: 9, fill: "#FFD43B", opacity: 0.8 }, g);   // the pool of liquid wax
+  el("path", { d: "M 288 262 Q 300 280 299 330 Q 299 348 301 352", stroke: "#FFE066", "stroke-width": 9, fill: "none", "stroke-linecap": "round" }, g);
+  el("circle", { cx: 301, cy: 354, r: 9, fill: "#FFE066" }, g);   // a drip running down the side
+  el("path", { d: "M 210 258 V 214 Q 210 206 216 202", stroke: "#212529", "stroke-width": 5, fill: "none", "stroke-linecap": "round" }, g);
+  if (o && o.out) el("path", { d: "M 216 202 Q 236 180 220 158 Q 204 134 230 110 Q 254 88 238 60", stroke: "#ADB5BD", "stroke-width": 12, fill: "none", "stroke-linecap": "round", opacity: 0.85 }, g);
+  else { el("path", { d: "M 210 222 Q 178 182 210 92 Q 242 182 210 222 Z", fill: "#FFA94D" }, g); el("path", { d: "M 210 218 Q 194 190 210 140 Q 226 190 210 218 Z", fill: "#FFE066" }, g); }
+}
+function drawWaxPh(svg, sp) {
+  const c = WPH[sp.ph], Z = WPH_ZOOM, lab = (x, y, t, o) => text(svg, x, y, t, Object.assign({ "text-anchor": "middle", "font-size": 24, "font-weight": 700 }, o || {}));
+  drawCandle(svg, { out: c.out });
+  el("line", { x1: c.at[0] + 24, y1: c.at[1], x2: Z.b[0] - Z.r, y2: Z.b[1], stroke: "#1C7ED6", "stroke-width": 3, "stroke-dasharray": "8 6" }, svg);
+  el("circle", { cx: c.at[0], cy: c.at[1], r: 24, fill: "none", stroke: "#1C7ED6", "stroke-width": 5 }, svg);
+  lab(665, 120, "Zoom in: wax molecules", { "font-size": 22, "font-weight": 600, fill: "#495057" });
+  lab(Z.b[0], 186, "Before"); lab(Z.a[0], 186, "After");
+  drawWaxZoom(svg, Z.b[0], Z.b[1], c.from, false, c.few);
+  el("path", { d: `M ${Z.b[0] + Z.r + 10} 300 H ${Z.a[0] - Z.r - 22}`, stroke: "#222", "stroke-width": 6 }, svg);
+  el("path", { d: `M ${Z.a[0] - Z.r - 6} 300 L ${Z.a[0] - Z.r - 26} 288 L ${Z.a[0] - Z.r - 26} 312 Z`, fill: "#222" }, svg);
+  if (sp.after === false) { el("circle", { cx: Z.a[0], cy: Z.a[1], r: Z.r, fill: "#E9ECEF", stroke: "#ADB5BD", "stroke-width": 3, "stroke-dasharray": "10 8" }, svg);
+    lab(Z.a[0], Z.a[1] + 30, "?", { "font-size": 90, fill: "#868E96" }); }
+  else drawWaxZoom(svg, Z.a[0], Z.a[1], c.to, c.hot, c.few);
+  if (sp.names) { lab(Z.b[0], 430, WPH_SAY[c.from], { "font-size": 22 }); if (sp.after !== false) lab(Z.a[0], 430, WPH_SAY[c.to] + (c.hot ? ", warmer" : ""), { "font-size": 22 }); }
+}
+const WPH_SE = [["solid", "liquid"], ["liquid", "solid"], ["liquid", "vapor"], ["vapor", "liquid"]].map(([a, b]) => [`${WPH_SAY[a]} → ${WPH_SAY[b].toLowerCase()}`]);
+const WPH_LOOK = "Compare the two zoom circles. Packed in rows: solid. Close but jumbled: liquid. Far apart: gas.";
+const WPH_MOL_WHY = { break: "In melting, the wax molecules break out of their structure and slide past each other.", join: "In freezing, the wax molecules slow down and join a structure.",
+  apart: "In boiling, the wax molecules spread far apart. The wax becomes a gas: wax vapor.", together: "In condensation, the wax vapor molecules come close together and become tiny drops of liquid wax. That's the smoke you see." };
+function genU2Phase() {   // one spot per picture; two paths of 3, taking turns
+  const k = rng() < 0.2 ? "warm" : pick(["melt", "boil", "drip", "smoke"]), c = WPH[k], qs = [], lc = s => s.toLowerCase();
+  const nm = c.name ? lc(c.name) : "warming", nAns = c.name || NAME_CH[4][0];
+  const mix = { Melting: "Freezing", Freezing: "Melting", Boiling: "Condensation", Condensation: "Boiling" }, nIdeas = c.name ? { [mix[c.name]]: "direction" } : {};
+  const quiet = { ph: k, names: false }, show = { ph: k, names: true };
+  const nWhy = c.name ? `It's ${nm}: the wax starts as ${lc(WPH_SAY[c.from])} and ends as ${lc(WPH_SAY[c.to])}.` : "No phase change: the wax stays solid. It gets warmer, so its molecules move faster.";
+  if (rng() < 0.5) {   // Read it: starts and ends as; name the change; what the molecules do (warm: name it; gaining or losing)
+    if (c.name) qs.push(tg(u1q(`Look at the zoom circles. What does the wax start as, and what does it end as?`, WPH_SE, `${WPH_SAY[c.from]} → ${lc(WPH_SAY[c.to])}`,
+      { [`${WPH_SAY[c.to]} → ${lc(WPH_SAY[c.from])}`]: "direction" },
+      { cols: 2, hint: WPH_LOOK, reason: `It starts as ${lc(WPH_SAY[c.from])} and ends as ${lc(WPH_SAY[c.to])}.`, u2: [quiet, show] }), 108, 1, "wax: starts as, ends as", null));
+    qs.push(tg(u1q(`Look at the zoom circles. What is happening to the wax?`, NAME_CH, nAns, nIdeas,
+      { cols: 2, hint: "Does the wax change phase? If it stays the same phase, it's a temperature change. " + WPH_LOOK, reason: nWhy, u2: [quiet, show] }), 108, 2, "wax: name the change: " + nm, null));
+    if (c.name) qs.push(tg(u1q(`During ${nm}, what are the wax molecules doing?`, Object.values(MOL_SAY).map(m => [m]), MOL_SAY[c.mol], {},
+      { cols: 2, hint: "Compare the Before and After zoom circles. Where did the molecules go?", reason: WPH_MOL_WHY[c.mol], u2: show }), c.gain ? 207 : 109, 1, "wax: molecules: " + nm, null));   // 207 = why wax melts and turns into a gas
+    else qs.push(tg(u1q(`Is the wax gaining or losing energy?`, [["Gaining energy"], ["Losing energy"]], "Gaining energy", {},
+      { ordered: true, hint: "Where is the flame? Heat goes from hot things to cooler things.", reason: "Heat from the flame goes into the wax. It gains energy, so it gets warmer.", u2: show }), 204, 1, "wax: warming: gaining or losing", null));
+  } else {   // Use it: predict (After hidden); where the energy comes from or goes; the opposite change (warm: what comes next)
+    qs.push(tg(u1q(`${c.say}<br><b>Predict:</b> what will happen to the wax?`, NAME_CH, nAns, nIdeas,
+      { cols: 2, hint: c.gain ? "It's getting heat from the flame. Look at the Before circle: what phase is the wax now?" : "It's losing heat to the cool air. Look at the Before circle: what phase is the wax now?",
+        reason: nWhy, u2: [{ ph: k, names: true, after: false }, show] }), 108, 2, "wax: predict: " + nm, null));
+    if (c.gain) qs.push(tg(u1q(`Where does the energy come from that makes this happen?`, [["Heat from the flame"], ["The wax makes its own heat"], ["The cold air around the candle"], ["No energy is needed"]], "Heat from the flame", {},
+      { cols: 2, hint: "Heat goes from hot things to cooler things. What is the hottest thing here?", reason: `The wax absorbs heat from the flame. That energy is what makes it ${k === "warm" ? "warm up" : nm === "melting" ? "melt" : "boil into wax vapor"}.`, u2: show }),
+      k === "warm" ? 204 : 207, 2, "wax: energy from: " + nm, null));
+    else qs.push(tg(u1q(`Is the wax gaining or losing energy here?`, [["Losing heat energy to the cool air"], ["Gaining heat energy from the air"], ["Gaining energy from the flame"], ["No energy moves"]], "Losing heat energy to the cool air", {},
+      { cols: 2, hint: "Heat goes from hot things to cooler things. Is the wax hotter or cooler than the air?", reason: `The hot wax gives off heat to the cooler air. Losing energy is what makes it ${k === "drip" ? "freeze" : "condense"}.`, u2: show }), 204, 2, "wax: energy: " + nm, null));
+    if (c.name) qs.push(tg(u1q(`What is the opposite of ${nm}?`, NAME_CH.slice(0, 4).filter(([n]) => n !== c.name), mix[c.name], {},
+      { ordered: true, hint: "The opposite change starts where this one ends.", reason: `${mix[c.name]} is ${nm} run backwards: it starts as ${lc(WPH_SAY[c.to])} and ends as ${lc(WPH_SAY[c.from])}.`, u2: show }), 108, 2, "wax: opposite of " + nm, null));
+    else qs.push(tg(u1q(`The wax keeps getting heat from the flame. What happens to it next?`, [["It melts"], ["It freezes"], ["It condenses"], ["Nothing: it stays solid"]], "It melts", {},
+      { cols: 2, hint: "At its melting point, solid wax changes phase.", reason: "Once the solid wax is warm enough, it melts. That's the pool of liquid wax at the top.", u2: show }), 207, 1, "wax: warms, then melts", null));
+  }
+  qs.forEach(u2Fix);
+  const prob = { questions: qs, u2fuel: true, pic: show };
+  prob.draw = svg => drawU2Fuel(svg, u2FuelSpec(prob));
+  return prob;
+}
 // My targets pictures for the Unit 2 targets with questions (Claude's choice: before -> after; methane; the new molecules with the flash)
 const U2P = {
   203: svg => {
@@ -5143,7 +5242,8 @@ const U2P = {
     el("circle", { cx: 450, cy: 290, r: 135, fill: "#FFE066", opacity: 0.6 }, svg);
     u2Mol(svg, "CO2", 450, 240, 2.6); u2Mol(svg, "H2O", 390, 340, 2.6); u2Mol(svg, "H2O", 510, 340, 2.6);
   },
-  210: svg => [["coal", 165], ["oil", 450], ["gas", 735]].forEach(([k, x]) => drawFuel(el("g", { transform: `translate(${x - 450 * 0.55}, ${300 - 300 * 0.55}) scale(0.55)` }, svg), k))   // piece 4: the three fossil fuels
+  210: svg => [["coal", 165], ["oil", 450], ["gas", 735]].forEach(([k, x]) => drawFuel(el("g", { transform: `translate(${x - 450 * 0.55}, ${300 - 300 * 0.55}) scale(0.55)` }, svg), k)),   // piece 4: the three fossil fuels
+  207: svg => drawCandle(el("g", { transform: "translate(240, -30) scale(1.1)" }, svg), {})   // piece 5a: a burning candle
 };
 
 // ---------- tabs ----------
@@ -5193,7 +5293,9 @@ const TABS = [
   { id: 29, label: "Unit 2: Wax", unit: 2, st: "Unit 2 review", gen: genU2Wax, opens: OPENS_U2,
     intro: "Candle wax is made of molecules too. Use the Atoms key: what is wax made of, and what does it make when it burns?" },
   { id: 30, label: "Unit 2: Fossil fuels", unit: 2, st: "Unit 2 review", gen: genU2Fuels, opens: OPENS_U2,
-    intro: "Coal, oil and natural gas are fossil fuels. Which one is it, and is it a solid, a liquid or a gas?" }] : [])
+    intro: "Coal, oil and natural gas are fossil fuels. Which one is it, and is it a solid, a liquid or a gas?" },
+  { id: 31, label: "Unit 2: Wax changes phase", unit: 2, st: "Unit 2 review", gen: genU2Phase, opens: OPENS_U2,
+    intro: "Wax changes phase too, like water. The zoom circles show the wax molecules before and after. What is happening to the wax?" }] : [])
 ];
 
 function finalize(p) { if (p && p.view) { p.view.cur = p.view.sc; p.draw = svg => drawGlobe(svg, spunScene(p.view.cur), spunPic(p.view.pic)); } return p; }
@@ -5852,7 +5954,7 @@ if (params.get("selftest")) {
   ex(REVIEW_AFTER === 8 && REVIEW_NEEDS === 8 && TABS[REVIEW_AFTER - 1].label === "Same longitude", "the review's lesson is Same longitude, Lesson 8, with 8 lessons to do (Lesson 2 counts since 2026-12-14)");
   // saved progress from before The three causes was added (2026-11-30): the saved numbers still mean the same lessons
   const OLD = ["Directions", "One city", "Who's next?", "Two flashlights", "Same latitude", "Same longitude"];
-  ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28,29,30" : "") && new Set(TABS.map(t => t.id)).size === TABS.length, "the lesson ids, in lesson order, each used once");
+  ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28,29,30,31" : "") && new Set(TABS.map(t => t.id)).size === TABS.length, "the lesson ids, in lesson order, each used once");
   ex(OLD.every((name, id) => TABS[placeOf(id)].label === name), "each old saved number is still its own lesson");
   ex(OLD.every((name, id) => metPlaces({ [id]: 20000 }).map(i => TABS[i].label).join() === name), "a finished lesson still counts as the same lesson");
   for (let n = 0; n <= 6; n++) {   // every old student: lessons 1..n finished; the old page had n + 1 of them open
@@ -6080,7 +6182,7 @@ if (params.get("selftest")) {
   TABS.splice(0, TABS.length, ...REAL_TABS); TAB_TARGETS = null;   // the real list again (Lesson 2 on, Lesson 10 at the end)
   { // Lesson 2 (rotation vs. revolution) and Lesson 10 (equator, poles, hemispheres), turned on 2026-12-14 for class Tue 12/15
     const P2 = placeOf(7), P10 = placeOf(9), old = [6, 0, 1, 2, 3, 4, 5, 8];
-    ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28,29,30" : "") && P2 === 1 && P10 === 9 && TABS.filter(t => t.id < 20).length === 10, "Lesson 2 is id 7, Lesson 10 is id 9, and it's the last Unit 3 lesson (the Unit 1 tabs come after)");
+    ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28,29,30,31" : "") && P2 === 1 && P10 === 9 && TABS.filter(t => t.id < 20).length === 10, "Lesson 2 is id 7, Lesson 10 is id 9, and it's the last Unit 3 lesson (the Unit 1 tabs come after)");
     ex(tabTargets()[P2].join() === "3" && tabTargets()[P10].join() === "6" && unlocksIn(3) === P2 && unlocksIn(6) === P10, "target 3 is in Lesson 2 only, target 6 in Lesson 10 only");
     ex(TARGET_SAY[3] === "I can tell rotation (Earth spins once a day) apart from revolution (Earth goes around the Sun once a year)." && TARGET_SAY[6] === "I can find the equator, the poles, and the hemispheres.", "targets 3 and 6 say the U3 p. 3 words");
     // opening at class time
@@ -6116,7 +6218,7 @@ if (params.get("selftest")) {
       // Unit 2 (2026-12-23): every practice target has both strands, and the log words fit
       if (U2_SHOW) { U2_PRACTICE.map(String).forEach(k => [1, 2].forEach(n => { const p = drillPicture(k, n, rand, TABS.map((t, i) => i).filter(live));
           ex(p && p.questions.length && p.questions.every(q => String(q.target) === k && q.level === n), `a Target ${k} Level ${n} drill picture (Unit 2)`); }));
-        const w2 = []; for (let i = 0; i < 300; i++) [placeOf(24), placeOf(25), placeOf(26), placeOf(27), placeOf(28), placeOf(29), placeOf(30)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => w2.push(`T${q.target} L${q.level} ${q.kind}`)));
+        const w2 = []; for (let i = 0; i < 300; i++) [placeOf(24), placeOf(25), placeOf(26), placeOf(27), placeOf(28), placeOf(29), placeOf(30), placeOf(31)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => w2.push(`T${q.target} L${q.level} ${q.kind}`)));
         ex(w2.length && w2.every(w => w.length < 60), "every Unit 2 question's log word is under 60 characters");
         ex(Object.keys(U2_TARGETS).every(k => !!TARGETS[k] === U2_PRACTICE.includes(+k)), "only the Unit 2 targets with questions are practice targets"); }
       const words = []; for (let i = 0; i < 300; i++) [placeOf(20), placeOf(21), placeOf(22), placeOf(23)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => words.push(`T${q.target} L${q.level} ${q.kind}`)));
@@ -8795,6 +8897,17 @@ TOURS[30] = [
     okMsg: x => "Yes. Coal, oil and natural gas are made of carbon and hydrogen. When they burn, they make carbon dioxide and water vapor." }),
   { title: "Your turn", u2: { fuel: "coal" }, last: true,
     text: x => "Each picture shows one fossil fuel. Which one is it? Is it a solid, a liquid or a gas?" }
+];
+TOURS[31] = [   // piece 5a (2026-12-24). Wording is Claude's, not yet seen by Adam.
+  { title: "A candle", u2: { ph: "melt", names: true }, spot: x => ({ x: 110, y: 60, w: 220, h: 480 }),
+    text: x => "The flame's heat melts the wax at the top of the candle. The blue <b>circle</b> marks one spot.",
+    ask: x => "Tap the blue circle.", tap: (x, p) => Math.hypot(p[0] - WPH.melt.at[0], p[1] - WPH.melt.at[1]) <= 40 ? true : "Tap the blue circle, at the edge of the pool." },
+  u1Drag({ title: "Zoom in", u2: { ph: "melt", names: false }, spot: x => ({ x: 430, y: 80, w: 465, h: 375 }),
+    text: x => "The zoom circles show the <b>wax molecules</b> at that spot, <b>before</b> and <b>after</b>.<br><br>Packed in rows: solid. Close but jumbled: liquid. Far apart: gas.",
+    ask: x => "Before, the wax is a ___", choices: ["solid", "liquid", "gas"], answer: "solid",
+    no: (x, c) => "Look at the Before circle. The molecules are packed in rows.", okMsg: x => "Yes. It starts as solid wax and ends as liquid wax. That's melting." }),
+  { title: "Your turn", u2: { ph: "boil", names: false }, last: true,
+    text: x => "Each picture circles a different spot on a candle. Use the zoom circles: what is the wax doing there?" }
 ];
 // ---------- "watch a day go by" (Adam, 2026-11-25) ----------
 // A tour step with anim: {...} shows Play and a time slider. Playing runs one whole day in 16 seconds; reaching the end

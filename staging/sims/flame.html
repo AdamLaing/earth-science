@@ -69,6 +69,8 @@
 // mark = a big ⏸ while the picture waits for a prediction. FlameSim.KINDS / COLOR / RAD are exported so the page's own
 // still pictures (tab "Atoms and molecules") draw the same molecules. 12/23: the two oxygen molecules in step 2 moved apart
 // (S2_TO) so their labels don't run into the methane.
+// 12/24 (piece 3b): play / hold take o.bars: energy bars (FUEL: chemical potential energy; AROUND IT (the air): heat, light) in
+// place of Before / After; they change as the new molecules form (stage 4). api.BARS (their boxes), api.energy.
 (function () {
 'use strict';
 if (window.FlameSim) return;
@@ -192,6 +194,8 @@ window.FlameSim = function (host, opts) {
   let zoomT = -1;                 // step 1: < 0 not zooming, else seconds into the zoom
   let outMode = false, frozen = false, markOn = false, reveal = true, sc = null;   // layout 'pic', "Put it out" (scene())
   let s2 = null;                  // step 2's timeline
+  let barsOn = false;
+  const BARS = { chem: { x: 24, y: 100, w: 260, h: 44 }, heat: { x: 24, y: 344, w: 260, h: 38 }, light: { x: 24, y: 420, w: 260, h: 38 } };             // layout 'pic', piece 3b: the energy bars in place of Before / After (play / hold o.bars)
 
   const view = $('view'), vx = view.getContext('2d');
   const eq = $('eq'), ex = eq.getContext('2d');
@@ -432,6 +436,7 @@ window.FlameSim = function (host, opts) {
     if (!evx) return;
     evx.clearRect(0, 0, 308, 470);
     if (!s2) return;
+    if (barsOn) { drawBarsV(); return; }
     const formed = s2.stage === 4;
     const head = (txt, y) => { evx.fillStyle = '#222'; evx.font = '700 19px ' + FONT; evx.textAlign = 'center'; evx.textBaseline = 'middle'; evx.fillText(txt, 154, y); };
     const item = (kind, x, y) => {
@@ -447,6 +452,29 @@ window.FlameSim = function (host, opts) {
     head('After', 288);
     if (formed) { item('CO2', 52, 354); plus(104, 354); item('H2O', 156, 354); plus(208, 354); item('H2O', 260, 354); }
     else { evx.fillStyle = '#ADB5BD'; evx.font = '700 44px ' + FONT; evx.textAlign = 'center'; evx.textBaseline = 'middle'; evx.fillText('?', 154, 360); }
+  }
+  // Piece 3b (2026-12-24; Adam's calls 12/24 10:39): energy bars beside the one molecule, in place of Before / After. Two sides of
+  // one change: the FUEL (methane) loses chemical potential energy; AROUND IT (the air) gains heat energy and light energy, as the
+  // new molecules form (stage 4). Same scale, so what the fuel loses is what the air gains (heat 70 %, light 30 %: rough). The
+  // spark's heat is left out on purpose (Adam OK'd). While the page waits for a prediction (s2.mark) the bars show ? only.
+  // BARS = the bars' boxes in the eqv canvas's 308 x 470 units (the page's tutorial taps).
+  function relF() { return !s2 || s2.stage < 4 ? 0 : ease(s2.t / 1.1); }
+  function drawBarsV() {
+    const f = relF(), unk = !!s2.mark, B = BARS;
+    const head = (txt, y) => { evx.fillStyle = '#222'; evx.font = '700 19px ' + FONT; evx.textAlign = 'center'; evx.textBaseline = 'middle'; evx.fillText(txt, 154, y); };
+    const bar = (b, label, frac, col) => {
+      evx.fillStyle = '#222'; evx.font = '600 16px ' + FONT; evx.textAlign = 'left'; evx.textBaseline = 'alphabetic'; evx.fillText(label, b.x, b.y - 10);
+      evx.fillStyle = '#F1F3F5'; evx.fillRect(b.x, b.y, b.w, b.h);
+      if (unk) { evx.fillStyle = '#ADB5BD'; evx.font = '700 26px ' + FONT; evx.textAlign = 'center'; evx.textBaseline = 'middle'; evx.fillText('?', b.x + b.w / 2, b.y + b.h / 2 + 1); }
+      else { evx.fillStyle = col; evx.fillRect(b.x, b.y, b.w * Math.max(0, Math.min(1, frac)), b.h); }
+      evx.lineWidth = 2; evx.strokeStyle = '#868E96'; evx.strokeRect(b.x, b.y, b.w, b.h);
+    };
+    evx.fillStyle = '#F8F9FA'; evx.beginPath(); evx.roundRect(2, 2, 304, 192, 10); evx.fill(); evx.beginPath(); evx.roundRect(2, 262, 304, 206, 10); evx.fill();
+    head('FUEL (methane)', 30); bar(B.chem, 'Chemical potential energy', 1 - f, '#2F9E44');
+    const on = s2.stage === 4 && s2.t < 1.6 && !unk;
+    evx.strokeStyle = on ? '#222' : '#CED4DA'; evx.fillStyle = evx.strokeStyle; evx.lineWidth = on ? 6 : 4;
+    evx.beginPath(); evx.moveTo(154, 204); evx.lineTo(154, 240); evx.stroke(); evx.beginPath(); evx.moveTo(154, 256); evx.lineTo(144, 238); evx.lineTo(164, 238); evx.closePath(); evx.fill();
+    head('AROUND IT (the air)', 292); bar(B.heat, 'Heat energy', 0.7 * f, '#E8590C'); bar(B.light, 'Light energy', 0.3 * f, '#F59F00');
   }
   function drawPauseMark(x, y) {   // the picture waits for a prediction (layout 'pic'; like the water sim's big pause)
     x = x === undefined ? 300 : x; y = y === undefined ? 64 : y;
@@ -818,16 +846,16 @@ window.FlameSim = function (host, opts) {
   // and atoms as drawn now, in the view's 600 x 600 units (for tutorial taps). Stages: 0 mix, 1 spark, 2 break apart, 3 join up, 4 new molecules.
   function ensure2() { setOut(false); if (step !== 2 || !s2) setStep(2); }
   function play(a, b, o) {
-    ensure2(); o = o || {};
+    ensure2(); o = o || {}; barsOn = !!o.bars;
     Object.assign(s2, { stage: a, t: 0, playing: true, until: b === undefined ? a : b, ext: true, mark: false, markEnd: !!o.mark, last: o.mark ? null : [a, b === undefined ? a : b] });
     if ($('again2')) $('again2').hidden = true;
   }
   function hold(n, o) {
-    ensure2(); o = o || {};
+    ensure2(); o = o || {}; barsOn = !!o.bars;
     Object.assign(s2, { stage: n, t: S2_TIME[n], playing: false, until: null, ext: true, mark: !!o.mark, markEnd: !!o.mark, last: o.mark ? null : (o.again || null) });
     if ($('again2')) $('again2').hidden = !s2.last;
   }
-  if ($('again2')) $('again2').addEventListener('click', () => { if (s2 && s2.last) play(s2.last[0], s2.last[1]); });
+  if ($('again2')) $('again2').addEventListener('click', () => { if (s2 && s2.last) play(s2.last[0], s2.last[1], { bars: barsOn }); });
   // "Put it out" under the practice page's control (layout 'pic', piece 2, 2026-12-23). scene(o) shows the flame (step 4) with
   // the brain frame beside it. o.setup: what has already happened, run fast from a steady flame (ops below); o.live: what
   // happens now, in real time. o.mark: stop after the setup under a ⏸ (live waits). o.still: stop without the ⏸ (tutorial taps). o.cont: if the picture is standing at
@@ -879,7 +907,8 @@ window.FlameSim = function (host, opts) {
   }
 
   return {
-    root, KINDS, setStep, light, reset, tick: tickFlow, play, hold, where, scene, press, G_TALL,
+    root, KINDS, setStep, light, reset, tick: tickFlow, play, hold, where, scene, press, G_TALL, BARS,
+    get energy() { return { bars: barsOn, released: relF() }; },
     set(o) {
       if (o.gas !== undefined) setGas(o.gas); if (o.jar !== undefined) setJar(o.jar); if (o.water !== undefined) setWater(o.water);
       if (o.speed) setSpeed(o.speed); if (o.letters !== undefined) setLetters(!!o.letters);

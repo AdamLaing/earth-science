@@ -2973,7 +2973,7 @@ const U2_ON = false;
 const U2_SHOW = U2_ON || !!window.SITE_STAGE || location.protocol === "file:";
 const U2_TARGETS = { 202: "Types of changes", 203: "Same or new molecules", 204: "Gaining or losing energy", 205: "Kinds of energy",
   206: "What wax is made of", 207: "Why the candle gets smaller", 208: "Where light and heat come from", 209: "Why fire needs oxygen", 210: "Fossil fuels" };
-const U2_PRACTICE = U2_SHOW ? [202, 203, 204, 205, 206, 208, 209] : [];   // U2 targets with questions so far (piece 1; 209: piece 2; 202, 204, 205: piece 3a)
+const U2_PRACTICE = U2_SHOW ? [202, 203, 204, 205, 206, 208, 209, 210] : [];   // U2 targets with questions so far (piece 1; 209: piece 2; 202, 204, 205: piece 3a; 210: piece 4)
 const TARGETS = { 1: "The three causes", 2: "Sunlight adds heat", 3: "Rotation vs. revolution", 4: "Day and night", 5: "Directions on a globe", 6: "Equator, poles, hemispheres", 8: "Where the Sun is", 9: "Direct sunlight",
   ...Object.fromEntries(U1_LIVE.map(k => [k, U1_TARGETS[k]])), ...Object.fromEntries(U2_PRACTICE.map(k => [k, U2_TARGETS[k]])) };
 // each target's "I can" sentence, word for word from the U3 p. 3 Doc (shown on the self-rating screen; Adam, 2026-11-29)
@@ -4968,6 +4968,148 @@ function enFrameWant(prob) {
   catch (e) { return false; }   // the self-test draws pictures before st exists
 }
 function enFrameShow(prob) { const w = enFrameWant(prob); if (!!prob.frameOn !== w) { prob.frameOn = w; render(); } }   // from showFocus and a first wrong try
+// ----- tabs 29 and 30: wax, and fossil fuels (piece 4, 2026-12-24; Adam's calls 13:24). Still pictures. Wording is Claude's, not yet seen by Adam.
+// The wax picture is a piece of a chain (bonds run off both ends): a whole paraffin molecule is about 25 carbons long.
+// Fossil fuels keep U2L7's simplifications (Adam, 11/04): coal counts as a hydrocarbon; all three make CO2 + H2O.
+const WAX_PIC = { x0: 110, y: 270, s: 3.2, n: 6 }, WAX_CMP = { x0: 100, y: 395, s: 2.8, n: 6 }, WAX_BURN = { x0: 85, y: 150, s: 2.2, n: 4 }, WAX_CC = 25;   // carbon to carbon
+const WB_O2 = [[345, 112], [435, 112], [525, 112], [345, 188], [435, 188], [525, 188]];
+const WB_CO2 = [112, 247, 382, 517].map(x => [x, 365]), WB_H2O = [112, 247, 382, 517].map(x => [x, 455]);   // 4 CH2 + 6 O2 -> 4 CO2 + 4 H2O
+function waxPts(w) {   // a piece of a wax chain: carbons in a row, a hydrogen above and below each
+  const a = [], b = [];
+  for (let i = 0; i < w.n; i++) { const x = w.x0 + i * WAX_CC * w.s, c = a.length;
+    a.push({ e: "C", x, y: w.y }, { e: "H", x, y: w.y - 16 * w.s }, { e: "H", x, y: w.y + 16 * w.s });
+    b.push([c, c + 1], [c, c + 2]); if (i) b.push([c - 3, c]); }
+  return { a, b };
+}
+function drawWax(g, w) {
+  const { a, b } = waxPts(w), ln = (x1, y1, x2, y2) => el("line", { x1, y1, x2, y2, stroke: "#3C3C3C", "stroke-width": 3 * w.s }, g);
+  const xL = w.x0, xR = w.x0 + (w.n - 1) * WAX_CC * w.s;
+  ln(xL - 13 * w.s, w.y, xL, w.y); ln(xR, w.y, xR + 13 * w.s, w.y);   // the chain carries on past both ends
+  [xL - 20 * w.s, xR + 20 * w.s].forEach(x => text(g, x, w.y, "⋯", { "text-anchor": "middle", "dominant-baseline": "central", "font-size": 13 * w.s, "font-weight": 700, fill: "#495057" }));
+  b.forEach(([i, j]) => ln(a[i].x, a[i].y, a[j].x, a[j].y));
+  a.forEach(p => u2Atom(g, p.e, p.x, p.y, w.s));
+}
+const FUEL = { coal: { name: "Coal", ph: "Solid", say: "coal", look: "a black rock" },
+  oil: { name: "Oil", ph: "Liquid", say: "oil", look: "a thick, dark liquid" },
+  gas: { name: "Natural gas (methane)", ph: "Gas", say: "natural gas", look: "a gas that comes through pipes to a stove or burner" } };
+const FUEL_NAMES = ["Coal", "Oil", "Natural gas (methane)"].map(n => [n]);
+function drawFuel(g, k) {   // drawn around (450, 300); Claude's drawings
+  if (k === "coal") {
+    el("ellipse", { cx: 450, cy: 405, rx: 175, ry: 18, fill: "#DEE2E6" }, g);
+    el("polygon", { points: "330,385 298,300 352,222 442,190 542,212 602,282 582,372 470,402", fill: "#212529", stroke: "#000", "stroke-width": 4, "stroke-linejoin": "round" }, g);
+    el("polygon", { points: "352,222 442,190 462,300 298,300", fill: "#343A40" }, g);
+    [[442, 190, 462, 300], [462, 300, 330, 385], [462, 300, 602, 282], [462, 300, 470, 402]].forEach(([x1, y1, x2, y2]) => el("line", { x1, y1, x2, y2, stroke: "#495057", "stroke-width": 3 }, g));
+  } else if (k === "oil") {
+    el("rect", { x: 372, y: 150, width: 156, height: 32, rx: 6, fill: "#868E96", stroke: "#495057", "stroke-width": 3 }, g);
+    el("path", { d: "M 360 185 H 540 V 430 Q 540 462 508 462 H 392 Q 360 462 360 430 Z", fill: "#F1F3F5", stroke: "#74C0FC", "stroke-width": 5 }, g);
+    el("path", { d: "M 364 268 H 536 V 430 Q 536 458 508 458 H 392 Q 364 458 364 430 Z", fill: "#3B2A1A" }, g);
+    el("ellipse", { cx: 450, cy: 268, rx: 86, ry: 10, fill: "#5C4033" }, g);
+    el("rect", { x: 376, y: 200, width: 10, height: 225, rx: 5, fill: "#fff", opacity: 0.45 }, g);
+  } else {
+    el("rect", { x: 90, y: 410, width: 336, height: 34, fill: "#ADB5BD", stroke: "#495057", "stroke-width": 3 }, g);
+    el("rect", { x: 200, y: 380, width: 16, height: 32, fill: "#495057" }, g); el("rect", { x: 172, y: 372, width: 72, height: 14, rx: 7, fill: "#E03131" }, g);   // the gas valve
+    el("rect", { x: 422, y: 330, width: 56, height: 114, fill: "#ADB5BD", stroke: "#495057", "stroke-width": 3 }, g);
+    el("rect", { x: 400, y: 314, width: 100, height: 18, rx: 6, fill: "#495057" }, g);
+    el("path", { d: "M 410 314 Q 398 228 450 148 Q 502 228 490 314 Z", fill: "#74C0FC" }, g);
+    el("path", { d: "M 428 314 Q 424 258 450 208 Q 476 258 472 314 Z", fill: "#1971C2" }, g);
+  }
+}
+function u2FuelSpec(prob) {   // the tutorial step's u2, else the question's (q.u2 = one picture, or [before the answer, after it])
+  let T = null; try { T = tour; } catch (e) { }
+  if (T && T.steps[T.i] && T.steps[T.i].u2) return T.steps[T.i].u2;
+  let q = null, done = false; try { if (st.prob === prob) { q = prob.questions[st.qi]; done = st.done; } } catch (e) { }   // (st isn't defined yet while the self-test runs)
+  const u = q && q.u2; return Array.isArray(u) ? u[done ? 1 : 0] : u || prob.pic;
+}
+function drawU2Fuel(svg, sp) {
+  el("rect", { x: 0, y: 0, width: W, height: H, fill: "#F8F9FA" }, svg);
+  if (sp.fuel) { drawFuel(svg, sp.fuel); if (sp.name) text(svg, 450, 530, FUEL[sp.fuel].name, { "text-anchor": "middle", "font-size": 34, "font-weight": 700 }); return; }
+  if (!window.FlameSim) { text(svg, 450, 290, "The molecule pictures didn't load.", { "text-anchor": "middle", "font-size": 24 }); return; }
+  const lab = (x, y, t, o) => text(svg, x, y, t, Object.assign({ "text-anchor": "middle", "font-size": 22, "font-weight": 600 }, o || {}));
+  if (sp.wax) {
+    drawWax(svg, WAX_PIC); u2Key(svg, 630, 140);
+    lab(311, 410, "Part of one wax molecule", { "font-size": 30, "font-weight": 700 });
+    lab(311, 448, "A whole one is about 25 carbon atoms long.", { "font-size": 21, "font-weight": 400 });
+  } else if (sp.cmp) {
+    u2Mol(svg, "CH4", 150, 170, 3.2); text(svg, 230, 180, "methane", { "font-size": 30, "font-weight": 700 });
+    drawWax(svg, WAX_CMP); lab(275, 495, "part of a wax molecule", { "font-size": 28, "font-weight": 700 });
+    u2Key(svg, 630, 140);
+  } else if (sp.burn) {
+    text(svg, 30, 58, "Before", { "font-size": 26, "font-weight": 700 });
+    drawWax(svg, WAX_BURN); WB_O2.forEach(([x, y]) => u2Mol(svg, "O2", x, y, 2.2));
+    lab(164, 225, "part of a wax molecule", { "font-size": 19 }); lab(435, 237, "oxygen", { "font-size": 19 });
+    el("path", { d: "M 312 250 V 282", stroke: "#222", "stroke-width": 6 }, svg); el("path", { d: "M 312 300 L 299 278 L 325 278 Z", fill: "#222" }, svg);
+    text(svg, 30, 330, "After", { "font-size": 26, "font-weight": 700 });
+    if (sp.burn === "pre") {
+      el("rect", { x: 40, y: 340, width: 560, height: 190, rx: 16, fill: "#E9ECEF", stroke: "#ADB5BD", "stroke-width": 3, "stroke-dasharray": "10 8" }, svg);
+      lab(320, 462, "?", { "font-size": 90, "font-weight": 700, fill: "#868E96" });
+    } else {
+      WB_CO2.forEach(([x, y]) => u2Mol(svg, "CO2", x, y, 2.2)); WB_H2O.forEach(([x, y]) => u2Mol(svg, "H2O", x, y, 2.2));
+      if (sp.names !== false) { lab(315, 413, "carbon dioxide", { "font-size": 19 }); lab(315, 512, "water vapor", { "font-size": 19 }); }
+    }
+    u2Key(svg, 630, 165);
+  }
+}
+const WAX_MADE = ["Carbon and hydrogen", "Carbon dioxide and water", "Carbon, hydrogen and oxygen", "Only carbon"].map(c => [c]);
+const WAX_NEW = ["Carbon dioxide and water vapor", "Carbon and hydrogen", "Wax vapor and carbon dioxide", "Wax vapor and oxygen"].map(c => [c]);
+const WAX_NEW_IDEAS = { "Wax vapor and carbon dioxide": "phasefire", "Wax vapor and oxygen": "phasefire" };
+const WAX_NEW_WHY = "Wax joins with oxygen. Its atoms join up into new molecules: carbon dioxide and water vapor, the same as methane.";
+const u2Fix = q => { q.ideas = {}; q._ideas.forEach(([i, t]) => { if (i >= 0 && i !== q.answer) q.ideas[i] = t; }); delete q._ideas; return q; };
+function genU2Wax() {   // two paths of 3, taking turns (Adam's piece 2 note: no question on every picture)
+  const qs = [];
+  if (rng() < 0.5) {   // what wax is made of; how it's like methane; predict what burning it makes
+    qs.push(tg(u1q(`This is part of a wax molecule. Which atoms is wax made of?`, WAX_MADE, "Carbon and hydrogen", {},
+      { cols: 2, hint: "Match each atom's color to the Atoms key. Carbon dioxide and water are molecules, not atoms.", reason: "Wax is made of carbon and hydrogen atoms, like methane. It has no oxygen in it.", u2: { wax: 1 } }), 206, 1, "wax: which atoms", null));
+    qs.push(tg(u1q(`Here are methane and part of a wax molecule. How are they alike?`,
+      [["Both are made of carbon and hydrogen"], ["Both have oxygen atoms in them"], ["Both are made of carbon dioxide"], ["Both are gases"]], "Both are made of carbon and hydrogen", {},
+      { cols: 2, hint: "Use the Atoms key. Which atoms are in the methane? Which are in the wax?", reason: "Both are made of carbon and hydrogen atoms. A wax molecule is just much longer.", u2: { cmp: 1 } }), 206, 1, "wax like methane", null));
+    qs.push(tg(u1q(`Wax burns: it joins with oxygen.<br><b>Predict:</b> what new molecules does it make?`, WAX_NEW, WAX_NEW[0][0], WAX_NEW_IDEAS,
+      { cols: 2, hint: "Burning is a chemical change: the atoms join up into new kinds of molecules. Wax has carbon and hydrogen. The air adds oxygen.", reason: WAX_NEW_WHY,
+        u2: [{ burn: "pre" }, { burn: "post" }] }), 206, 2, "predict: wax burns", null));
+  } else {   // read what burning wax makes; where the carbon comes from; a candle: where the hydrogen goes
+    qs.push(tg(u1q(`Wax burned with oxygen. Look at the After row. What new molecules did it make?`, WAX_NEW, WAX_NEW[0][0], WAX_NEW_IDEAS,
+      { cols: 2, hint: "Use the Atoms key. Which atoms are in each molecule in the After row?", reason: WAX_NEW_WHY,
+        u2: [{ burn: "post", names: false }, { burn: "post" }] }), 206, 1, "read: wax burns", null));
+    qs.push(tg(u1q(`Where do the carbon atoms in the carbon dioxide come from?`, [["From the wax"], ["From the oxygen"], ["Nowhere: the fire makes new atoms"]], "From the wax",
+      { "Nowhere: the fire makes new atoms": "newatoms" },
+      { hint: "Look at the Before row. Which molecules have carbon atoms in them?", reason: "The carbon atoms come from the wax. The oxygen molecules have no carbon. Burning makes new molecules, not new atoms.",
+        u2: { burn: "post" } }), 206, 1, "where the carbon comes from", null));
+    qs.push(tg(u1q(`A candle burns in a room. Where do the hydrogen atoms from the wax end up?`,
+      [["In water vapor in the air"], ["They disappear in the flame"], ["In carbon dioxide"], ["They stay in the candle"]], "In water vapor in the air",
+      { "They disappear in the flame": "gone" },
+      { cols: 2, hint: "When wax burns, it makes carbon dioxide and water vapor. Which one has hydrogen atoms in it?", reason: "The hydrogen atoms join with oxygen to make water vapor. It goes into the air. No atoms disappear.",
+        u2: { wax: 1 } }), 206, 2, "candle: where the hydrogen goes", null));
+  }
+  qs.forEach(u2Fix);
+  const prob = { questions: qs, u2fuel: true, pic: { wax: 1 } };
+  prob.draw = svg => drawU2Fuel(svg, u2FuelSpec(prob));
+  return prob;
+}
+function genU2Fuels() {   // one fossil fuel per picture; two paths of 3, taking turns
+  const k = pick(Object.keys(FUEL)), F = FUEL[k], qs = [], LOOK = "Coal is a black rock. Oil is a thick, dark liquid. Natural gas comes through pipes to a stove or burner.";
+  if (rng() < 0.5) {   // which fuel; which phase; which fuel is the other phase
+    const o = FUEL[pick(Object.keys(FUEL).filter(x => x !== k))];
+    qs.push(tg(u1q(`Which fossil fuel is this?`, FUEL_NAMES, F.name, {}, { hint: LOOK, reason: `It's ${F.say}: ${F.look}.`, u2: [{ fuel: k }, { fuel: k, name: true }] }), 210, 1, "which fuel: " + k, null));
+    qs.push(tg(u1q(`${F.name} is a fossil fuel. Is it a solid, a liquid, or a gas?`, [["Solid"], ["Liquid"], ["Gas"]], F.ph, {},
+      { ordered: true, hint: "A solid keeps its shape. A liquid takes the shape of its container. A gas spreads out.", reason: `${F.name} is a ${F.ph.toLowerCase()}: ${F.look}.`, u2: { fuel: k, name: true } }), 210, 1, "phase: " + k, null));
+    qs.push(tg(u1q(`Which fossil fuel is a <b>${o.ph.toLowerCase()}</b>?`, FUEL_NAMES, o.name, {},
+      { hint: LOOK, reason: `${o.name} is the ${o.ph.toLowerCase()}: ${o.look}.`, u2: { fuel: k, name: true } }), 210, 2, "which fuel is a " + o.ph.toLowerCase(), null));
+  } else {   // which one is a fossil fuel; what fossil fuels are made of; what burning one makes
+    qs.push(tg(u1q(`Which one is a fossil fuel?`, [[F.name], ["Wood"], ["Paper"]], F.name, {},
+      { hint: "There are three fossil fuels: coal, oil and natural gas. Wood and paper burn too, but they aren't fossil fuels.", reason: `${F.name} is a fossil fuel. The three fossil fuels are coal, oil and natural gas.`, u2: { fuel: k } }), 210, 1, "which is a fossil fuel", null));
+    qs.push(tg(u1q(`Fossil fuels are made of the same kinds of atoms as wax. Which atoms?`,
+      [["Carbon and hydrogen"], ["Carbon dioxide and water"], ["Carbon, hydrogen and oxygen"], ["Only oxygen"]], "Carbon and hydrogen", {},
+      { cols: 2, hint: "Wax and methane are made of the same two kinds of atoms. Carbon dioxide and water are molecules, not atoms.",
+        reason: "Coal, oil and natural gas are made of carbon and hydrogen, like wax and methane.", u2: { fuel: k, name: true } }), 206, 2, "fossil fuels: which atoms", null));
+    qs.push(tg(u1q(`When ${F.say} burns, what new molecules does it make?`,
+      [["Carbon dioxide and water vapor"], ["Carbon and hydrogen"], ["Carbon dioxide and oxygen"], ["Methane and oxygen"]], "Carbon dioxide and water vapor", {},
+      { cols: 2, hint: "It burns like wax and methane: it joins with oxygen, and the atoms join up into new molecules.",
+        reason: `Like wax and methane, ${F.say} joins with oxygen and makes carbon dioxide and water vapor.`, u2: { fuel: k, name: true } }), 206, 2, "fuel burns: " + k, null));
+  }
+  qs.forEach(u2Fix);
+  const prob = { questions: qs, u2fuel: true, pic: { fuel: k } };
+  prob.draw = svg => drawU2Fuel(svg, u2FuelSpec(prob));
+  return prob;
+}
 // My targets pictures for the Unit 2 targets with questions (Claude's choice: before -> after; methane; the new molecules with the flash)
 const U2P = {
   203: svg => {
@@ -5000,7 +5142,8 @@ const U2P = {
     for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; el("line", { x1: 450 + 150 * Math.cos(a), y1: 290 + 150 * Math.sin(a), x2: 450 + 200 * Math.cos(a), y2: 290 + 200 * Math.sin(a), stroke: "#F59F00", "stroke-width": 9, "stroke-linecap": "round" }, svg); }
     el("circle", { cx: 450, cy: 290, r: 135, fill: "#FFE066", opacity: 0.6 }, svg);
     u2Mol(svg, "CO2", 450, 240, 2.6); u2Mol(svg, "H2O", 390, 340, 2.6); u2Mol(svg, "H2O", 510, 340, 2.6);
-  }
+  },
+  210: svg => [["coal", 165], ["oil", 450], ["gas", 735]].forEach(([k, x]) => drawFuel(el("g", { transform: `translate(${x - 450 * 0.55}, ${300 - 300 * 0.55}) scale(0.55)` }, svg), k))   // piece 4: the three fossil fuels
 };
 
 // ---------- tabs ----------
@@ -5046,7 +5189,11 @@ const TABS = [
   { id: 27, label: "Unit 2: Sort the change", unit: 2, st: "Unit 2 review", gen: genU2Sort, opens: OPENS_U2,
     intro: "Each picture is one change. Use your Types of Changes frame: what kind of change, and what happens to the energy?" },
   { id: 28, label: "Unit 2: Energy in the flame", unit: 2, st: "Unit 2 review", gen: genU2Energy, opens: OPENS_U2,
-    intro: "One methane molecule burns. Watch the energy bars: what does the fuel lose, and what does the air around it gain?" }] : [])
+    intro: "One methane molecule burns. Watch the energy bars: what does the fuel lose, and what does the air around it gain?" },
+  { id: 29, label: "Unit 2: Wax", unit: 2, st: "Unit 2 review", gen: genU2Wax, opens: OPENS_U2,
+    intro: "Candle wax is made of molecules too. Use the Atoms key: what is wax made of, and what does it make when it burns?" },
+  { id: 30, label: "Unit 2: Fossil fuels", unit: 2, st: "Unit 2 review", gen: genU2Fuels, opens: OPENS_U2,
+    intro: "Coal, oil and natural gas are fossil fuels. Which one is it, and is it a solid, a liquid or a gas?" }] : [])
 ];
 
 function finalize(p) { if (p && p.view) { p.view.cur = p.view.sc; p.draw = svg => drawGlobe(svg, spunScene(p.view.cur), spunPic(p.view.pic)); } return p; }
@@ -5705,7 +5852,7 @@ if (params.get("selftest")) {
   ex(REVIEW_AFTER === 8 && REVIEW_NEEDS === 8 && TABS[REVIEW_AFTER - 1].label === "Same longitude", "the review's lesson is Same longitude, Lesson 8, with 8 lessons to do (Lesson 2 counts since 2026-12-14)");
   // saved progress from before The three causes was added (2026-11-30): the saved numbers still mean the same lessons
   const OLD = ["Directions", "One city", "Who's next?", "Two flashlights", "Same latitude", "Same longitude"];
-  ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28" : "") && new Set(TABS.map(t => t.id)).size === TABS.length, "the lesson ids, in lesson order, each used once");
+  ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28,29,30" : "") && new Set(TABS.map(t => t.id)).size === TABS.length, "the lesson ids, in lesson order, each used once");
   ex(OLD.every((name, id) => TABS[placeOf(id)].label === name), "each old saved number is still its own lesson");
   ex(OLD.every((name, id) => metPlaces({ [id]: 20000 }).map(i => TABS[i].label).join() === name), "a finished lesson still counts as the same lesson");
   for (let n = 0; n <= 6; n++) {   // every old student: lessons 1..n finished; the old page had n + 1 of them open
@@ -5933,7 +6080,7 @@ if (params.get("selftest")) {
   TABS.splice(0, TABS.length, ...REAL_TABS); TAB_TARGETS = null;   // the real list again (Lesson 2 on, Lesson 10 at the end)
   { // Lesson 2 (rotation vs. revolution) and Lesson 10 (equator, poles, hemispheres), turned on 2026-12-14 for class Tue 12/15
     const P2 = placeOf(7), P10 = placeOf(9), old = [6, 0, 1, 2, 3, 4, 5, 8];
-    ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28" : "") && P2 === 1 && P10 === 9 && TABS.filter(t => t.id < 20).length === 10, "Lesson 2 is id 7, Lesson 10 is id 9, and it's the last Unit 3 lesson (the Unit 1 tabs come after)");
+    ex(TABS.map(t => t.id).join() === "6,7,0,1,2,3,4,5,8,9,20,21,22,23" + (U2_SHOW ? ",24,25,26,27,28,29,30" : "") && P2 === 1 && P10 === 9 && TABS.filter(t => t.id < 20).length === 10, "Lesson 2 is id 7, Lesson 10 is id 9, and it's the last Unit 3 lesson (the Unit 1 tabs come after)");
     ex(tabTargets()[P2].join() === "3" && tabTargets()[P10].join() === "6" && unlocksIn(3) === P2 && unlocksIn(6) === P10, "target 3 is in Lesson 2 only, target 6 in Lesson 10 only");
     ex(TARGET_SAY[3] === "I can tell rotation (Earth spins once a day) apart from revolution (Earth goes around the Sun once a year)." && TARGET_SAY[6] === "I can find the equator, the poles, and the hemispheres.", "targets 3 and 6 say the U3 p. 3 words");
     // opening at class time
@@ -5969,7 +6116,7 @@ if (params.get("selftest")) {
       // Unit 2 (2026-12-23): every practice target has both strands, and the log words fit
       if (U2_SHOW) { U2_PRACTICE.map(String).forEach(k => [1, 2].forEach(n => { const p = drillPicture(k, n, rand, TABS.map((t, i) => i).filter(live));
           ex(p && p.questions.length && p.questions.every(q => String(q.target) === k && q.level === n), `a Target ${k} Level ${n} drill picture (Unit 2)`); }));
-        const w2 = []; for (let i = 0; i < 300; i++) [placeOf(24), placeOf(25), placeOf(26), placeOf(27), placeOf(28)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => w2.push(`T${q.target} L${q.level} ${q.kind}`)));
+        const w2 = []; for (let i = 0; i < 300; i++) [placeOf(24), placeOf(25), placeOf(26), placeOf(27), placeOf(28), placeOf(29), placeOf(30)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => w2.push(`T${q.target} L${q.level} ${q.kind}`)));
         ex(w2.length && w2.every(w => w.length < 60), "every Unit 2 question's log word is under 60 characters");
         ex(Object.keys(U2_TARGETS).every(k => !!TARGETS[k] === U2_PRACTICE.includes(+k)), "only the Unit 2 targets with questions are practice targets"); }
       const words = []; for (let i = 0; i < 300; i++) [placeOf(20), placeOf(21), placeOf(22), placeOf(23)].forEach(t => (generate(t, i) || { questions: [] }).questions.forEach(q => words.push(`T${q.target} L${q.level} ${q.kind}`)));
@@ -7553,6 +7700,7 @@ function showFocus(on) {   // after the answer: only this city on the globe, plu
   if (st.prob.u2atoms) u2AtomsShow(st.prob);
   if (st.prob.chSort) chSortShow(st.prob, on);
   if (st.prob.energy) enFrameShow(st.prob);
+  if (st.prob.u2fuel) chSortShow(st.prob, on);   // piece 4: the picture can change once answered
   if (st.prob.causes || st.prob.heat || st.prob.orbit) { const s = st.prob.shown; if (!s || s.q !== q || s.done !== on) { st.prob.shown = { q, done: on }; render(); } }
   if (st.prob.angles) { const ff = on && q.nycAngle !== undefined ? q.flash : null, fo = q.nycAngle !== undefined ? q.flash : null;
     if (st.prob.flashFocus !== ff || st.prob.flashOnly !== fo) { st.prob.flashFocus = ff; st.prob.flashOnly = fo; Object.assign(ANS, SKY_VIEW, { paint: null, pm: false, twin: false }); render(); }
@@ -8605,6 +8753,48 @@ TOURS[28] = [
     no: (x, c) => "Read the ideas under FIRE.", okMsg: x => "Yes. The fuel loses chemical potential energy. The air around it gains heat and light." }),
   { title: "Your turn", setup: () => fsim().hold(2, { bars: true }), last: true,
     text: x => "Sometimes you <b>predict</b> first. A <b>⏸</b> means the picture is waiting, and the bars show <b>?</b>. Then you watch and check." }
+];
+// Tabs 29 and 30, wax and fossil fuels (piece 4, 2026-12-24). Wording is Claude's, not yet seen by Adam.
+const waxTap = (want, other, miss) => (x, p) => { const a = waxPts(WAX_PIC).a.find(a => Math.hypot(a.x - p[0], a.y - p[1]) <= window.FlameSim.RAD[a.e] * WAX_PIC.s + 10);
+  return a ? (a.e === want ? true : other[a.e] || "Not that one. Use the Atoms key.") : miss; };
+const molHit = (pts, p) => pts.some(([x, y]) => Math.abs(p[0] - x) < 64 && Math.abs(p[1] - y) < 34);
+const FUEL_SPOT = x => ({ x: 270, y: 130, w: 360, h: 430 });
+TOURS[29] = [
+  { title: "Wax", u2: { wax: 1 }, spot: x => ({ x: 25, y: 130, w: 845, h: 345 }),   // the Atoms key too
+    text: x => "Candle wax is made of molecules too. This is <b>part of one wax molecule</b>.<br><br>A whole one is much longer: about 25 carbon atoms in a row.",
+    ask: x => "Tap a carbon atom.", tap: waxTap("C", { H: "That's hydrogen. Use the Atoms key." }, "Tap right on an atom.") },
+  u1Drag({ title: "Like methane", u2: { cmp: 1 }, spot: x => ({ x: 25, y: 95, w: 845, h: 425 }),
+    text: x => "Here is <b>methane</b>, and part of a <b>wax</b> molecule. Use the Atoms key.",
+    ask: x => "Wax and methane are both made of carbon and ___", choices: ["hydrogen", "oxygen", "carbon dioxide"], answer: "hydrogen",
+    no: (x, c) => c === "carbon dioxide" ? "Carbon dioxide is a molecule, not an atom. Use the Atoms key." : "Use the Atoms key. Which atoms are small and white?",
+    okMsg: x => "Yes. Wax and methane are both made of carbon and hydrogen atoms." }),
+  { title: "Wax burns", u2: { burn: "post" }, spot: x => ({ x: 20, y: 25, w: 850, h: 520 }),
+    text: x => "When wax burns, it joins with <b>oxygen</b>. The atoms join up into <b>new molecules</b>: carbon dioxide and water vapor. The same as methane.",
+    ask: x => "Tap a carbon dioxide molecule.",
+    tap: (x, p) => molHit(WB_CO2, p) ? true : molHit(WB_H2O, p) ? "That's water vapor. Read the labels." : "Tap a molecule in the After row." },
+  { title: "Your turn", u2: { wax: 1 }, last: true,
+    text: x => "Each picture shows wax, or wax burning. Use the <b>Atoms</b> key to answer." }
+];
+TOURS[30] = [
+  u1Drag({ title: "Fossil fuels", u2: { fuel: "coal", name: true }, spot: FUEL_SPOT,
+    text: x => "<b>Coal</b>, <b>oil</b> and <b>natural gas</b> are <b>fossil fuels</b>. They burn, like candle wax.<br><br>This is coal. It is a black rock.",
+    ask: x => "Coal is a ___", choices: ["solid", "liquid", "gas"], answer: "solid",
+    no: (x, c) => "A rock keeps its shape.", okMsg: x => "Yes. Coal is a solid." }),
+  u1Drag({ title: "Oil", u2: { fuel: "oil", name: true }, spot: FUEL_SPOT,
+    text: x => "This is <b>oil</b>, in a jar. It is thick and dark, and it takes the shape of the jar.",
+    ask: x => "Oil is a ___", choices: ["solid", "liquid", "gas"], answer: "liquid",
+    no: (x, c) => "It takes the shape of the jar, and you can pour it.", okMsg: x => "Yes. Oil is a liquid." }),
+  u1Drag({ title: "Natural gas", u2: { fuel: "gas", name: true }, spot: x => ({ x: 70, y: 130, w: 560, h: 430 }),
+    text: x => "<b>Natural gas</b> comes through pipes to a stove or a burner. Natural gas is <b>methane</b>.",
+    ask: x => "Natural gas is a ___", choices: ["solid", "liquid", "gas"], answer: "gas",
+    no: (x, c) => "It's in the name.", okMsg: x => "Yes. Natural gas (methane) is a gas." }),
+  u1Drag({ title: "Made of", u2: { fuel: "oil", name: true }, spot: FUEL_SPOT,
+    text: x => "All three fossil fuels are made of the same kinds of atoms as wax and methane.",
+    ask: x => "Fossil fuels are made of carbon and ___", choices: ["hydrogen", "oxygen", "water"], answer: "hydrogen",
+    no: (x, c) => "Wax and methane are made of carbon and hydrogen. Fossil fuels are too.",
+    okMsg: x => "Yes. Coal, oil and natural gas are made of carbon and hydrogen. When they burn, they make carbon dioxide and water vapor." }),
+  { title: "Your turn", u2: { fuel: "coal" }, last: true,
+    text: x => "Each picture shows one fossil fuel. Which one is it? Is it a solid, a liquid or a gas?" }
 ];
 // ---------- "watch a day go by" (Adam, 2026-11-25) ----------
 // A tour step with anim: {...} shows Play and a time slider. Playing runs one whole day in 16 seconds; reaching the end
